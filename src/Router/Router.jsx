@@ -11,6 +11,8 @@ import Settings from "../Pages/SuperAdmin/Settings";
 import PlanList from "../Pages/SuperAdmin/PlanList";
 import BillingList from "../Pages/SuperAdmin/BillingList";
 import SmsSettings from "../Pages/SuperAdmin/SmsSettings";
+import ReviewSettings from "../Pages/SuperAdmin/ReviewSettings";
+import AdditionalServicesSettings from "../Pages/SuperAdmin/AdditionalServicesSettings";
 import AdminDashboard from "../Pages/Admin/Dashboard";
 import SmsPortal from "../Pages/Admin/SmsPortal";
 import Placeholder from "../Pages/Admin/Placeholder";
@@ -36,6 +38,8 @@ import TeacherProfile from "../Pages/Teachers/Profile";
 import TeacherExamSchedule from "../Pages/Teachers/ExamSchedule";
 import TeacherPayroll from "../Pages/Teachers/TeacherPayroll";
 import TeacherAttendanceReport from "../Pages/Teachers/AttendanceReport";
+import TeacherLeaveRequests from "../Pages/Teachers/LeaveRequests";
+import TeacherMessages from "../Pages/Teachers/TeacherMessages";
 import FrontendManager from "../Pages/Admin/FrontendManager";
 import OnlineAdmissionList from "../Pages/Admin/OnlineAdmissionList";
 import CreateAdmission from "../Pages/Admin/CreateAdmission";
@@ -86,6 +90,20 @@ import SalesList from "../Pages/Admin/SalesList";
 import IssueList from "../Pages/Admin/IssueList";
 import LibraryManager from "../Pages/Admin/LibraryManager";
 import EventsManager from "../Pages/Admin/EventsManager";
+import DailyRosterPage from "../Pages/Admin/Boarding/DailyRosterPage";
+import BoardingStudentsPage from "../Pages/Admin/Boarding/BoardingStudentsPage";
+import MealSchedulePage from "../Pages/Admin/Boarding/MealSchedulePage";
+import BazarExpensePage from "../Pages/Admin/Boarding/BazarExpensePage";
+import VehiclesRoutesPage from "../Pages/Admin/Transport/VehiclesRoutesPage";
+import TransportStudentsPage from "../Pages/Admin/Transport/TransportStudentsPage";
+import DailyTripLogPage from "../Pages/Admin/Transport/DailyTripLogPage";
+import TransportExpensesPage from "../Pages/Admin/Transport/TransportExpensesPage";
+import TransportBillingPage from "../Pages/Admin/Transport/TransportBillingPage";
+import HifzDashboardPage from "../Pages/Admin/Hifz/HifzDashboardPage";
+import HifzDailyEntryPage from "../Pages/Admin/Hifz/HifzDailyEntryPage";
+import HifzWeeklyKhataPage from "../Pages/Admin/Hifz/HifzWeeklyKhataPage";
+import HifzMonthlyReportPage from "../Pages/Admin/Hifz/HifzMonthlyReportPage";
+import GuardianHifzKhata from "../Pages/Guardian/GuardianHifzKhata";
 import MessageCenter from "../Pages/Admin/MessageCenter";
 import StudentReports from "../Pages/Admin/StudentReports";
 import FeesReports from "../Pages/Admin/FeesReports";
@@ -102,28 +120,33 @@ import OverallHomeworkReport from "../Pages/Admin/AcademicReports/OverallHomewor
 import StudentAttendanceReport from "../Pages/Admin/StudentAttendanceReport";
 import StaffAttendanceReport from "../Pages/Admin/StaffAttendanceReport";
 import ExamAttendanceReport from "../Pages/Admin/ExamAttendanceReport";
-import SettingsPage from "../Pages/Admin/SettingsPage";
+import SmsSettingsPage from "../Pages/Admin/Settings/SmsSettingsPage";
+import InstitutionProfilePage from "../Pages/Admin/Settings/InstitutionProfilePage";
+import SubscriptionPage from "../Pages/Admin/Settings/SubscriptionPage";
 import DonationEntry from "../Pages/Accounting/DonationEntry";
 import FeeCollection from "../Pages/Accounting/FeeCollection";
 import PayrollProcess from "../Pages/Accounting/PayrollProcess";
 import MonthlyPayroll from "../Pages/Accounting/MonthlyPayroll";
 import AdvanceLoans from "../Pages/Accounting/AdvanceLoans";
 import DuesPending from "../Pages/Admin/DuesPending";
-import DonationHistory from "../Pages/Accounting/DonationHistory";
 import SalaryHistory from "../Pages/Accounting/SalaryHistory";
 import MadrasaPortal from "../Pages/Portal/MadrasaPortal";
 import AboutUs from "../Pages/Portal/AboutUs";
 import AdmissionGuidelines from "../Pages/Portal/AdmissionGuidelines";
 import OnlineAdmissionForm from "../Pages/Portal/OnlineAdmissionForm";
+import PortalContact from "../Pages/Portal/PortalContact";
 import Login from "../Pages/Auth/Login";
 import AccountDeactivated from "../Pages/Auth/AccountDeactivated";
 
 // import DepartmentSectionList from "../Pages/Admin/DepartmentSectionList";
 import PaySalary from "../Pages/Accounting/PaySalary";
 import FreeCollectionReport from "../Pages/Accounting/FreeCollectionReport";
+import DueFeesReport from "../Pages/Accounting/DueFeesReport";
 import SalaryReport from "../Pages/Accounting/SalaryReport";
 import DonationReport from "../Pages/Accounting/DonationReport";
 import IncomeExpenseReport from "../Pages/Accounting/IncomeExpenseReport";
+import AccountLedgerReport from "../Pages/Accounting/AccountLedgerReport";
+import BoardingTransportReport from "../Pages/Accounting/BoardingTransportReport";
 import IncomeEntry from "../Pages/Accounting/IncomeEntry";
 import ExpenseEntry from "../Pages/Accounting/ExpenseEntry";
 import PortalLayout from "../layouts/PortalLayout";
@@ -157,6 +180,14 @@ import EBooks from "../Pages/Students/EBooks";
 import StudentProfilePage from "../Pages/Students/Profile";
 import FeeType from "../Pages/Accounting/FeeType";
 import Home from "../Pages/Home/Home";
+import AppEntry from "../Pages/Auth/AppEntry";
+import FreeDemo from "../Pages/FreeDemo/FreeDemo";
+import VideoDemo from "../Pages/VideoDemo/VideoDemo";
+import PackageDetails from "../Pages/Packages/PackageDetails";
+import ContactUs from "../Pages/ContactUs/ContactUs";
+import DemoRequests from "../Pages/SuperAdmin/DemoRequests";
+import DemoVideoSettings from "../Pages/SuperAdmin/DemoVideoSettings";
+import ContactMessages from "../Pages/SuperAdmin/ContactMessages";
 
 // Helper to flatten routes
 const flattenRoutes = (navItems) => {
@@ -286,6 +317,18 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/admin/exam/tabulation") {
         element = <TabulationSheet />;
       }
+      if (item.path === "/admin/hifz/dashboard") {
+        element = <HifzDashboardPage basePath="/admin/hifz" />;
+      }
+      if (item.path === "/admin/hifz/daily-entry") {
+        element = <HifzDailyEntryPage basePath="/admin/hifz" />;
+      }
+      if (item.path === "/admin/hifz/weekly-khata") {
+        element = <HifzWeeklyKhataPage basePath="/admin/hifz" />;
+      }
+      if (item.path === "/admin/hifz/monthly-report") {
+        element = <HifzMonthlyReportPage basePath="/admin/hifz" />;
+      }
       if (item.path === "/admin/card/template") {
         element = <IdCardTemplate />;
       }
@@ -340,6 +383,33 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/admin/events") {
         element = <EventsManager />;
       }
+      if (item.path === "/admin/boarding/roster") {
+        element = <DailyRosterPage />;
+      }
+      if (item.path === "/admin/boarding/students") {
+        element = <BoardingStudentsPage />;
+      }
+      if (item.path === "/admin/boarding/schedule") {
+        element = <MealSchedulePage />;
+      }
+      if (item.path === "/admin/boarding/bazar") {
+        element = <BazarExpensePage />;
+      }
+      if (item.path === "/admin/transport/routes") {
+        element = <VehiclesRoutesPage />;
+      }
+      if (item.path === "/admin/transport/students") {
+        element = <TransportStudentsPage />;
+      }
+      if (item.path === "/admin/transport/trips") {
+        element = <DailyTripLogPage />;
+      }
+      if (item.path === "/admin/transport/expenses") {
+        element = <TransportExpensesPage />;
+      }
+      if (item.path === "/admin/transport/billing") {
+        element = <TransportBillingPage />;
+      }
       if (item.path === "/admin/message") {
         element = <MessageCenter />;
       }
@@ -347,9 +417,6 @@ const flattenRoutes = (navItems) => {
       // Accounting Routes Mapping
       if (item.path === "/admin/accounting/donation/create") {
         element = <DonationEntry />;
-      }
-      if (item.path === "/admin/accounting/donation/list") {
-        element = <DonationHistory />;
       }
       if (item.path === "/admin/accounting/fees/collect") {
         element = <FeeCollection />;
@@ -419,6 +486,9 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/admin/accounting/report/free-collection") {
         element = <FreeCollectionReport />;
       }
+      if (item.path === "/admin/accounting/report/due-fees") {
+        element = <DueFeesReport />;
+      }
       if (item.path === "/admin/accounting/report/salary") {
         element = <SalaryReport />;
       }
@@ -428,10 +498,25 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/admin/accounting/report/income-expense") {
         element = <IncomeExpenseReport />;
       }
+      if (item.path === "/admin/accounting/report/accounts") {
+        element = <AccountLedgerReport />;
+      }
+      if (item.path === "/admin/accounting/report/boarding-transport") {
+        element = <BoardingTransportReport />;
+      }
 
       // Settings
       if (item.path === "/admin/settings") {
-        element = <SettingsPage />;
+        element = <Navigate to="/admin/settings/sms" replace />;
+      }
+      if (item.path === "/admin/settings/sms") {
+        element = <SmsSettingsPage />;
+      }
+      if (item.path === "/admin/settings/profile") {
+        element = <InstitutionProfilePage />;
+      }
+      if (item.path === "/admin/settings/subscription") {
+        element = <SubscriptionPage />;
       }
       if (item.path === "/admin/sms-portal") {
         element = <SmsPortal />;
@@ -454,7 +539,10 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/teacher/academic/subjects") {
         element = <MySubjects />;
       }
-      if (item.path?.startsWith("/teacher/student")) {
+      if (item.path === "/teacher/student/leave") {
+        element = <TeacherLeaveRequests />;
+      }
+      if (item.path === "/teacher/student/list") {
         element = <TeacherStudentList />;
       }
       if (item.path?.startsWith("/teacher/notice")) {
@@ -464,15 +552,27 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/teacher/exam/schedule") {
         element = <TeacherExamSchedule />;
       }
+      if (item.path === "/teacher/hifz/dashboard") {
+        element = <HifzDashboardPage basePath="/teacher/hifz" />;
+      }
+      if (item.path === "/teacher/hifz/daily-entry") {
+        element = <HifzDailyEntryPage basePath="/teacher/hifz" />;
+      }
+      if (item.path === "/teacher/hifz/weekly-khata") {
+        element = <HifzWeeklyKhataPage basePath="/teacher/hifz" />;
+      }
+      if (item.path === "/teacher/hifz/monthly-report") {
+        element = <HifzMonthlyReportPage basePath="/teacher/hifz" />;
+      }
       if (item.path === "/teacher/attendance/report") {
         element = <TeacherAttendanceReport />;
       }
 
       // Secondary/Shared Teacher Routes
       if (item.path?.startsWith("/teacher/message")) {
-        element = <MessageCenter />;
+        element = <TeacherMessages />;
       }
-      
+
       if (item.path === "/teacher/finance/salary") {
         element = <TeacherPayroll />;
       }
@@ -493,12 +593,13 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/guardian/notice") element = <GuardianNoticeBoard />;
       if (item.path === "/guardian/message") element = <GuardianCommunication />;
       if (item.path === "/guardian/profile") element = <GuardianProfile />;
-      
+
       // New Academic & Examination Routes
       if (item.path === "/guardian/academic/subjects") element = <GuardianSubjectList />;
       if (item.path === "/guardian/academic/routine") element = <GuardianClassRoutine />;
       if (item.path === "/guardian/examination/schedule") element = <GuardianExamSchedule />;
       if (item.path === "/guardian/examination/results") element = <GuardianExamResults />;
+      if (item.path === "/guardian/hifz") element = <GuardianHifzKhata mode="guardian" />;
 
       // Student Routes Mapping
       if (item.path === "/student/dashboard") element = <StudentsDashboard />;
@@ -512,6 +613,7 @@ const flattenRoutes = (navItems) => {
       if (item.path === "/student/exam/schedule")
         element = <StudentExamSchedule />;
       if (item.path === "/student/exam/results") element = <StudentResults />;
+      if (item.path === "/student/hifz") element = <GuardianHifzKhata mode="student" />;
       if (item.path === "/student/library") element = <StudentLibrary />;
       if (item.path === "/student/library/ebooks") element = <EBooks />;
       if (item.path === "/student/notice") element = <NoticeBoard />;
@@ -537,17 +639,35 @@ const accountingRoutes = flattenRoutes(accountingNavigation);
 const router = createBrowserRouter([
   {
     path: "/",
+    element: <AppEntry />,
+  },
+  {
+    path: "/home",
     element: <Home />,
   },
   {
-    path: "/:slug",
-    element: <PortalLayout />,
-    children: [
-      { index: true, element: <MadrasaPortal /> },
-      { path: "about", element: <AboutUs /> },
-      { path: "admission", element: <AdmissionGuidelines /> },
-      { path: "online-admission", element: <OnlineAdmissionForm /> },
-    ],
+    path: "/contact",
+    element: <ContactUs />,
+  },
+  {
+    path: "/contact-us",
+    element: <ContactUs />,
+  },
+  {
+    path: "/free-demo",
+    element: <FreeDemo />,
+  },
+  {
+    path: "/video-demo",
+    element: <VideoDemo />,
+  },
+  {
+    path: "/packages",
+    element: <PackageDetails />,
+  },
+  {
+    path: "/pricing",
+    element: <PackageDetails />,
   },
   {
     element: <AuthLayout />,
@@ -563,6 +683,17 @@ const router = createBrowserRouter([
     ],
   },
   {
+    path: "/:slug",
+    element: <PortalLayout />,
+    children: [
+      { index: true, element: <MadrasaPortal /> },
+      { path: "about", element: <AboutUs /> },
+      { path: "admission", element: <AdmissionGuidelines /> },
+      { path: "online-admission", element: <OnlineAdmissionForm /> },
+      { path: "contact", element: <PortalContact /> },
+    ],
+  },
+  {
     element: <ProtectedRoute />, // Wrap with Main Layout
     children: [
       {
@@ -573,6 +704,11 @@ const router = createBrowserRouter([
             element: <ProtectedRoute allowedRoles={["super_admin"]} />,
             children: [
               { path: "/super-admin", element: <SuperAdminDashboard /> },
+              { path: "/super-admin/contact-messages", element: <ContactMessages /> },
+              { path: "/super-admin/demo-requests", element: <DemoRequests /> },
+              { path: "/super-admin/demo-video", element: <DemoVideoSettings /> },
+              { path: "/super-admin/reviews", element: <ReviewSettings /> },
+              { path: "/super-admin/additional-services", element: <AdditionalServicesSettings /> },
               { path: "/super-admin/madrasas", element: <MadrasaList /> },
               { path: "/super-admin/settings", element: <Settings /> },
               { path: "/super-admin/plans", element: <PlanList /> },
@@ -589,6 +725,22 @@ const router = createBrowserRouter([
             ),
             children: [
               { path: "/admin", element: <AdminDashboard /> },
+              {
+                path: "/admin/boarding",
+                element: <Navigate to="/admin/boarding/roster" replace />,
+              },
+              {
+                path: "/admin/transport",
+                element: <Navigate to="/admin/transport/routes" replace />,
+              },
+              {
+                path: "/admin/hifz",
+                element: <Navigate to="/admin/hifz/dashboard" replace />,
+              },
+              {
+                path: "/admin/settings",
+                element: <Navigate to="/admin/settings/sms" replace />,
+              },
               {
                 path: "/admin/student/profile/:id",
                 element: <StudentProfile />,

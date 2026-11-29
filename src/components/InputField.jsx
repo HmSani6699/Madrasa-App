@@ -10,7 +10,7 @@ const InputField = ({
 }) => {
   return (
     <div className="w-full">
-      <label className="text-sm font-bold text-slate-700 dark:text-slate-700 mb-2 block">
+      <label className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5 block">
         {title} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -18,7 +18,7 @@ const InputField = ({
         required={required || false}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-full px-4 py-2 bg-[#00315e24] dark:bg-[#00315e24] border border-slate-200 dark:border-slate-200 text-slate-900 dark:text-slate-900 rounded-[8px] outline-none focus:ring-0.5 focus:ring-[#00315e] focus:border-[#00315e] transition-all"
+        className="w-full px-3.5 py-3 sm:py-2.5 text-base sm:text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-[#1C7D5A]/20 focus:border-[#1C7D5A] transition-all"
         placeholder={placeholder}
       />
     </div>

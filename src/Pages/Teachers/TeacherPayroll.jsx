@@ -1,204 +1,295 @@
-import { useState } from "react";
-import { 
-  Wallet, 
-  Download, 
-  Calendar, 
-  CheckCircle2, 
+import { useState, useEffect, useCallback } from "react";
+import {
+  Wallet,
+  Calendar,
+  CheckCircle2,
   Clock,
   TrendingUp,
   CreditCard,
-  FileText
+  FileText,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
-import { useTranslation } from "react-i18next";
-import jsPDF from "jspdf";
-import "jspdf-autotable";
+import { toast } from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
+import teacherService from "../../services/teacherService";
+import PayslipPrintModal from "../../components/PayslipPrintModal";
+
+const MONTHS_BN = [
+  "জানুয়ারি",
+  "ফেব্রুয়ারি",
+  "মার্চ",
+  "এপ্রিল",
+  "মে",
+  "জুন",
+  "জুলাই",
+  "আগস্ট",
+  "সেপ্টেম্বর",
+  "অক্টোবর",
+  "নভেম্বর",
+  "ডিসেম্বর",
+];
 
 const TeacherPayroll = () => {
-  const { t } = useTranslation();
-  const [selectedYear, setSelectedYear] = useState("2024");
+  const { currentMadrasa } = useAuth();
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState(String(currentYear));
+  const [loading, setLoading] = useState(true);
+  const [salaryData, setSalaryData] = useState(null);
+  const [payslipTarget, setPayslipTarget] = useState(null);
 
-  // Mock Payroll Data
-  const payrollData = [
-    { id: "PAY-2024-001", month: "January", year: "2024", date: "02-02-2024", amount: 12500, status: "Paid", type: "Bank Transfer" },
-    { id: "PAY-2024-002", month: "February", year: "2024", date: "03-03-2024", amount: 12500, status: "Paid", type: "Bank Transfer" },
-    { id: "PAY-2024-003", month: "March", year: "2024", date: "02-04-2024", amount: 13500, status: "Paid", type: "Bank Transfer", bonus: 1000 },
-    { id: "PAY-2024-004", month: "April", year: "2024", date: "05-05-2024", amount: 12500, status: "Paid", type: "Bank Transfer" },
-    { id: "PAY-2024-005", month: "May", year: "2024", date: "03-06-2024", amount: 12500, status: "Paid", type: "Cash" },
-    { id: "PAY-2024-006", month: "June", year: "2024", date: "02-07-2024", amount: 18500, status: "Paid", type: "Bank Transfer", bonus: 6000 },
-    { id: "PAY-2024-007", month: "July", year: "2024", date: "Pending", amount: 12500, status: "Pending", type: "-" },
-  ];
+  const fetchSalary = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await teacherService.getSalary(selectedYear);
+      if (res?.success) {
+        setSalaryData(res.data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch teacher salary:", err);
+      toast.error("বেতনের তথ্য লোড করতে সমস্যা হয়েছে");
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedYear]);
 
-  const downloadSlip = (record) => {
-    const doc = new jsPDF();
-    
-    // Header
-    doc.setFontSize(22);
-    doc.setTextColor(0, 189, 127); // Brand Color
-    doc.text("PAYSLIP", 105, 20, { align: "center" });
-    
-    doc.setFontSize(10);
-    doc.setTextColor(100);
-    doc.text(`Slip ID: ${record.id}`, 105, 28, { align: "center" });
-    
-    // Details
-    doc.autoTable({
-      startY: 40,
-      head: [[{ content: 'Description', colSpan: 2 }]],
-      body: [
-        ['Payment Month', `${record.month}, ${record.year}`],
-        ['Payment Date', record.date],
-        ['Payment Method', record.type],
-        ['Status', record.status],
-        ['Base Salary', '12500 BDT'],
-        ['Bonus/Allowances', record.bonus ? `${record.bonus} BDT` : '0 BDT'],
-        [{ content: 'Total Amount', styles: { fontStyle: 'bold', fillColor: [240, 255, 248] } }, { content: `${record.amount} BDT`, styles: { fontStyle: 'bold', fillColor: [240, 255, 248] } }],
-      ],
-      theme: 'grid',
-      headStyles: { fillColor: [0, 189, 127] },
-    });
+  useEffect(() => {
+    fetchSalary();
+  }, [fetchSalary]);
 
-    doc.save(`Payslip_${record.month}_${record.year}.pdf`);
-  };
+  const summary = salaryData?.summary || {};
+  const setup = salaryData?.salarySetup || null;
+  const records = salaryData?.records || [];
+  const staff = salaryData?.staff || {};
+  const advanceBalance = salaryData?.advanceBalance || 0;
+
+  const yearOptions = [currentYear, currentYear - 1, currentYear - 2].map(String);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="max-w-[1600px] mx-auto space-y-6 md:space-y-8">
-        
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-[20px] border border-slate-200 shadow-sm">
-           <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-[#00bd7f]/10 rounded-xl flex items-center justify-center border border-[#00bd7f]/20">
-                 <Wallet className="w-6 h-6 text-[#00bd7f]" />
-              </div>
-              <div>
-                 <h1 className="text-xl md:text-2xl font-black text-slate-800 tracking-tight">{t('teacher.payroll.title')}</h1>
-                 <p className="text-slate-500 text-xs md:text-sm font-bold">{t('teacher.payroll.subtitle')}</p>
-              </div>
-           </div>
-
-           <div className="flex items-center gap-3">
-              <div className="px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 font-bold text-sm flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4" />
-                {t('teacher.payroll.status_active')}
-              </div>
-           </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          <div className="bg-white p-6 rounded-[20px] border border-slate-200 shadow-sm relative overflow-hidden group">
-            <div className="absolute right-0 top-0 w-32 h-32 bg-[#00bd7f]/5 rounded-bl-[100px] transition-all group-hover:bg-[#00bd7f]/10"></div>
-            <div className="relative">
-              <p className="text-slate-500 font-bold text-sm mb-1">{t('teacher.payroll.net_salary')}</p>
-              <h3 className="text-3xl font-black text-slate-800">৳ 12,500</h3>
-              <div className="mt-4 flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50 w-fit px-2 py-1 rounded-md">
-                <TrendingUp className="w-3 h-3" />
-                <span>Basic Pay</span>
-              </div>
-            </div>
+    <div className="space-y-5 pb-10 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
           </div>
-
-          <div className="bg-white p-6 rounded-[20px] border border-slate-200 shadow-sm relative overflow-hidden group">
-            <div className="absolute right-0 top-0 w-32 h-32 bg-indigo-50/50 rounded-bl-[100px] transition-all group-hover:bg-indigo-50"></div>
-            <div className="relative">
-              <p className="text-slate-500 font-bold text-sm mb-1">{t('teacher.payroll.total_earned')}</p>
-              <h3 className="text-3xl font-black text-slate-800">৳ 82,000</h3>
-              <p className="text-xs font-medium text-slate-400 mt-2">Year: 2024</p>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-[20px] border border-slate-200 shadow-sm relative overflow-hidden group">
-            <div className="absolute right-0 top-0 w-32 h-32 bg-orange-50/50 rounded-bl-[100px] transition-all group-hover:bg-orange-50"></div>
-            <div className="relative">
-              <p className="text-slate-500 font-bold text-sm mb-1">{t('teacher.payroll.last_payment')}</p>
-              <h3 className="text-3xl font-black text-slate-800">02 July</h3>
-              <p className="text-xs font-medium text-slate-400 mt-2">Via Bank Transfer</p>
-            </div>
+          <div>
+            <h1 className="text-lg md:text-xl font-bold text-fg-main">আমার বেতন ও ভাতা</h1>
+            <p className="text-xs text-fg-muted">
+              মাসিক বেতন কাঠামো, পরিশোধের ইতিহাস ও পে-স্লিপ ডাউনলোড
+            </p>
           </div>
         </div>
 
-        {/* Payroll History */}
-        <div className="bg-white rounded-[20px] border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
-             <h2 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-slate-400" />
-                {t('teacher.payroll.payment_history')}
-             </h2>
-             <select 
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-                className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-600 focus:outline-none focus:border-[#00bd7f]"
-             >
-                <option value="2024">2024</option>
-                <option value="2023">2023</option>
-             </select>
-          </div>
-          
-          <div className="overflow-x-auto">
-             <table className="w-full min-w-[800px]">
-                <thead>
-                   <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.payroll.month')}</th>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.payroll.date')}</th>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.payroll.amount')}</th>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.payroll.method')}</th>
-                      <th className="px-6 py-4 text-center text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.payroll.p_status')}</th>
-                      <th className="px-6 py-4 text-right text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.payroll.actions')}</th>
-                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                   {payrollData.map((record, index) => (
-                      <tr key={index} className="group hover:bg-slate-50/50 transition-colors">
-                         <td className="px-6 py-4">
-                            <div className="flex items-center gap-3">
-                               <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-xs">
-                                  {record.month.substring(0, 3)}
-                               </div>
-                               <span className="font-bold text-slate-700 text-sm">{record.month}</span>
-                            </div>
-                         </td>
-                         <td className="px-6 py-4">
-                            <span className="text-xs font-bold text-slate-500">{record.date}</span>
-                         </td>
-                         <td className="px-6 py-4">
-                            <span className="font-black text-slate-700">৳ {record.amount.toLocaleString()}</span>
-                            {record.bonus && <span className="ml-2 text-[10px] bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded font-bold">+ Bonus</span>}
-                         </td>
-                         <td className="px-6 py-4">
-                            <div className="flex items-center gap-2">
-                               <CreditCard className="w-3 h-3 text-slate-400" />
-                               <span className="text-xs font-medium text-slate-600">{record.type}</span>
-                            </div>
-                         </td>
-                         <td className="px-6 py-4 text-center">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide border ${
-                               record.status === 'Paid' 
-                                  ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
-                                  : 'bg-amber-50 text-amber-600 border-amber-100'
-                            }`}>
-                               <span className={`w-1.5 h-1.5 rounded-full ${record.status === 'Paid' ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
-                               {record.status}
-                            </span>
-                         </td>
-                         <td className="px-6 py-4 text-right">
-                            {record.status === 'Paid' && (
-                               <button 
-                                 onClick={() => downloadSlip(record)}
-                                 className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-[#00bd7f] hover:bg-[#00bd7f]/10 rounded-lg transition-colors"
-                               >
-                                  <FileText className="w-3 h-3" />
-                                  Slip
-                               </button>
-                            )}
-                         </td>
-                      </tr>
-                   ))}
-                </tbody>
-             </table>
-          </div>
-        </div>
-
+        <select
+          value={selectedYear}
+          onChange={(e) => setSelectedYear(e.target.value)}
+          className="px-4 py-2 rounded-xl border border-border bg-background text-xs font-bold text-fg-main outline-none focus:border-[#1C7D5A] w-fit"
+        >
+          {yearOptions.map((y) => (
+            <option key={y} value={y}>
+              {y} সাল
+            </option>
+          ))}
+        </select>
       </div>
+
+      {/* KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-fg-muted">নির্ধারিত মাসিক বেতন</p>
+            <h3 className="text-2xl font-bold text-[#1C7D5A] mt-1">
+              ৳ {Number(summary.netSalary || 0).toLocaleString()}
+            </h3>
+            <p className="text-[11px] text-fg-muted mt-1">মূল বেতন ও ভাতাসহ</p>
+          </div>
+          <div className="p-3 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A]">
+            <TrendingUp className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-fg-muted">এ বছর মোট প্রাপ্ত ({selectedYear})</p>
+            <h3 className="text-2xl font-bold text-fg-main mt-1">
+              ৳ {Number(summary.totalEarnedYear || 0).toLocaleString()}
+            </h3>
+            <p className="text-[11px] text-fg-muted mt-1">
+              {summary.lastPaymentDate
+                ? `সর্বশেষ: ${new Date(summary.lastPaymentDate).toLocaleDateString("bn-BD")}`
+                : "পেমেন্ট তথ্য নেই"}
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-fg-muted">বকেয়া প্রাপ্য</p>
+            <h3 className="text-2xl font-bold text-amber-600 mt-1">
+              ৳ {Number(summary.totalPending || 0).toLocaleString()}
+            </h3>
+            <p className="text-[11px] text-fg-muted mt-1">চলতি বছরের বকেয়া</p>
+          </div>
+          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-600">
+            <Clock className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-fg-muted">অগ্রিম সমন্বয় বাকি</p>
+            <h3 className="text-2xl font-bold text-rose-600 mt-1">
+              ৳ {Number(advanceBalance || 0).toLocaleString()}
+            </h3>
+            <p className="text-[11px] text-fg-muted mt-1">অগ্রিম গ্রহণ ব্যালেন্স</p>
+          </div>
+          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600">
+            <AlertCircle className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Salary Breakdown Card */}
+      {setup && (
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs">
+          <h2 className="text-sm font-bold text-fg-main mb-3">সক্রিয় বেতন কাঠামো</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {[
+              { label: "মূল বেতন", val: setup.basic_salary },
+              { label: "বাড়ি ভাড়া", val: setup.house_rent },
+              { label: "চিকিৎসা ভাতা", val: setup.medical_allowance },
+              { label: "যাতায়াত ভাতা", val: setup.transport_allowance },
+              { label: "অন্যান্য ভাতা", val: setup.other_allowance },
+            ].map((item, i) => (
+              <div key={i} className="p-3 rounded-xl bg-background border border-border">
+                <p className="text-[11px] text-fg-muted">{item.label}</p>
+                <p className="text-sm font-bold text-fg-main mt-0.5">
+                  ৳ {Number(item.val || 0).toLocaleString()}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Payment History Table */}
+      <div className="bg-surface border border-border rounded-2xl shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-border flex items-center justify-between">
+          <h2 className="text-sm font-bold text-fg-main flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-[#1C7D5A]" />
+            বেতন পরিশোধের ইতিহাস ({selectedYear})
+          </h2>
+          <span className="text-xs text-fg-muted">{records.length}টি রেকর্ড</span>
+        </div>
+
+        {loading ? (
+          <div className="py-16 flex items-center justify-center gap-2 text-fg-muted text-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+            <span>বেতন তালিকা লোড হচ্ছে...</span>
+          </div>
+        ) : records.length === 0 ? (
+          <div className="py-14 text-center text-xs text-fg-muted">
+            {selectedYear} সালের জন্য এখনো কোনো বেতন রেকর্ড তৈরি হয়নি।
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-[#e8f5f0]/60 dark:bg-[#123628]/40 text-xs font-bold text-fg-muted border-b border-border">
+                <tr>
+                  <th className="px-4 py-3 text-left">মাস</th>
+                  <th className="px-4 py-3 text-right">মোট বেতন</th>
+                  <th className="px-4 py-3 text-right">বোনাস</th>
+                  <th className="px-4 py-3 text-right">কর্তন</th>
+                  <th className="px-4 py-3 text-right">পরিশোধিত</th>
+                  <th className="px-4 py-3 text-left">মাধ্যম ও তারিখ</th>
+                  <th className="px-4 py-3 text-center">অবস্থা</th>
+                  <th className="px-4 py-3 text-right">পে-স্লিপ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {records.map((rec) => {
+                  const monthLabel = MONTHS_BN[(Number(rec.month) || 1) - 1] || rec.month;
+                  const deductions =
+                    (Number(rec.absent_deduction) || 0) + (Number(rec.advance_deduction) || 0);
+                  const status = String(rec.status || "unpaid").toLowerCase();
+
+                  return (
+                    <tr key={rec.id} className="hover:bg-background/60 transition-colors">
+                      <td className="px-4 py-3 font-bold text-fg-main">
+                        {monthLabel}, {rec.year}
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-fg-main">
+                        ৳ {Number(rec.net_payable || rec.gross_salary || 0).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-right text-emerald-600 font-semibold">
+                        {rec.bonus > 0 ? `+৳ ${Number(rec.bonus).toLocaleString()}` : "—"}
+                      </td>
+                      <td className="px-4 py-3 text-right text-rose-600 font-semibold">
+                        {deductions > 0 ? `-৳ ${deductions.toLocaleString()}` : "—"}
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-[#1C7D5A]">
+                        ৳ {Number(rec.paid_amount || 0).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-fg-muted">
+                        <span className="inline-flex items-center gap-1">
+                          <CreditCard className="w-3.5 h-3.5" />
+                          {rec.payment_method || "—"}
+                        </span>
+                        {rec.payment_date && (
+                          <p className="text-[10px]">
+                            {new Date(rec.payment_date).toLocaleDateString("bn-BD")}
+                          </p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            status === "paid"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : status === "partial"
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-rose-50 text-rose-700"
+                          }`}
+                        >
+                          {status === "paid"
+                            ? "পরিশোধিত"
+                            : status === "partial"
+                            ? "আংশিক"
+                            : "বকেয়া"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPayslipTarget({
+                              payroll: rec,
+                              staff,
+                              madrasa: currentMadrasa,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 hover:bg-[#1C7D5A] text-[#1C7D5A] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          স্লিপ
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {payslipTarget && (
+        <PayslipPrintModal data={payslipTarget} onClose={() => setPayslipTarget(null)} />
+      )}
     </div>
   );
 };

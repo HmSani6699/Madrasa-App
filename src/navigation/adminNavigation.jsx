@@ -15,14 +15,12 @@ import {
   Library,
   CalendarDays,
   MessageSquare,
-  Package,
   Settings,
   ShieldAlert,
   Contact,
   School,
   FileText,
   Wallet,
-  Receipt,
   Banknote,
   TrendingDown,
   TrendingUp,
@@ -45,6 +43,13 @@ import {
   List,
   Shapes,
   BookMarked,
+  UtensilsCrossed,
+  ShoppingBag,
+  Bus,
+  MapPin,
+  Fuel,
+  Receipt,
+  ShieldCheck,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -149,6 +154,16 @@ export const adminNavigation = [
     ],
   },
   {
+    name: "Hifz Tothyo Khata",
+    icon: BookMarked,
+    children: [
+      { name: "Hifz Dashboard", path: "/admin/hifz/dashboard", icon: LayoutDashboard },
+      { name: "Daily Entry", path: "/admin/hifz/daily-entry", icon: Edit },
+      { name: "Weekly Khata", path: "/admin/hifz/weekly-khata", icon: CalendarDays },
+      { name: "Monthly Report & Print", path: "/admin/hifz/monthly-report", icon: Printer },
+    ],
+  },
+  {
     name: "Office Accounting",
     icon: Calculator,
     children: [
@@ -191,19 +206,8 @@ export const adminNavigation = [
       },
       {
         name: "Donation",
+        path: "/admin/accounting/donation/create",
         icon: HeartHandshake,
-        children: [
-          {
-            name: "Receive Donation",
-            path: "/admin/accounting/donation/create",
-            icon: HeartHandshake,
-          },
-          {
-            name: "Donation History",
-            path: "/admin/accounting/donation/list",
-            icon: ClipboardList,
-          },
-        ],
       },
       {
         name: "Expenses",
@@ -232,8 +236,13 @@ export const adminNavigation = [
         icon: FileBarChart,
         children: [
           {
-            name: "Free Collection Report",
+            name: "Fee Collection Report",
             path: "/admin/accounting/report/free-collection",
+            icon: FileText,
+          },
+          {
+            name: "Due Fees Report",
+            path: "/admin/accounting/report/due-fees",
             icon: FileText,
           },
           {
@@ -249,6 +258,16 @@ export const adminNavigation = [
           {
             name: "Income & Expense Report",
             path: "/admin/accounting/report/income-expense",
+            icon: FileText,
+          },
+          {
+            name: "Account Ledger Report",
+            path: "/admin/accounting/report/accounts",
+            icon: FileText,
+          },
+          {
+            name: "Boarding & Transport Report",
+            path: "/admin/accounting/report/boarding-transport",
             icon: FileText,
           },
         ],
@@ -281,6 +300,27 @@ export const adminNavigation = [
     path: "/admin/events",
   },
   {
+    name: "Boarding Management",
+    icon: UtensilsCrossed,
+    children: [
+      { name: "Daily Meal Roster", path: "/admin/boarding/roster", icon: ClipboardList },
+      { name: "Boarding Students", path: "/admin/boarding/students", icon: Users },
+      { name: "Meal Schedule & Menu", path: "/admin/boarding/schedule", icon: Clock },
+      { name: "Bazar & Expenses", path: "/admin/boarding/bazar", icon: ShoppingBag },
+    ],
+  },
+  {
+    name: "Transport Management",
+    icon: Bus,
+    children: [
+      { name: "Vehicles & Routes", path: "/admin/transport/routes", icon: MapPin },
+      { name: "Transport Students", path: "/admin/transport/students", icon: Users },
+      { name: "Daily Trip Log", path: "/admin/transport/trips", icon: ClipboardList },
+      { name: "Fuel & Expenses", path: "/admin/transport/expenses", icon: Fuel },
+      { name: "Transport Billing", path: "/admin/transport/billing", icon: Receipt },
+    ],
+  },
+  {
     name: "Message",
     icon: MessageSquare,
     path: "/admin/sms-portal",
@@ -298,6 +338,10 @@ export const adminNavigation = [
   {
     name: "Settings",
     icon: Settings,
-    path: "/admin/settings",
+    children: [
+      { name: "SMS Setup", path: "/admin/settings/sms", icon: MessageSquare },
+      { name: "Institution Profile", path: "/admin/settings/profile", icon: Building2 },
+      { name: "SaaS Subscription", path: "/admin/settings/subscription", icon: ShieldCheck },
+    ],
   },
 ];

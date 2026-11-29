@@ -70,6 +70,150 @@ const adminService = {
   processSmsRecharge: async (id, status) => {
     const response = await axiosInstance.put(`${endpoints.admin.smsRecharges}/${id}`, { status });
     return response.data;
+  },
+
+  getDemoRequests: async (params = {}) => {
+    const response = await axiosInstance.get(endpoints.admin.demoRequests, { params });
+    return response.data;
+  },
+
+  updateDemoRequestStatus: async (id, data) => {
+    const response = await axiosInstance.patch(endpoints.admin.updateDemoRequestStatus(id), data);
+    return response.data;
+  },
+
+  deleteDemoRequest: async (id) => {
+    const response = await axiosInstance.delete(endpoints.admin.deleteDemoRequest(id));
+    return response.data;
+  },
+
+  getDemoVideoSettings: async () => {
+    const response = await axiosInstance.get(endpoints.admin.demoVideoSettings);
+    return response.data;
+  },
+
+  updateDemoVideoSettings: async (data) => {
+    const response = await axiosInstance.put(endpoints.admin.demoVideoSettings, data);
+    return response.data;
+  },
+
+  // Tutorial Videos Management (Per Menu / Submenu)
+  getPublicTutorialVideos: async (params = {}) => {
+    try {
+      const response = await axiosInstance.get(endpoints.admin.publicTutorialVideos, { params });
+      return response.data;
+    } catch (err) {
+      // Fallback endpoint if available
+      try {
+        const fallbackRes = await axiosInstance.get('/tutorial-videos/v1/public', { params });
+        return fallbackRes.data;
+      } catch (fallbackErr) {
+        throw err;
+      }
+    }
+  },
+
+  getAllTutorialVideos: async (params = {}) => {
+    const response = await axiosInstance.get(endpoints.admin.tutorialVideos, { params });
+    return response.data;
+  },
+
+  saveTutorialVideo: async (data) => {
+    const response = await axiosInstance.post(endpoints.admin.tutorialVideos, data);
+    return response.data;
+  },
+
+  updateTutorialVideo: async (id, data) => {
+    const response = await axiosInstance.put(endpoints.admin.tutorialVideoById(id), data);
+    return response.data;
+  },
+
+  toggleTutorialVideoPublish: async (id) => {
+    const response = await axiosInstance.patch(endpoints.admin.updateTutorialVideoStatus(id));
+    return response.data;
+  },
+
+  deleteTutorialVideo: async (id) => {
+    const response = await axiosInstance.delete(endpoints.admin.deleteTutorialVideo(id));
+    return response.data;
+  },
+
+  // Video Reviews Management
+  getAllReviews: async (params = {}) => {
+    const response = await axiosInstance.get(endpoints.admin.reviews, { params });
+    return response.data;
+  },
+
+  getReviewById: async (id) => {
+    const response = await axiosInstance.get(endpoints.admin.reviewById(id));
+    return response.data;
+  },
+
+  createReview: async (data) => {
+    const response = await axiosInstance.post(endpoints.admin.reviews, data);
+    return response.data;
+  },
+
+  updateReview: async (id, data) => {
+    const response = await axiosInstance.put(endpoints.admin.reviewById(id), data);
+    return response.data;
+  },
+
+  toggleReviewStatus: async (id, isActive) => {
+    const response = await axiosInstance.patch(endpoints.admin.updateReviewStatus(id), { isActive });
+    return response.data;
+  },
+
+  deleteReview: async (id) => {
+    const response = await axiosInstance.delete(endpoints.admin.deleteReview(id));
+    return response.data;
+  },
+
+  // Contact Messages Management
+  getContactMessages: async (params = {}) => {
+    const response = await axiosInstance.get(endpoints.admin.contactMessages, { params });
+    return response.data;
+  },
+
+  updateContactMessageStatus: async (id, data) => {
+    const response = await axiosInstance.patch(endpoints.admin.updateContactMessageStatus(id), data);
+    return response.data;
+  },
+
+  deleteContactMessage: async (id) => {
+    const response = await axiosInstance.delete(endpoints.admin.deleteContactMessage(id));
+    return response.data;
+  },
+
+  // Additional Services & Products Management
+  getAllAdditionalServices: async (params = {}) => {
+    const response = await axiosInstance.get(endpoints.admin.additionalServices, { params });
+    return response.data;
+  },
+
+  getAdditionalServiceById: async (id) => {
+    const response = await axiosInstance.get(endpoints.admin.additionalServiceById(id));
+    return response.data;
+  },
+
+  createAdditionalService: async (data) => {
+    const response = await axiosInstance.post(endpoints.admin.additionalServices, data);
+    return response.data;
+  },
+
+  updateAdditionalService: async (id, data) => {
+    const response = await axiosInstance.put(endpoints.admin.additionalServiceById(id), data);
+    return response.data;
+  },
+
+  toggleAdditionalServiceStatus: async (id, isActive) => {
+    const response = await axiosInstance.patch(endpoints.admin.updateAdditionalServiceStatus(id), { isActive });
+    return response.data;
+  },
+
+  deleteAdditionalService: async (id) => {
+    const response = await axiosInstance.delete(endpoints.admin.deleteAdditionalService(id));
+    return response.data;
   }
 };
 

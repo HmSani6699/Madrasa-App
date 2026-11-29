@@ -1,161 +1,383 @@
-import { useState } from "react";
-import { 
-  Plus, 
-  Search, 
-  Filter, 
-  Download, 
-  CheckCircle2, 
-  AlertCircle, 
-  ChevronDown,
-  BookOpen,
+import { useState, useEffect, useCallback, useMemo } from "react";
+import {
   GraduationCap,
+  Search,
   Save,
-  RotateCcw,
-  X
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
-import SelectInputField from "../../components/SelectInputField";
+import { toast } from "react-hot-toast";
+import axiosInstance from "../../api/axiosInstance";
+import teacherService from "../../services/teacherService";
 
 const Gradebook = () => {
-  const [marks, setMarks] = useState({});
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [exams, setExams] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [subjects, setSubjects] = useState([]);
 
-  const students = [
-    { id: 1, name: "Abdullah Al Mamun", roll: "001", section: "Hifz A" },
-    { id: 2, name: "Zaid Bin Harith", roll: "002", section: "Hifz A" },
-    { id: 3, name: "Omar Faruk", roll: "003", section: "Hifz A" },
-    { id: 4, name: "Saeed Mohsen", roll: "004", section: "Hifz A" },
-    { id: 5, name: "Hamza Bin Abdul", roll: "005", section: "Hifz A" },
-  ];
+  const [selectedExam, setSelectedExam] = useState("");
+  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("");
 
-  const handleMarkChange = (id, field, value) => {
-    if (value > 100) return;
-    setMarks(prev => ({
-      ...prev,
-      [id]: { ...prev[id], [field]: value }
-    }));
+  const [rows, setRows] = useState([]);
+  const [grades, setGrades] = useState([]);
+  const [totalMarks, setTotalMarks] = useState(100);
+  const [passMarks, setPassMarks] = useState(33);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const [loadingMeta, setLoadingMeta] = useState(true);
+  const [loadingRows, setLoadingRows] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const fetchInitial = async () => {
+      try {
+        const [examRes, classRes] = await Promise.all([
+          axiosInstance.get("/v1/exam-names"),
+          axiosInstance.get("/v1/classes"),
+        ]);
+        if (examRes.data?.success) {
+          const exList = examRes.data.data || [];
+          setExams(exList);
+          if (exList.length > 0) setSelectedExam(exList[0]._id);
+        }
+        if (classRes.data?.success) {
+          const clList = classRes.data.data || [];
+          setClasses(clList);
+          if (clList.length > 0) setSelectedClass(clList[0]._id);
+        }
+      } catch (err) {
+        console.error("Failed to load exam/class metadata:", err);
+        toast.error("পরীক্ষা ও শ্রেণির তথ্য লোড করা যায়নি");
+      } finally {
+        setLoadingMeta(false);
+      }
+    };
+    fetchInitial();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedClass) {
+      setSubjects([]);
+      setSelectedSubject("");
+      return;
+    }
+    const fetchSubjects = async () => {
+      try {
+        const res = await axiosInstance.get(`/v1/subjects?class_id=${selectedClass}`);
+        if (res.data?.success) {
+          const list = res.data.data || [];
+          setSubjects(list);
+          setSelectedSubject(list[0]?._id || "");
+        }
+      } catch (err) {
+        console.error("Failed to load subjects:", err);
+      }
+    };
+    fetchSubjects();
+  }, [selectedClass]);
+
+  const fetchGradebookRows = useCallback(async () => {
+    if (!selectedExam || !selectedClass || !selectedSubject) {
+      setRows([]);
+      return;
+    }
+    try {
+      setLoadingRows(true);
+      const res = await teacherService.getGradebook({
+        exam_id: selectedExam,
+        class_id: selectedClass,
+        subject_id: selectedSubject,
+      });
+      if (res?.success) {
+        setRows(res.data.rows || []);
+        setGrades(res.data.grades || []);
+        setTotalMarks(res.data.total_marks || 100);
+        setPassMarks(res.data.pass_marks || 33);
+      }
+    } catch (err) {
+      console.error("Failed to load gradebook:", err);
+      toast.error("নম্বর তালিকা লোড করতে সমস্যা হয়েছে");
+    } finally {
+      setLoadingRows(false);
+    }
+  }, [selectedExam, selectedClass, selectedSubject]);
+
+  useEffect(() => {
+    fetchGradebookRows();
+  }, [fetchGradebookRows]);
+
+  const handleRowChange = (studentId, field, value) => {
+    if (field === "marks_obtained") {
+      if (value !== "" && (Number(value) < 0 || Number(value) > Number(totalMarks))) return;
+    }
+    setRows((prev) =>
+      prev.map((row) => (row.student_id === studentId ? { ...row, [field]: value } : row))
+    );
   };
 
-  const handleSaveMarks = () => {
-    setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
-    }, 2000);
+  const getGradeLabel = (marks) => {
+    if (marks === "" || marks === null || marks === undefined) return null;
+    const pct = totalMarks > 0 ? (Number(marks) / Number(totalMarks)) * 100 : 0;
+    const matched = grades.find((g) => pct >= g.min_marks && pct <= g.max_marks);
+    return matched ? matched.name : Number(marks) >= passMarks ? "পাস" : "ফেল";
   };
+
+  const handleSaveMarks = async () => {
+    if (!selectedExam || !selectedClass || !selectedSubject) {
+      toast.error("অনুগ্রহ করে পরীক্ষা, শ্রেণি ও বিষয় নির্বাচন করুন");
+      return;
+    }
+    const entries = rows
+      .filter((r) => r.marks_obtained !== "" && r.marks_obtained !== null && r.marks_obtained !== undefined)
+      .map((r) => ({
+        student_id: r.student_id,
+        marks_obtained: Number(r.marks_obtained),
+        remarks: r.remarks || "",
+      }));
+
+    if (entries.length === 0) {
+      toast.error("অন্তত একজন শিক্ষার্থীর নম্বর লিখুন");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      const res = await teacherService.saveGradebook({
+        exam_id: selectedExam,
+        class_id: selectedClass,
+        subject_id: selectedSubject,
+        total_marks: Number(totalMarks),
+        entries,
+      });
+      if (res?.success) {
+        toast.success(res.message || "নম্বর সফলভাবে সংরক্ষণ করা হয়েছে");
+        fetchGradebookRows();
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "নম্বর সংরক্ষণ ব্যর্থ হয়েছে");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const filteredRows = useMemo(() => {
+    if (!searchTerm.trim()) return rows;
+    const q = searchTerm.toLowerCase();
+    return rows.filter(
+      (r) =>
+        (r.name || "").toLowerCase().includes(q) ||
+        String(r.roll || "").toLowerCase().includes(q) ||
+        String(r.student_code || "").toLowerCase().includes(q)
+    );
+  }, [rows, searchTerm]);
+
+  const enteredCount = rows.filter((r) => r.marks_obtained !== "" && r.marks_obtained !== null).length;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="max-w-[1600px] mx-auto space-y-6 md:space-y-8">
-        
-  
+    <div className="space-y-5 pb-12 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <GraduationCap className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg md:text-xl font-bold text-fg-main">পরীক্ষার নম্বর এন্ট্রি</h1>
+            <p className="text-xs text-fg-muted">
+              পরীক্ষা, শ্রেণি ও বিষয় নির্বাচন করে শিক্ষার্থীদের প্রাপ্ত নম্বর সংরক্ষণ করুন
+            </p>
+          </div>
+        </div>
 
-                   {/* Filters Area */}
-      <div className="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-6 md:p-8 shadow-sm">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                 <SelectInputField title={'Exam Session'} options={[{ value: "Class One" }, { value: "Class Two" }, { value: "Class Three" }]} />
-                 <SelectInputField title={'Class'} options={[{ value: "Class One" }, { value: "Class Two" }, { value: "Class Three" }]} />
-            <SelectInputField title={'Subject'} options={[{value:"A"},{value:"B"},{value:"C"}]}/>
-         
-          <div className="lg:mt-[25px]">
-              <button className="w-full flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-bold bg-[#00bd7f] text-white rounded-xl shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40 hover:scale-[1.02] transition-all">
-              <Plus className="w-4 h-4" />
-              Filter
-            </button>
+        <button
+          type="button"
+          onClick={handleSaveMarks}
+          disabled={saving || rows.length === 0}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 self-start sm:self-auto"
+        >
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          নম্বর সংরক্ষণ করুন
+        </button>
       </div>
+
+      {/* Filters */}
+      <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label className="text-xs font-semibold text-fg-muted block mb-1">পরীক্ষা</label>
+          <select
+            value={selectedExam}
+            onChange={(e) => setSelectedExam(e.target.value)}
+            disabled={loadingMeta}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+          >
+            {exams.length === 0 && <option value="">কোনো পরীক্ষা নেই</option>}
+            {exams.map((ex) => (
+              <option key={ex._id} value={ex._id}>
+                {ex.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-fg-muted block mb-1">শ্রেণি</label>
+          <select
+            value={selectedClass}
+            onChange={(e) => setSelectedClass(e.target.value)}
+            disabled={loadingMeta}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+          >
+            {classes.length === 0 && <option value="">কোনো শ্রেণি নেই</option>}
+            {classes.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-fg-muted block mb-1">বিষয়</label>
+          <select
+            value={selectedSubject}
+            onChange={(e) => setSelectedSubject(e.target.value)}
+            disabled={!selectedClass}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+          >
+            {subjects.length === 0 && <option value="">কোনো বিষয় নেই</option>}
+            {subjects.map((s) => (
+              <option key={s._id} value={s._id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-fg-muted block mb-1">পূর্ণমান (Total Marks)</label>
+          <input
+            type="number"
+            min={1}
+            max={1000}
+            value={totalMarks}
+            onChange={(e) => setTotalMarks(Math.max(1, Number(e.target.value) || 100))}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+          />
         </div>
       </div>
 
+      {/* Gradebook Table */}
+      <div className="bg-surface border border-border rounded-2xl shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm font-bold text-fg-main">শিক্ষার্থীদের নম্বর তালিকা</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] text-[11px] font-bold">
+              এন্ট্রি সম্পন্ন: {enteredCount} / {rows.length}
+            </span>
+          </div>
 
-        {/* Gradebook Entry Table */}
-        <div className="bg-white rounded-[20px] border border-slate-200 shadow-sm overflow-hidden animate-in slide-in-from-bottom duration-700">
-           <div className="p-6 md:p-10 border-b border-slate-50 bg-slate-50/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <h2 className="text-lg md:text-xl font-black text-slate-800 tracking-tight ">Marks Entry: Arabic Nahw (Sec A)</h2>
-              <div className="flex items-center gap-4">
-                 <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                    <div className="w-2 h-2 bg-emerald-500 rounded-full"></div> Fully Entered
-                 </div>
-                 <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                    <div className="w-2 h-2 bg-amber-500 rounded-full"></div> Pending
-                 </div>
-              </div>
-           </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-fg-muted absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="নাম বা রোল খুঁজুন..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-background text-xs font-medium text-fg-main outline-none focus:border-[#1C7D5A]"
+            />
+          </div>
+        </div>
 
-           <div className="overflow-x-auto">
-              <table className="w-full border-collapse min-w-[900px]">
-                 <thead>
-                    <tr className="border-b border-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                       <th className="px-6 md:px-10 py-4 md:py-6 text-left">Student Identity</th>
-                       <th className="px-6 md:px-10 py-4 md:py-6 text-center">Theory (70)</th>
-                       <th className="px-6 md:px-10 py-4 md:py-6 text-center">Total Score</th>
-                       <th className="px-6 md:px-10 py-4 md:py-6 text-right">Verification</th>
+        {loadingRows ? (
+          <div className="py-16 flex items-center justify-center gap-2 text-fg-muted text-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+            <span>তথ্য লোড হচ্ছে...</span>
+          </div>
+        ) : filteredRows.length === 0 ? (
+          <div className="py-14 text-center text-xs text-fg-muted">
+            নির্বাচিত পরীক্ষা, শ্রেণি ও বিষয়ের জন্য কোনো শিক্ষার্থী পাওয়া যায়নি।
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-[#e8f5f0]/60 dark:bg-[#123628]/40 text-xs font-bold text-fg-muted border-b border-border">
+                <tr>
+                  <th className="px-4 py-3 text-left">রোল</th>
+                  <th className="px-4 py-3 text-left">শিক্ষার্থীর নাম</th>
+                  <th className="px-4 py-3 text-center">প্রাপ্ত নম্বর (/{totalMarks})</th>
+                  <th className="px-4 py-3 text-center">গ্রেড / ফলাফল</th>
+                  <th className="px-4 py-3 text-left">মন্তব্য (Remarks)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredRows.map((row) => {
+                  const gradeLabel = getGradeLabel(row.marks_obtained);
+                  const passed =
+                    row.marks_obtained !== "" && Number(row.marks_obtained) >= Number(passMarks);
+
+                  return (
+                    <tr key={row.student_id} className="hover:bg-background/60 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs font-bold text-fg-muted">
+                        #{row.roll}
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-bold text-fg-main">{row.name}</p>
+                        {row.student_code && (
+                          <p className="text-[11px] text-fg-muted">{row.student_code}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <input
+                          type="number"
+                          min={0}
+                          max={totalMarks}
+                          value={row.marks_obtained}
+                          onChange={(e) =>
+                            handleRowChange(row.student_id, "marks_obtained", e.target.value)
+                          }
+                          placeholder="00"
+                          className="w-24 px-3 py-1.5 rounded-xl border border-border bg-background text-center text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        {gradeLabel ? (
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                              passed
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-rose-50 text-rose-700"
+                            }`}
+                          >
+                            {passed ? (
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            ) : (
+                              <AlertCircle className="w-3.5 h-3.5" />
+                            )}
+                            {gradeLabel}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-fg-muted">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <input
+                          type="text"
+                          value={row.remarks}
+                          onChange={(e) => handleRowChange(row.student_id, "remarks", e.target.value)}
+                          placeholder="মন্তব্য..."
+                          className="w-full min-w-[150px] px-3 py-1.5 rounded-xl border border-border bg-background text-xs text-fg-main outline-none focus:border-[#1C7D5A]"
+                        />
+                      </td>
                     </tr>
-                 </thead>
-                 <tbody className="divide-y divide-slate-50">
-                    {students.map((student) => {
-                       const studentMarks = marks[student.id] || { theory: "", oral: "" };
-                       const total = (Number(studentMarks.theory) || 0) + (Number(studentMarks.oral) || 0);
-                       return (
-                          <tr key={student.id} className="group hover:bg-slate-50/50 transition-all  whitespace-nowrap">
-                             <td className="px-6 md:px-10 py-4 md:py-6">
-                                <div className="flex items-center gap-4">
-                                   <div className="w-10 h-10 md:w-12 md:h-12 bg-slate-100 rounded-lg md:rounded-xl flex items-center justify-center font-black text-slate-400 border border-slate-200">
-                                      {student.roll}
-                                   </div>
-                                   <div>
-                                      <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{student.name}</p>
-                                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-[2px]">ID: 260{student.id}820</p>
-                                   </div>
-                                </div>
-                             </td>
-                             <td className="px-6 md:px-10 py-4 md:py-6 text-center">
-                                <input 
-                                   type="number"
-                                   value={studentMarks.theory}
-                                   onChange={(e) => handleMarkChange(student.id, 'theory', e.target.value)}
-                                   className="w-20 md:w-24 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-center font-black text-slate-800 focus:bg-white focus:border-amber-500 outline-none transition-all placeholder:text-slate-300" 
-                                   placeholder="00"
-                                />
-                             </td>
-                           
-                             <td className="px-6 md:px-10 py-4 md:py-6 text-center">
-                                <div className="inline-flex items-center justify-center w-20 md:w-24 h-10 md:h-12 rounded-xl bg-slate-900 text-white font-black text-sm">
-                                   {total}
-                                </div>
-                             </td>
-                             <td className="px-6 md:px-10 py-4 md:py-6 text-right">
-                                {total >= 33 ? (
-                                   <div className="inline-flex items-center gap-2 text-[10px] font-black text-emerald-500 uppercase tracking-widest">
-                                      PASSED <CheckCircle2 className="w-4 h-4" />
-                                   </div>
-                                ) : (
-                                   <div className="inline-flex items-center gap-2 text-[10px] font-black text-rose-400 uppercase tracking-widest">
-                                      CRITICAL <AlertCircle className="w-4 h-4" />
-                                   </div>
-                                )}
-                             </td>
-                          </tr>
-                       );
-                    })}
-                 </tbody>
-              </table>
-           </div>
-        </div>
-
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
-
-      {/* Save Toast Notification */}
-      {saveSuccess && (
-         <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[200] animate-in slide-in-from-top duration-500">
-            <div className="bg-slate-900 text-white px-8 py-4 rounded-[2rem] shadow-2xl flex items-center gap-4 border border-white/10 backdrop-blur-xl">
-               <div className="w-8 h-8 bg-amber-500 rounded-xl flex items-center justify-center">
-                  <CheckCircle2 className="w-5 h-5 text-white" />
-               </div>
-               <span className="text-[10px] font-black uppercase tracking-widest">Gradebook Synced Successfully</span>
-            </div>
-         </div>
-      )}
     </div>
   );
 };

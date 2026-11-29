@@ -1,22 +1,38 @@
-import { useNavigate } from "react-router-dom";
+import React from "react";
+import Banner from "./Banner/Banner";
+import Nabver from "./Nabver/Nabver";
+import TrustedByMadrasa from "./TrustedByMadrasa/TrustedByMadrasa";
+import OurServicesSection from "./OurServicesSection/OurServicesSection";
+import Package from "./Package/Package";
+import Reviews from "./Reviews/Reviews";
+import AdditionalServices from "./AdditionalServices/AdditionalServices";
+import FAQ from "./FAQ/FAQ";
+import Footer from "../Footer/Footer";
 
 const Home = () => {
-    const navigate = useNavigate();
-
-    return (
-        <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500 flex items-center justify-center">
-            <div className="max-w-[1600px] mx-auto flex flex-col gap-4">
-            
-                <h2>Welcome to Madrasa Management System</h2>
-                <button
-                onClick={() => navigate("/login")}
-                className="text-white bg-primary px-4 py-2 rounded-lg cursor-pointer"
-                >
-                    Login
-                </button>
-            </div>
-        </div>
-    );
+  return (
+    <div className="min-h-screen bg-white text-slate-800 font-bangla antialiased selection:bg-emerald-500 selection:text-white">
+      {/* ==== Navbar ==== */}
+      <Nabver />
+      {/* ==== Banner ==== */}
+      <Banner />
+      {/* ==== Trusted By Madrasas (Marquee Section) ==== */}
+      <TrustedByMadrasa />
+      {/* ==== Our Services / Digital Solution Section ==== */}
+      <OurServicesSection />
+      {/* ==== Package / Pricing Section ==== */}
+      <Package />
+      {/* ==== Video Reviews / Testimonials Section ==== */}
+      <Reviews />
+      {/* ==== Additional Services & Products (Admission Video, Student ID Card, Khata, POS, etc.) ==== */}
+      <AdditionalServices />
+      {/* ==== Frequently Asked Questions (FAQ) Section ==== */}
+      <FAQ />
+      {/* ==== Footer ==== */}
+      <Footer />
+    </div>
+  );
 };
 
 export default Home;
+

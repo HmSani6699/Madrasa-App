@@ -14,9 +14,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Save,
-  Info
+  Info,
+  MessageSquare
 } from "lucide-react";
 import axiosInstance from "../../api/axiosInstance";
+import portalService from "../../services/portalService";
 import { toast } from "react-hot-toast";
 
 const StudentAttendance = () => {
@@ -31,17 +33,25 @@ const StudentAttendance = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [attendanceData, setAttendanceData] = useState({});
+  const [smsSettings, setSmsSettings] = useState(null);
+  const [smsBalance, setSmsBalance] = useState(0);
+  const [sendAutoSms, setSendAutoSms] = useState(true);
 
-  // Fetch Classes and Sections on mount
+  // Fetch Classes, Sections, and SMS settings on mount
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [classesRes, sectionsRes] = await Promise.all([
+        const [classesRes, sectionsRes, smsRes] = await Promise.all([
           axiosInstance.get("/v1/classes"),
-          axiosInstance.get("/v1/sections")
+          axiosInstance.get("/v1/sections"),
+          portalService.getSmsSettings().catch(() => null),
         ]);
         if (classesRes.data.success) setClasses(classesRes.data.data);
         if (sectionsRes.data.success) setSections(sectionsRes.data.data);
+        if (smsRes?.success && smsRes?.data?.settings) {
+          setSmsSettings(smsRes.data.settings);
+          setSmsBalance(Number(smsRes.data.balance || 0));
+        }
       } catch (err) {
         console.error("Error fetching initial data:", err);
       }
@@ -150,10 +160,21 @@ const StudentAttendance = () => {
         class_id: selectedClassId,
         section_id: selectedSectionId,
         records: formattedData,
+        sendSms: smsSettings?.attendance ? sendAutoSms : false,
       });
 
       if (response.data.success) {
-        toast.success("Attendance saved successfully!");
+        const smsSummary = response.data.smsSummary;
+        if (smsSummary?.sentCount > 0) {
+          toast.success(`হাজিরা সেভ হয়েছে এবং ${smsSummary.sentCount} জন অভিভাবককে SMS পাঠানো হয়েছে!`);
+          if (typeof smsSummary.remainingBalance === "number") {
+            setSmsBalance(smsSummary.remainingBalance);
+          }
+        } else if (smsSummary?.skippedReason === "insufficient_balance") {
+          toast.success("হাজিরা সেভ হয়েছে! (অপর্যাপ্ত SMS ব্যালেন্সের কারণে SMS পাঠানো যায়নি)");
+        } else {
+          toast.success("Attendance saved successfully!");
+        }
         fetchData(); // Refetch to ensure sync
       }
     } catch (err) {
@@ -180,10 +201,10 @@ const StudentAttendance = () => {
   return (
     <div className=" animate-in fade-in duration-500 ">
       {/* Header Section */}
-      <div className=" rounded-[8px]  mb-4 flex flex-col md:flex-row justify-between items-center gap-6 ">
+      <div className=" rounded-lg  mb-4 flex flex-col md:flex-row justify-between items-center gap-6 ">
         <div>
           <h1 className="text-2xl md:text-3xl font-black text-slate-800 flex items-center gap-3">
-            <Calendar className="w-8 h-8 text-[#00315e]" />
+            <Calendar className="w-8 h-8 text-[#1C7D5A]" />
             Student Attendance
           </h1>
           <p className="text-slate-500 font-bold mt-1">Manage daily attendance records</p>
@@ -192,7 +213,7 @@ const StudentAttendance = () => {
         <div className="flex bg-slate-100 p-1.5 rounded-2xl w-full md:w-auto">
           <button
             onClick={() => setAttendanceMode("manual")}
-            className={`flex-1 md:flex-none px-6 py-2.5 rounded-[8px] text-sm font-black transition-all flex items-center justify-center gap-2 ${attendanceMode === "manual"
+            className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-black transition-all flex items-center justify-center gap-2 ${attendanceMode === "manual"
               ? "bg-white text-slate-800 shadow-md"
               : "text-slate-500 hover:text-slate-700 hover:bg-white/50"
               }`}
@@ -202,7 +223,7 @@ const StudentAttendance = () => {
           </button>
           <button
             onClick={() => setAttendanceMode("biometric")}
-            className={`flex-1 md:flex-none px-6 py-2.5 rounded-[8px] text-sm font-black transition-all flex items-center justify-center gap-2 ${attendanceMode === "biometric"
+            className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-black transition-all flex items-center justify-center gap-2 ${attendanceMode === "biometric"
               ? "bg-white text-slate-800 shadow-md"
               : "text-slate-500 hover:text-slate-700 hover:bg-white/50"
               }`}
@@ -217,7 +238,7 @@ const StudentAttendance = () => {
       {/* Control & Stats Bar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Filters */}
-        <div className="lg:col-span-8 bg-white rounded-[8px]  p-6 shadow-sm">
+        <div className="lg:col-span-8 bg-white rounded-lg  p-6 shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
               <label className="text-xs font-black text-slate-500 uppercase flex items-center gap-2">
@@ -226,7 +247,7 @@ const StudentAttendance = () => {
               <select
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
-                className="w-full bg-[#00315e24] border-none rounded-[8px] px-4 py-2.5 text-sm font-bold focus:ring-1 focus:ring-[#00315e] outline-none transition-all"
+                className="w-full bg-[#1C7D5A18] border-none rounded-lg px-4 py-2.5 text-sm font-bold focus:ring-1 focus:ring-[#1C7D5A] outline-none transition-all"
               >
                 <option value="">Select class</option>
                 {classes.map(c => (
@@ -241,7 +262,7 @@ const StudentAttendance = () => {
               <select
                 value={selectedSectionId}
                 onChange={(e) => setSelectedSectionId(e.target.value)}
-                className="w-full bg-[#00315e24] border-none rounded-[8px] px-4 py-2.5 text-sm font-bold focus:ring-1 focus:ring-[#00315e] outline-none transition-all"
+                className="w-full bg-[#1C7D5A18] border-none rounded-lg px-4 py-2.5 text-sm font-bold focus:ring-1 focus:ring-[#1C7D5A] outline-none transition-all"
               >
                 <option value="">Select Section</option>
                 {sections.filter(s => {
@@ -260,14 +281,14 @@ const StudentAttendance = () => {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full bg-[#00315e24] border-none rounded-[8px] px-4 py-2.5 text-sm font-bold focus:ring-1 focus:ring-[#00315e] outline-none transition-all"
+                className="w-full bg-[#1C7D5A18] border-none rounded-lg px-4 py-2.5 text-sm font-bold focus:ring-1 focus:ring-[#1C7D5A] outline-none transition-all"
               />
             </div>
             <div className="space-y-2 sm:col-span-3 flex justify-end">
               <button
                 onClick={fetchData}
                 disabled={loading}
-                className="px-8 py-2.5 cursor-pointer bg-[#00315e] text-white font-black rounded-[8px] shadow-lg shadow-slate-200 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50"
+                className="px-8 py-2.5 cursor-pointer bg-[#1C7D5A] text-white font-black rounded-lg shadow-lg shadow-slate-200 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50"
               >
                 {loading ? "Loading..." : "Filter"}
               </button>
@@ -276,7 +297,7 @@ const StudentAttendance = () => {
         </div>
 
         {/* Quick Stats */}
-        <div className="lg:col-span-4 bg-white rounded-[8px]  p-6 shadow-sm flex items-center justify-around">
+        <div className="lg:col-span-4 bg-white rounded-lg  p-6 shadow-sm flex items-center justify-around">
           <div className="text-center">
             <p className="text-2xl font-black text-slate-800">{stats.present}</p>
             <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Present</p>
@@ -300,7 +321,7 @@ const StudentAttendance = () => {
       </div>
 
       {attendanceMode === "manual" ? (
-        <div className=" overflow-hidden relative lg:mt-[25px]">
+        <div className=" overflow-hidden relative lg:mt-6.25">
 
 
 
@@ -317,11 +338,32 @@ const StudentAttendance = () => {
                       placeholder="Search students..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 bg-[#00315e24] border-none rounded-[8px] text-sm font-bold outline-none focus:ring-1 focus:ring-[#00315e] transition-all"
+                      className="w-full pl-10 pr-4 py-2 bg-[#1C7D5A18] border-none rounded-lg text-sm font-bold outline-none focus:ring-1 focus:ring-[#1C7D5A] transition-all"
                     />
                   </div>
 
-                  <div className="flex gap-2 w-full md:w-auto">
+                  <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    {smsSettings && (
+                      smsSettings.attendance ? (
+                        <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={sendAutoSms}
+                            onChange={(e) => setSendAutoSms(e.target.checked)}
+                            className="accent-[#1C7D5A] w-3.5 h-3.5"
+                          />
+                          <MessageSquare className="w-3.5 h-3.5 text-[#1C7D5A]" />
+                          <span>
+                            Auto SMS ({smsSettings.attendanceTrigger === "all" ? "সব" : smsSettings.attendanceTrigger === "absent_late" ? "Absent+Late" : "শুধু Absent"}) • ৳{smsBalance.toFixed(0)}
+                          </span>
+                        </label>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-500">
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          Auto SMS: OFF
+                        </span>
+                      )
+                    )}
                     <button
                       onClick={() => markAllAs("present")}
                       className="flex-1 md:flex-none px-4 py-2 text-xs font-black bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100 transition-colors border border-emerald-200"
@@ -331,7 +373,7 @@ const StudentAttendance = () => {
                     <button
                       onClick={handleSave}
                       disabled={loading}
-                      className="flex-1 md:flex-none px-6 py-2 text-xs font-black bg-[#00315e] text-white rounded-[8px] shadow-lg shadow-slate-200 flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="flex-1 md:flex-none px-6 py-2 text-xs font-black bg-[#1C7D5A] text-white rounded-lg shadow-lg shadow-slate-200 flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       <Save className="w-3.5 h-3.5" />
                       {loading ? "Saving..." : "Save Attendance"}
@@ -339,10 +381,52 @@ const StudentAttendance = () => {
                   </div>
                 </div>
 
-                {/* Table */}
-                <div className="overflow-x-auto rounded-t-[8px] bg-white">
+                {/* Mobile Attendance Card List */}
+                <div className="md:hidden space-y-3 mt-4">
+                  {filteredStudents.map((student) => (
+                    <div key={student._id} className="bg-surface border border-border rounded-2xl p-4 shadow-xs space-y-3">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={student.photo || `https://api.dicebear.com/7.x/avataaars/svg?seed=${student._id}`}
+                          alt={student.firstName}
+                          className="w-10 h-10 rounded-2xl bg-slate-100 object-cover shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-bold text-fg-main truncate">
+                            {student.firstName} {student.lastName || ''}
+                          </p>
+                          <p className="text-[11px] text-fg-muted">
+                            রোল: {student.roll_number || student.rollNo || '—'} • ID: {student.student_id || student.studentId}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {[
+                          { key: 'present', label: 'উপস্থিত', color: 'bg-emerald-600 text-white border-emerald-600', bg: 'bg-emerald-50/70 text-emerald-700 border-emerald-100' },
+                          { key: 'absent', label: 'অনুপস্থিত', color: 'bg-rose-600 text-white border-rose-600', bg: 'bg-rose-50/70 text-rose-700 border-rose-100' },
+                          { key: 'late', label: 'বিলম্বিত', color: 'bg-amber-500 text-white border-amber-500', bg: 'bg-amber-50/70 text-amber-700 border-amber-100' },
+                          { key: 'leave', label: 'ছুটি', color: 'bg-blue-600 text-white border-blue-600', bg: 'bg-blue-50/70 text-blue-700 border-blue-100' },
+                        ].map((status) => (
+                          <button
+                            key={status.key}
+                            type="button"
+                            onClick={() => handleStatusChange(student._id, status.key)}
+                            className={`py-2 px-1 rounded-xl text-[11px] font-bold border transition-all active:scale-95 ${
+                              attendanceData[student._id] === status.key ? status.color : status.bg
+                            }`}
+                          >
+                            {status.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto rounded-t-lg bg-white">
                   <table className="w-full">
-                    <thead className="bg-[#00315e24]">
+                    <thead className="bg-[#1C7D5A18]">
                       <tr>
                         <th className="px-10 py-3.5 text-left text-[12px] font-black">Role</th>
                         <th className="px-10 py-3.5 text-left text-[12px] font-black">Student Name</th>
@@ -374,7 +458,7 @@ const StudentAttendance = () => {
                                 <button
                                   key={status.key}
                                   onClick={() => handleStatusChange(student._id, status.key)}
-                                  className={`px-3 py-1.5 rounded-[8px] text-xs font-black border-2 transition-all flex items-center justify-center ${attendanceData[student._id] === status.key
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-black border-2 transition-all flex items-center justify-center ${attendanceData[student._id] === status.key
                                     ? `${status.color} border-transparent text-white shadow-lg`
                                     : `border-slate-100 text-slate-400 ${status.bg} hover:border-slate-300`
                                     }`}
@@ -391,16 +475,16 @@ const StudentAttendance = () => {
                 </div>
 
               </div>
-            ) : <div className="h-[200px] w-full flex items-center justify-center"><p> Please charge student in class</p></div>
+            ) : <div className="h-50 w-full flex items-center justify-center"><p> Please charge student in class</p></div>
           }
           {/* Table */}
 
         </div>
       ) : (
         /* Biometric View */
-        <div className="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-8 text-center space-y-8 min-h-[400px] flex flex-col items-center justify-center">
-          <div className="w-24 h-24 bg-[#00315e24] rounded-full flex items-center justify-center animate-pulse">
-            <Fingerprint className="w-12 h-12 text-[#00315e]" />
+        <div className="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-8 text-center space-y-8 min-h-100 flex flex-col items-center justify-center">
+          <div className="w-24 h-24 bg-[#1C7D5A18] rounded-full flex items-center justify-center animate-pulse">
+            <Fingerprint className="w-12 h-12 text-[#1C7D5A]" />
           </div>
 
           <div className="max-w-md space-y-4">
@@ -415,7 +499,7 @@ const StudentAttendance = () => {
               <Upload className="w-5 h-5 text-slate-500" />
               Upload CSV/Excel
             </button>
-            <button className="flex-1 px-8 py-4 bg-[#00315e] text-white font-black rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-slate-200 hover:scale-[1.02] active:scale-95 transition-all">
+            <button className="flex-1 px-8 py-4 bg-[#1C7D5A] text-white font-black rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-slate-200 hover:scale-[1.02] active:scale-95 transition-all">
               <RefreshCw className="w-5 h-5" />
               Sync Now
             </button>

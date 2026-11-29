@@ -210,7 +210,7 @@ const HomeworkList = () => {
       <div className="flex items-center justify-between mb-5">
         <div>
           <h1 className="text-[20px] font-black text-slate-800 flex items-center gap-3">
-            <BookOpen className="w-8 h-8 text-[#00315e]" />
+            <BookOpen className="w-8 h-8 text-[#1C7D5A]" />
             Homework Management
           </h1>
           <div className="flex items-center gap-2 text-[14px] text-slate-500 font-bold mt-1">
@@ -326,7 +326,7 @@ const HomeworkList = () => {
                       setAppliedFilters(filters);
                       setIsFilterOpen(false);
                     }}
-                    className="px-6 py-2 text-sm font-bold text-white bg-[#00315e] hover:bg-blue-900 rounded-[8px] shadow-md transition-colors cursor-pointer"
+                    className="px-6 py-2 text-sm font-bold text-white bg-[#1C7D5A] hover:bg-blue-900 rounded-[8px] shadow-md transition-colors cursor-pointer"
                   >
                     Apply Filter
                   </button>
@@ -336,7 +336,7 @@ const HomeworkList = () => {
           </div>
           <button
             onClick={openAddModal}
-            className="px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer flex items-center gap-2 whitespace-nowrap"
+            className="px-4 py-2 bg-[#1C7D5A] text-white rounded-[8px] cursor-pointer flex items-center gap-2 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             Create Homework
@@ -349,7 +349,7 @@ const HomeworkList = () => {
       <div className="bg-white rounded-[8px] shadow-xl shadow-slate-100/50 overflow-hidden relative">
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-[#00315e] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div className="w-12 h-12 border-4 border-[#1C7D5A] border-t-transparent rounded-full animate-spin mb-4"></div>
             <p className="text-slate-500 font-bold">Loading homeworks...</p>
           </div>
         ) : filteredHomeworks.length === 0 ? (
@@ -362,7 +362,7 @@ const HomeworkList = () => {
         ) : (
           <div className="overflow-x-auto border border-gray-200 rounded-[8px]">
             <table className="w-full">
-              <thead className="bg-[#00315e24]">
+              <thead className="bg-[#1C7D5A18]">
                 <tr>
                   <th className="px-6 py-3 text-left text-[12px] font-black">ID</th>
                   <th className="px-6 py-3 text-left text-[12px] font-black">Title & Details</th>
@@ -438,7 +438,7 @@ const HomeworkList = () => {
                           <ExternalLink className="w-4 h-4 text-blue-500" />
                         </button>
                         <button className="cursor-pointer" onClick={() => openEditModal(hw)} title="Edit">
-                          <SquarePen className="w-4 h-4 text-[#00315e]" />
+                          <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
                         </button>
                         <button className="cursor-pointer" onClick={() => openDeleteModal(hw)} title="Delete">
                           <Trash2 className="w-4 h-4 text-red-500" />
@@ -484,8 +484,13 @@ const HomeworkList = () => {
                     title="Section"
                     options={sections
                       .filter(s => {
+                        if (!formData.class_id) return false;
                         const selectedClass = classes.find(c => c._id === formData.class_id);
-                        return selectedClass ? s._id === selectedClass.section_id : false;
+                        return (
+                          (s.class_id?._id || s.class_id) === formData.class_id ||
+                          (s.classId?._id || s.classId) === formData.class_id ||
+                          (selectedClass && selectedClass.section_id === s._id)
+                        );
                       })
                       .map(s => ({ value: s._id, label: s.name }))}
                     value={formData.section_id}
@@ -528,7 +533,7 @@ const HomeworkList = () => {
                 </button>
                 <button
                   onClick={handleAction}
-                  className="px-8 py-3 bg-[#00315e] hover:bg-blue-900 text-white font-bold rounded-[8px] shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  className="px-8 py-3 bg-[#1C7D5A] hover:bg-blue-900 text-white font-bold rounded-[8px] shadow-lg transition-all flex items-center gap-2 cursor-pointer"
                 >
                   {modalType === 'add' ? 'Add Assignment' : 'Save Changes'}
                 </button>
@@ -623,7 +628,7 @@ const HomeworkList = () => {
             <div className="p-6 border-t border-slate-100 flex justify-end bg-slate-50/50 mt-auto">
               <button
                 onClick={() => setIsViewModalOpen(false)}
-                className="px-6 py-2 bg-[#00315e] hover:bg-blue-900 text-white font-bold rounded-[8px] transition-all cursor-pointer"
+                className="px-6 py-2 bg-[#1C7D5A] hover:bg-blue-900 text-white font-bold rounded-[8px] transition-all cursor-pointer"
               >
                 Close
               </button>

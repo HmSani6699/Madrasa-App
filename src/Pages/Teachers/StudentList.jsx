@@ -1,128 +1,453 @@
-import { useState } from "react";
-import { 
-  Users, 
-  Search, 
-  Filter, 
-  Mail, 
-  Eye
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Users,
+  Search,
+  Phone,
+  Eye,
+  MessageSquare,
+  X,
+  Loader2,
+  CalendarCheck,
+  Award,
+  BookOpen,
 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { toast } from "react-hot-toast";
+import teacherService from "../../services/teacherService";
 
 const StudentList = () => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [students, setStudents] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [sections, setSections] = useState([]);
 
-  // Mock Student Data
-  const students = [
-    { id: "ST-2024-001", name: "Abdullah Al Mamun", class: "Hifz", section: "A", roll: "01", guardian: "Abdul Malek", phone: "+8801712345678", status: "Active" },
-    { id: "ST-2024-002", name: "Muhammad Yasin", class: "Hifz", section: "A", roll: "02", guardian: "Kabir Hossain", phone: "+8801812345678", status: "Active" },
-    { id: "ST-2024-003", name: "Omar Faruk", class: "Hifz", section: "A", roll: "03", guardian: "Nurul Islam", phone: "+8801912345678", status: "Inactive" },
-    { id: "ST-2024-004", name: "Sakib Al Hasan", class: "Kitab", section: "B", roll: "01", guardian: "Jalal Uddin", phone: "+8801612345678", status: "Active" },
-    { id: "ST-2024-005", name: "Tamim Iqbal", class: "Kitab", section: "B", roll: "02", guardian: "Mokarram Hossain", phone: "+8801512345678", status: "Active" },
-  ];
+  const [selectedClass, setSelectedClass] = useState("all");
+  const [selectedSection, setSelectedSection] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [studentSummary, setStudentSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+
+  const fetchStudents = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await teacherService.getDirectoryStudents({
+        class_id: selectedClass,
+        section_id: selectedSection,
+      });
+      if (res?.success) {
+        setStudents(res.data.students || []);
+        setClasses(res.data.classes || []);
+        setSections(res.data.sections || []);
+      }
+    } catch (err) {
+      console.error("Failed to load students:", err);
+      toast.error("শিক্ষার্থীর তালিকা লোড করতে সমস্যা হয়েছে");
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedClass, selectedSection]);
+
+  useEffect(() => {
+    fetchStudents();
+  }, [fetchStudents]);
+
+  const filteredSections = useMemo(() => {
+    if (selectedClass === "all") return [];
+    return sections.filter((s) => String(s.class_id) === String(selectedClass));
+  }, [sections, selectedClass]);
+
+  const filteredStudents = useMemo(() => {
+    if (!searchTerm.trim()) return students;
+    const q = searchTerm.toLowerCase();
+    return students.filter(
+      (s) =>
+        (s.name || "").toLowerCase().includes(q) ||
+        String(s.roll || "").toLowerCase().includes(q) ||
+        String(s.student_id || "").toLowerCase().includes(q) ||
+        (s.guardianName || "").toLowerCase().includes(q) ||
+        (s.guardianPhone || "").toLowerCase().includes(q)
+    );
+  }, [students, searchTerm]);
+
+  const openStudentModal = async (student) => {
+    setSelectedStudent(student);
+    setStudentSummary(null);
+    setSummaryLoading(true);
+    try {
+      const res = await teacherService.getStudentSummary(student.id);
+      if (res?.success) {
+        setStudentSummary(res.data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch student summary:", err);
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="max-w-[1600px] mx-auto space-y-6">
-        
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-[20px] border border-slate-200 shadow-sm">
-           <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-[#00bd7f]/10 rounded-xl flex items-center justify-center border border-[#00bd7f]/20">
-                 <Users className="w-6 h-6 text-[#00bd7f]" />
-              </div>
-              <div>
-                 <h1 className="text-xl md:text-2xl font-black text-slate-800 tracking-tight">{t('teacher.students.student_directory')}</h1>
-                
-              </div>
-           </div>
-
-           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-              <div className="relative group">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-[#00bd7f] transition-colors" />
-                 <input 
-                    type="text" 
-                    placeholder={t('teacher.students.search_students')} 
-                    className="w-full sm:w-64 pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00bd7f]/20 focus:border-[#00bd7f] transition-all text-sm font-medium"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                 />
-              </div>
-              <button className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-600 rounded-xl transition-all text-sm font-bold active:scale-95">
-                 <Filter className="w-4 h-4" />
-                 <span>{t('teacher.students.all_classes')}</span>
-              </button>
-           </div>
+    <div className="space-y-5 pb-10 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg md:text-xl font-bold text-fg-main">শিক্ষার্থী তালিকা</h1>
+            <p className="text-xs text-fg-muted">
+              মোট {filteredStudents.length} জন সক্রিয় শিক্ষার্থী ও অভিভাবকের তথ্য
+            </p>
+          </div>
         </div>
 
-        {/* Student Table */}
-        <div className="bg-white rounded-[20px] border border-slate-200 shadow-sm overflow-hidden">
-           <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px]">
-                 <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                       <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.students.id')}</th>
-                       <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.students.student_name')}</th>
-                       <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.students.class_section')}</th>
-                       <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.students.roll_no')}</th>
-                       <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.students.guardian_phone')}</th>
-                       <th className="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.students.status')}</th>
-                       <th className="px-6 py-4 text-right text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('teacher.students.actions')}</th>
-                    </tr>
-                 </thead>
-                 <tbody className="divide-y divide-slate-100">
-                    {students.map((student, index) => (
-                       <tr key={index} className="group hover:bg-slate-50/50 transition-colors">
-                          <td className="px-6 py-4">
-                             <span className="font-mono text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-md">{student.id}</span>
-                          </td>
-                          <td className="px-6 py-4">
-                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-xs ring-2 ring-white shadow-sm">
-                                   {student.name.charAt(0)}
-                                </div>
-                                <span className="font-bold text-slate-700 text-sm group-hover:text-[#00bd7f] transition-colors">{student.name}</span>
-                             </div>
-                          </td>
-                          <td className="px-6 py-4">
-                             <span className="text-xs font-bold text-slate-600">{student.class} <span className="text-slate-400">•</span> {student.section}</span>
-                          </td>
-                          <td className="px-6 py-4">
-                             <span className="text-xs font-bold text-slate-600">#{student.roll}</span>
-                          </td>
-                          <td className="px-6 py-4">
-                             <div className="flex flex-col">
-                                <span className="text-xs font-bold text-slate-700">{student.guardian}</span>
-                                <span className="text-[10px] font-medium text-slate-400">{student.phone}</span>
-                             </div>
-                          </td>
-                          <td className="px-6 py-4">
-                             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide border ${
-                                student.status === 'Active' 
-                                   ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
-                                   : 'bg-red-50 text-red-600 border-red-100'
-                             }`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${student.status === 'Active' ? 'bg-emerald-500' : 'bg-red-500'}`}></span>
-                                {student.status === 'Active' ? t('teacher.students.active') : t('teacher.students.inactive')}
-                             </span>
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                             <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button className="p-2 text-slate-400 hover:text-[#00bd7f] hover:bg-[#00bd7f]/5 rounded-lg transition-all" title={t('teacher.students.view_profile')}>
-                                   <Eye className="w-4 h-4" />
-                                </button>
-                                <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title={t('teacher.students.message_guardian')}>
-                                   <Mail className="w-4 h-4" />
-                                </button>
-                             </div>
-                          </td>
-                       </tr>
-                    ))}
-                 </tbody>
-              </table>
-           </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            value={selectedClass}
+            onChange={(e) => {
+              setSelectedClass(e.target.value);
+              setSelectedSection("all");
+            }}
+            className="px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+          >
+            <option value="all">সকল শ্রেণি</option>
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedSection}
+            onChange={(e) => setSelectedSection(e.target.value)}
+            disabled={selectedClass === "all"}
+            className="px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A] disabled:opacity-50"
+          >
+            <option value="all">সকল শাখা</option>
+            {filteredSections.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-fg-muted absolute left-3.5 top-2.5" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="নাম, রোল বা অভিভাবক..."
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-border bg-background text-xs font-medium text-fg-main outline-none focus:border-[#1C7D5A]"
+            />
+          </div>
         </div>
       </div>
+
+      {/* Table */}
+      <div className="bg-surface border border-border rounded-2xl shadow-xs overflow-hidden">
+        {loading ? (
+          <div className="py-16 flex items-center justify-center gap-2 text-fg-muted text-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+            <span>শিক্ষার্থীর তালিকা লোড হচ্ছে...</span>
+          </div>
+        ) : filteredStudents.length === 0 ? (
+          <div className="py-14 text-center text-xs text-fg-muted">
+            কোনো শিক্ষার্থী পাওয়া যায়নি।
+          </div>
+        ) : (
+          <>
+            {/* Mobile Student Directory Card List */}
+            <div className="md:hidden divide-y divide-border/70">
+              {filteredStudents.map((student) => (
+                <div key={student.id} className="p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div
+                      onClick={() => openStudentModal(student)}
+                      className="flex items-center gap-3 min-w-0 cursor-pointer"
+                    >
+                      <div className="w-10 h-10 rounded-2xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center font-bold text-xs overflow-hidden shrink-0">
+                        {student.photo ? (
+                          <img src={student.photo} alt={student.name} className="w-full h-full object-cover" />
+                        ) : (
+                          student.name.charAt(0)
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-fg-main truncate">{student.name}</p>
+                        <p className="text-[11px] text-fg-muted truncate">
+                          রোল #{student.roll || "—"} • {student.className}
+                          {student.sectionName ? ` (${student.sectionName})` : ""}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
+                    <div className="min-w-0 pr-2">
+                      <p className="text-[11px] font-semibold text-fg-main truncate">{student.guardianName}</p>
+                      {student.guardianPhone && (
+                        <a href={`tel:${student.guardianPhone}`} className="text-[11px] text-[#1C7D5A] inline-flex items-center gap-1">
+                          <Phone className="w-3 h-3" /> {student.guardianPhone}
+                        </a>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openStudentModal(student)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] text-xs font-bold active:scale-95 cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> বিস্তারিত
+                      </button>
+                      {student.guardian_id && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/teacher/message?guardian_id=${student.guardian_id}&student_id=${student.id}`)
+                          }
+                          className="p-2 rounded-xl border border-border text-fg-muted active:scale-95 cursor-pointer"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
+              <thead className="bg-[#e8f5f0]/60 dark:bg-[#123628]/40 text-xs font-bold text-fg-muted border-b border-border">
+                <tr>
+                  <th className="px-4 py-3 text-left">রোল / আইডি</th>
+                  <th className="px-4 py-3 text-left">শিক্ষার্থীর নাম</th>
+                  <th className="px-4 py-3 text-left">শ্রেণি ও শাখা</th>
+                  <th className="px-4 py-3 text-left">অভিভাবক ও ফোন</th>
+                  <th className="px-4 py-3 text-right">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredStudents.map((student) => (
+                  <tr key={student.id} className="hover:bg-background/60 transition-colors">
+                    <td className="px-4 py-3">
+                      <span className="font-mono text-xs font-bold text-fg-main">
+                        #{student.roll || "—"}
+                      </span>
+                      {student.student_id && (
+                        <p className="text-[10px] text-fg-muted">{student.student_id}</p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center font-bold text-xs overflow-hidden shrink-0">
+                          {student.photo ? (
+                            <img
+                              src={student.photo}
+                              alt={student.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            student.name.charAt(0)
+                          )}
+                        </div>
+                        <div>
+                          <p className="font-bold text-fg-main">{student.name}</p>
+                          {student.bloodGroup && (
+                            <p className="text-[10px] text-fg-muted">রক্তের গ্রুপ: {student.bloodGroup}</p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-xs font-semibold text-fg-main">
+                      {student.className}
+                      {student.sectionName ? ` (${student.sectionName})` : ""}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs font-bold text-fg-main">{student.guardianName}</p>
+                      {student.guardianPhone && (
+                        <a
+                          href={`tel:${student.guardianPhone}`}
+                          className="text-[11px] text-[#1C7D5A] hover:underline inline-flex items-center gap-1"
+                        >
+                          <Phone className="w-3 h-3" />
+                          {student.guardianPhone}
+                        </a>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openStudentModal(student)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 hover:bg-[#1C7D5A] text-[#1C7D5A] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          বিস্তারিত
+                        </button>
+                        {student.guardian_id && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(
+                                `/teacher/message?guardian_id=${student.guardian_id}&student_id=${student.id}`
+                              )
+                            }
+                            className="p-2 rounded-lg border border-border hover:border-[#1C7D5A] text-fg-muted hover:text-[#1C7D5A] cursor-pointer"
+                            title="অভিভাবককে বার্তা পাঠান"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Student Quick Profile Modal */}
+      {selectedStudent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-surface border border-border rounded-2xl w-full max-w-lg shadow-xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
+            <div className="bg-gradient-to-r from-[#123628] to-[#1C7D5A] p-5 text-white flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center font-bold text-lg overflow-hidden shrink-0">
+                  {selectedStudent.photo ? (
+                    <img
+                      src={selectedStudent.photo}
+                      alt={selectedStudent.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    selectedStudent.name.charAt(0)
+                  )}
+                </div>
+                <div>
+                  <h2 className="text-base font-bold">{selectedStudent.name}</h2>
+                  <p className="text-xs text-emerald-100/85">
+                    {selectedStudent.className}
+                    {selectedStudent.sectionName ? ` (${selectedStudent.sectionName})` : ""} • রোল{" "}
+                    {selectedStudent.roll || "—"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedStudent(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 overflow-y-auto">
+              <div className="p-3.5 rounded-xl bg-background border border-border flex items-center justify-between">
+                <div>
+                  <p className="text-[11px] text-fg-muted">অভিভাবক</p>
+                  <p className="text-sm font-bold text-fg-main">{selectedStudent.guardianName}</p>
+                  <p className="text-xs text-[#1C7D5A]">{selectedStudent.guardianPhone || "—"}</p>
+                </div>
+                {selectedStudent.guardian_id && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = selectedStudent;
+                      setSelectedStudent(null);
+                      navigate(`/teacher/message?guardian_id=${target.guardian_id}&student_id=${target.id}`);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    বার্তা পাঠান
+                  </button>
+                )}
+              </div>
+
+              {summaryLoading ? (
+                <div className="py-8 flex justify-center">
+                  <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="p-3 rounded-xl bg-background border border-border text-center">
+                      <CalendarCheck className="w-4 h-4 text-[#1C7D5A] mx-auto mb-1" />
+                      <p className="text-base font-bold text-fg-main">
+                        {studentSummary?.attendance?.rate !== null &&
+                        studentSummary?.attendance?.rate !== undefined
+                          ? `${studentSummary.attendance.rate}%`
+                          : "—"}
+                      </p>
+                      <p className="text-[10px] text-fg-muted">উপস্থিতির হার</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-background border border-border text-center">
+                      <p className="text-base font-bold text-emerald-600 mt-1">
+                        {studentSummary?.attendance?.present ?? 0}
+                      </p>
+                      <p className="text-[10px] text-fg-muted">মোট উপস্থিত</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-background border border-border text-center">
+                      <p className="text-base font-bold text-rose-600 mt-1">
+                        {studentSummary?.attendance?.absent ?? 0}
+                      </p>
+                      <p className="text-[10px] text-fg-muted">মোট অনুপস্থিত</p>
+                    </div>
+                  </div>
+
+                  {studentSummary?.hifz && (
+                    <div className="p-3.5 rounded-xl bg-[#e8f5f0]/60 dark:bg-[#1C7D5A]/15 border border-[#1C7D5A]/20 space-y-1">
+                      <p className="text-xs font-bold text-[#1C7D5A] flex items-center gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5" />
+                        সর্বশেষ হিফজ তথ্য ({studentSummary.hifz.date})
+                      </p>
+                      <p className="text-xs text-fg-main">
+                        সবক: পারা {studentSummary.hifz.sabak?.para || "—"}, পৃষ্ঠা{" "}
+                        {studentSummary.hifz.sabak?.page || "—"}
+                      </p>
+                    </div>
+                  )}
+
+                  <div>
+                    <h4 className="text-xs font-bold text-fg-main flex items-center gap-1.5 mb-2">
+                      <Award className="w-3.5 h-3.5 text-[#EAB33C]" />
+                      সাম্প্রতিক পরীক্ষার ফলাফল
+                    </h4>
+                    {studentSummary?.results?.length ? (
+                      <div className="space-y-1.5">
+                        {studentSummary.results.slice(0, 5).map((r) => (
+                          <div
+                            key={r.id}
+                            className="px-3 py-2 rounded-lg bg-background border border-border flex items-center justify-between text-xs"
+                          >
+                            <span className="font-semibold text-fg-main">
+                              {r.subjectName} ({r.examName})
+                            </span>
+                            <span className="font-bold text-[#1C7D5A]">
+                              {r.marks_obtained} / {r.total_marks}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-fg-muted">এখনো কোনো পরীক্ষার নম্বর পাওয়া যায়নি।</p>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

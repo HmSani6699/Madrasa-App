@@ -1,141 +1,237 @@
-import { 
-    Wallet, 
-    TrendingUp, 
-    TrendingDown, 
-    PieChart, 
-    DollarSign, 
-    CreditCard,
-    ArrowUpRight,
-    ArrowDownRight,
-    Calendar,
-    Bell,
-    Receipt,
-    Search
-  } from "lucide-react";
-  
-  const AccountingDashboard = () => {
-    return (
-      <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-        <div className="max-w-[1600px] mx-auto space-y-8">
-          
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
+import {
+  Wallet,
+  TrendingDown,
+  AlertCircle,
+  CreditCard,
+  Receipt,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  DollarSign,
+  Banknote,
+  FileText,
+  Calculator,
+  ChevronRight,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import portalService from "../../services/portalService";
+
+const AccountingDashboard = () => {
+  const { user, currentMadrasa } = useAuth();
+  const [financialOverview, setFinancialOverview] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [hideAmounts, setHideAmounts] = useState(false);
+
+  const fetchFinancialData = useCallback(async (isRefresh = false) => {
+    try {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      const res = await portalService.getFinancialOverview();
+      setFinancialOverview(res?.data || null);
+    } catch (err) {
+      console.error("Failed to fetch accounting overview:", err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchFinancialData();
+  }, [fetchFinancialData]);
+
+  const financial = financialOverview || {};
+  const totalAmount =
+    financial.totalAmount ?? financial.totalIncome ?? financial.totalRevenue ?? financial.balance ?? 0;
+  const totalExpense =
+    financial.totalExpense ?? financial.expense ?? financial.totalExpenses ?? 0;
+  const dueAmount =
+    financial.dueAmount ?? financial.totalDue ?? financial.pendingDues ?? financial.pendingDue ?? 0;
+  const netBalance = Number(totalAmount) - Number(totalExpense);
+
+  const formatMoney = (val) =>
+    hideAmounts ? "৳ •••••" : `৳ ${Number(val || 0).toLocaleString()}`;
+
+  const quickActions = [
+    { label: "ফি আদায়", to: "/admin/accounting/fees/collect", icon: DollarSign, tone: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
+    { label: "মাসিক বেতন", to: "/admin/accounting/payroll/monthly", icon: Calculator, tone: "bg-sky-500/15 text-sky-700 dark:text-sky-300" },
+    { label: "নতুন ব্যয়", to: "/admin/inventory/purchase", icon: TrendingDown, tone: "bg-rose-500/15 text-rose-700 dark:text-rose-300" },
+    { label: "অন্যান্য আয়", to: "/admin/inventory/sales", icon: TrendingUp, tone: "bg-teal-500/15 text-teal-700 dark:text-teal-300" },
+    { label: "ফি টাইপ", to: "/admin/accounting/fees/type", icon: CreditCard, tone: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
+    { label: "বেতন সেটআপ", to: "/admin/accounting/payroll/setup", icon: Banknote, tone: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" },
+    { label: "বকেয়া তালিকা", to: "/admin/accounting/report/due-fees", icon: AlertCircle, tone: "bg-orange-500/15 text-orange-700 dark:text-orange-300" },
+    { label: "আয়-ব্যয় রিপোর্ট", to: "/admin/accounting/report/income-expense", icon: FileText, tone: "bg-purple-500/15 text-purple-700 dark:text-purple-300" },
+  ];
+
+  const reportLinks = [
+    { title: "ফি কালেকশন রিপোর্ট", sub: "দৈনিক ও মাসিক ফি সংগ্রহ", to: "/admin/accounting/report/free-collection" },
+    { title: "বকেয়া ফি রিপোর্ট", sub: "অপরিশোধিত শিক্ষার্থীদের তালিকা", to: "/admin/accounting/report/due-fees" },
+    { title: "বেতন ও পে-রোল রিপোর্ট", sub: "শিক্ষক ও স্টাফ বেতনের হিসাব", to: "/admin/accounting/report/salary" },
+    { title: "অ্যাকাউন্ট লেজার রিপোর্ট", sub: "খাতওয়ারি পূর্ণ হিসাব বিবরণী", to: "/admin/accounting/report/accounts" },
+  ];
+
+  return (
+    <div className="space-y-5 animate-in fade-in duration-500">
+      {/* Native Emerald Wallet Hero */}
+      <section className="relative rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] p-5 sm:p-6 text-white shadow-xl shadow-emerald-950/15 overflow-hidden">
+        <div className="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#EAB33C]/15 blur-2xl pointer-events-none" />
+        <div className="relative z-10 flex items-center justify-between gap-3 mb-4">
+          <div className="min-w-0">
+            <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-[#FDE68A] mb-1 font-bangla">
+              হিসাবরক্ষণ বিভাগ
+            </span>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate font-bangla">
+              {user?.name || "হিসাবরক্ষক"} • {currentMadrasa?.name || "মাদ্রাসা সেবা"}
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => fetchFinancialData(true)}
+            disabled={refreshing}
+            aria-label="Refresh Financial Overview"
+            className="w-9 h-9 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 text-white ${refreshing ? "animate-spin" : ""}`} />
+          </button>
+        </div>
+
+        {/* Balance Glass Card */}
+        <div className="relative z-10 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
+          <div className="flex items-center justify-between gap-2 mb-3">
             <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="px-3 py-1 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-full text-[10px] font-black uppercase tracking-widest">Finance Department</span>
-                <span className="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full text-[10px] font-black uppercase tracking-widest">FY 2025-26</span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-black text-slate-800 tracking-tight uppercase">Financial Overview</h1>
-              <p className="text-slate-500 font-bold mt-2">Monitor cash flow, fee collections, and operational expenses</p>
+              <p className="text-[11px] text-emerald-100/80 font-bangla">নিট ক্যাশ ব্যালেন্স (আয় - ব্যয়)</p>
+              {loading ? (
+                <div className="h-7 w-32 bg-white/20 rounded-lg animate-pulse mt-1" />
+              ) : (
+                <p className="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+                  {formatMoney(netBalance)}
+                </p>
+              )}
             </div>
-  
-            <div className="flex items-center gap-4">
-              <button className="px-6 py-3 bg-slate-900 text-white rounded-full font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-slate-800 transition-all flex items-center gap-2">
-                 <Receipt className="w-4 h-4" /> New Transaction
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setHideAmounts((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/12 border border-white/15 text-[11px] font-semibold text-emerald-50 active:scale-95 cursor-pointer font-bangla"
+            >
+              {hideAmounts ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span>{hideAmounts ? "দেখুন" : "লুকান"}</span>
+            </button>
           </div>
-  
-          {/* Financial Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-slate-900 rounded-[2rem] p-8 text-white relative overflow-hidden shadow-xl col-span-1 md:col-span-2">
-               <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
-               <div className="relative z-10 flex flex-col justify-between h-full">
-                  <div className="flex justify-between items-start mb-8">
-                     <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-emerald-400 border border-white/5">
-                        <Wallet className="w-6 h-6" />
-                     </div>
-                     <div className="px-3 py-1 bg-emerald-500/20 rounded-lg text-[10px] font-black text-emerald-400 uppercase tracking-widest border border-emerald-500/20">
-                        +12.5% vs Last Month
-                     </div>
-                  </div>
-                  <div>
-                     <p className="text-slate-400 font-bold uppercase tracking-widest text-xs mb-1">Total Revenue (January)</p>
-                     <h2 className="text-4xl md:text-5xl font-black tracking-tight">৳ 1,250,500</h2>
-                  </div>
-               </div>
-            </div>
-  
-            {[
-              { label: "Total Expenses", value: "৳ 425,000", trend: "+5%", icon: TrendingDown, color: "text-rose-600", bg: "bg-rose-50" },
-              { label: "Pending Dues", value: "৳ 180,000", trend: "32 Students", icon: PieChart, color: "text-amber-600", bg: "bg-amber-50" },
-            ].map((stat, idx) => (
-               <div key={idx} className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm">
-                  <div className="flex justify-between items-start mb-8">
-                     <div className={`w-12 h-12 ${stat.bg} ${stat.color} rounded-2xl flex items-center justify-center`}>
-                        <stat.icon className="w-6 h-6" />
-                     </div>
-                     <div className="px-3 py-1 bg-slate-50 rounded-lg text-[10px] font-black text-slate-400 uppercase tracking-widest border border-slate-100">
-                        {stat.trend}
-                     </div>
-                  </div>
-                  <div>
-                     <p className="text-slate-400 font-black uppercase tracking-widest text-[10px] mb-2">{stat.label}</p>
-                     <h3 className="text-3xl font-black text-slate-800 tracking-tight">{stat.value}</h3>
-                  </div>
-               </div>
-            ))}
-          </div>
-  
-          {/* Main Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-             
-             {/* Recent Transactions */}
-             <div className="lg:col-span-2 bg-white rounded-[2.5rem] p-10 border border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between mb-8">
-                   <h3 className="text-xl font-black text-slate-800 uppercase tracking-tight">Recent Transactions</h3>
-                   <div className="flex gap-2">
-                      <button className="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-100">Income</button>
-                      <button className="px-4 py-2 bg-white border border-slate-200 text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest hover:border-slate-300">Expense</button>
-                   </div>
-                </div>
-  
-                <div className="space-y-4">
-                   {[
-                      { id: "TXN-8821", desc: "Tuition Fees - Class Hifz A", date: "Today, 10:42 AM", amount: "+ ৳ 12,500", type: "income" },
-                      { id: "TXN-8820", desc: "Stationery Purchase for Office", date: "Today, 09:15 AM", amount: "- ৳ 4,200", type: "expense" },
-                      { id: "TXN-8819", desc: "Admission Fee - New Student", date: "Yesterday, 04:30 PM", amount: "+ ৳ 8,000", type: "income" },
-                      { id: "TXN-8818", desc: "Electric Bill Payment - Dec", date: "Yesterday, 02:00 PM", amount: "- ৳ 15,600", type: "expense" },
-                   ].map((txn, i) => (
-                      <div key={i} className="flex items-center justify-between p-5 bg-slate-50/50 rounded-2xl group hover:bg-slate-50 transition-colors">
-                         <div className="flex items-center gap-5">
-                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${txn.type === 'income' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-                               {txn.type === 'income' ? <ArrowDownRight className="w-6 h-6" /> : <ArrowUpRight className="w-6 h-6" />}
-                            </div>
-                            <div>
-                               <h4 className="font-bold text-slate-800 text-sm mb-1">{txn.desc}</h4>
-                               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{txn.id} • {txn.date}</p>
-                            </div>
-                         </div>
-                         <span className={`text-sm font-black ${txn.type === 'income' ? 'text-emerald-600' : 'text-slate-800'}`}>{txn.amount}</span>
-                      </div>
-                   ))}
-                </div>
-             </div>
-  
-             {/* Quick Actions */}
-             <div className="space-y-6">
-                <div className="bg-white rounded-[2.5rem] p-8 border border-slate-200 shadow-sm text-center group hover:border-indigo-200 transition-all cursor-pointer">
-                   <div className="w-16 h-16 bg-indigo-50 rounded-3xl flex items-center justify-center text-indigo-600 mx-auto mb-6 group-hover:scale-110 transition-transform">
-                      <CreditCard className="w-8 h-8" />
-                   </div>
-                   <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight mb-2">Process Payroll</h3>
-                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4">Disburse monthly salaries to 42 employees</p>
-                </div>
-  
-                <div className="bg-white rounded-[2.5rem] p-8 border border-slate-200 shadow-sm text-center group hover:border-emerald-200 transition-all cursor-pointer">
-                   <div className="w-16 h-16 bg-emerald-50 rounded-3xl flex items-center justify-center text-emerald-600 mx-auto mb-6 group-hover:scale-110 transition-transform">
-                      <Receipt className="w-8 h-8" />
-                   </div>
-                   <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight mb-2">Generate Report</h3>
-                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4">Download monthly financial statement PDF</p>
-                </div>
-             </div>
-  
+
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/15">
+            <Link to="/admin/accounting/report/income-expense" className="rounded-xl bg-white/8 p-2.5">
+              <p className="text-[10px] text-emerald-200/80 font-bangla truncate">মোট আয়</p>
+              <p className="text-xs sm:text-sm font-bold text-white mt-0.5 truncate">
+                {loading ? "..." : formatMoney(totalAmount)}
+              </p>
+            </Link>
+            <Link to="/admin/accounting/report/income-expense" className="rounded-xl bg-white/8 p-2.5">
+              <p className="text-[10px] text-rose-200/90 font-bangla truncate">মোট ব্যয়</p>
+              <p className="text-xs sm:text-sm font-bold text-rose-100 mt-0.5 truncate">
+                {loading ? "..." : formatMoney(totalExpense)}
+              </p>
+            </Link>
+            <Link to="/admin/accounting/report/due-fees" className="rounded-xl bg-white/8 p-2.5">
+              <p className="text-[10px] text-amber-200/90 font-bangla truncate">মোট বকেয়া</p>
+              <p className="text-xs sm:text-sm font-bold text-[#FDE68A] mt-0.5 truncate">
+                {loading ? "..." : formatMoney(dueAmount)}
+              </p>
+            </Link>
           </div>
         </div>
+      </section>
+
+      {/* Quick Actions App Grid */}
+      <section className="bg-surface border border-border rounded-3xl p-4 sm:p-5 shadow-xs">
+        <div className="flex items-center gap-2 mb-3.5 px-1">
+          <Sparkles className="w-4 h-4 text-[#1C7D5A]" />
+          <h2 className="text-sm sm:text-base font-bold text-fg-main font-bangla">হিসাব ও লেনদেন</h2>
+        </div>
+        <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
+          {quickActions.map((act) => {
+            const Icon = act.icon;
+            return (
+              <Link
+                key={act.to}
+                to={act.to}
+                className="flex flex-col items-center justify-center gap-1.5 py-3 px-1.5 rounded-2xl bg-background/80 border border-border/60 active:scale-95 transition-all text-center"
+              >
+                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${act.tone}`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] sm:text-xs font-semibold text-fg-main leading-tight line-clamp-1 font-bangla">
+                  {act.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Reports & Payroll Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 bg-surface rounded-3xl p-4 sm:p-5 border border-border shadow-xs">
+          <h3 className="text-base font-bold text-fg-main mb-3.5 font-bangla">আর্থিক রিপোর্ট সমূহ</h3>
+          <div className="space-y-2.5">
+            {reportLinks.map((rep, i) => (
+              <Link
+                key={i}
+                to={rep.to}
+                className="flex items-center justify-between p-3.5 bg-background border border-border rounded-2xl active:scale-[0.99] transition-transform"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center shrink-0">
+                    <Receipt className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-fg-main text-sm truncate font-bangla">{rep.title}</h4>
+                    <p className="text-[11px] text-fg-muted truncate font-bangla">{rep.sub}</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-fg-muted shrink-0" />
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <Link
+            to="/admin/accounting/payroll/monthly"
+            className="block bg-surface rounded-3xl p-5 border border-border shadow-xs active:scale-[0.99] transition-transform"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/30 rounded-2xl flex items-center justify-center text-indigo-600 shrink-0">
+                <CreditCard className="w-6 h-6" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-fg-main font-bangla">মাসিক বেতন প্রদান</h3>
+                <p className="text-xs text-fg-muted font-bangla">শিক্ষক ও কর্মচারীদের বেতন প্রসেস করুন</p>
+              </div>
+            </div>
+          </Link>
+
+          <Link
+            to="/admin/accounting/report/boarding-transport"
+            className="block bg-gradient-to-br from-slate-900 to-[#123628] rounded-3xl p-5 text-white shadow-lg active:scale-[0.99] transition-transform"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">Boarding & Transport</p>
+                <h4 className="text-base font-bold mt-1 font-bangla">বোর্ডিং ও পরিবহন হিসাব</h4>
+                <p className="text-xs text-slate-300 mt-0.5 font-bangla">রিপোর্ট দেখতে ট্যাপ করুন</p>
+              </div>
+              <Wallet className="w-8 h-8 text-[#EAB33C] shrink-0" />
+            </div>
+          </Link>
+        </div>
       </div>
-    );
-  };
-  
-  export default AccountingDashboard;
+    </div>
+  );
+};
+
+export default AccountingDashboard;

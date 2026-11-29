@@ -102,6 +102,19 @@ const ClassSyllabus = () => {
   };
 
   const handleAction = async () => {
+    if (!formData.class_id) {
+      toast.error("Please select a class");
+      return;
+    }
+    if (!formData.subject_id) {
+      toast.error("Please select a subject");
+      return;
+    }
+    if (!["active", "inactive"].includes(formData.status)) {
+      toast.error("Please select a valid status");
+      return;
+    }
+
     try {
       if (modalType === "add") {
         const res = await axiosInstance.post("/v1/syllabuses", formData);
@@ -120,7 +133,7 @@ const ClassSyllabus = () => {
       resetForm();
     } catch (err) {
       console.error("Error saving syllabus:", err);
-      toast.error("Failed to save syllabus");
+      toast.error(err.response?.data?.message || "Failed to save syllabus");
     }
   };
 
@@ -242,7 +255,7 @@ const ClassSyllabus = () => {
               margin-bottom: 20px;
             }
             .meta p { margin: 0; }
-            .meta span { color: #00315e; }
+            .meta span { color: #1C7D5A; }
             .content { 
               margin-top: 30px; 
               font-size: 15px;
@@ -349,7 +362,7 @@ const ClassSyllabus = () => {
       <div className="flex items-center justify-between mb-5 w-full">
         <div>
           <h1 className="text-[20px] font-black text-slate-800 flex items-center gap-3">
-            <ClipboardList className="w-8 h-8 text-[#00315e]" />
+            <ClipboardList className="w-8 h-8 text-[#1C7D5A]" />
             Class Syllabus
           </h1>
           <p className=" text-[14px] text-slate-500 font-bold mt-1">
@@ -397,7 +410,7 @@ const ClassSyllabus = () => {
 
           <button
             onClick={openAddModal}
-            className="w-full md:w-auto px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
+            className="w-full md:w-auto px-4 py-2 bg-[#1C7D5A] text-white rounded-[8px] cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             Add Syllabus
@@ -409,7 +422,7 @@ const ClassSyllabus = () => {
       <div className="bg-white rounded-[8px] shadow-xl shadow-slate-100/50 overflow-hidden relative">
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-[#00315e] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div className="w-12 h-12 border-4 border-[#1C7D5A] border-t-transparent rounded-full animate-spin mb-4"></div>
             <p className="text-slate-500 font-bold">Loading syllabuses...</p>
           </div>
         ) : filteredSyllabuses.length === 0 ? (
@@ -422,7 +435,7 @@ const ClassSyllabus = () => {
         ) : (
           <div className="overflow-x-auto rounded-[8px]">
             <table className="w-full">
-              <thead className="bg-[#00315e24]">
+              <thead className="bg-[#1C7D5A18]">
                 <tr>
                   <th className="px-10 py-3.5 text-left text-[12px] font-black">
                     ID
@@ -476,18 +489,18 @@ const ClassSyllabus = () => {
                     </td>
                     <td>
                       <div className="flex items-center gap-2 justify-center">
-                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#00315e]/5 hover:bg-[#00315e]/10 transition-colors cursor-pointer" onClick={() => openViewModal(syllabus)} title="View">
-                          <Eye className="w-4 h-4 text-[#00315e]" />
+                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#1C7D5A]/5 hover:bg-[#1C7D5A]/10 transition-colors cursor-pointer" onClick={() => openViewModal(syllabus)} title="View">
+                          <Eye className="w-4 h-4 text-[#1C7D5A]" />
                         </button>
 
-                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#00315e]/5 hover:bg-[#00315e]/10 transition-colors cursor-pointer" onClick={() => openEditModal(syllabus)} title="Edit">
-                          <SquarePen className="w-4 h-4 text-[#00315e]" />
+                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#1C7D5A]/5 hover:bg-[#1C7D5A]/10 transition-colors cursor-pointer" onClick={() => openEditModal(syllabus)} title="Edit">
+                          <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
                         </button>
                         <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50 hover:bg-red-100 transition-colors cursor-pointer" onClick={() => openDeleteModal(syllabus)} title="Delete">
                           <Trash2 className="w-4 h-4 text-red-500" />
                         </button>
-                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#00315e]/5 hover:bg-[#00315e]/10 transition-colors cursor-pointer" onClick={() => handleDownload(syllabus)} title="Download">
-                          <Download className="w-4 h-4 text-[#00315e]" />
+                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#1C7D5A]/5 hover:bg-[#1C7D5A]/10 transition-colors cursor-pointer" onClick={() => handleDownload(syllabus)} title="Download">
+                          <Download className="w-4 h-4 text-[#1C7D5A]" />
                         </button>
                       </div>
                     </td>
@@ -520,12 +533,14 @@ const ClassSyllabus = () => {
               <div className="flex items-center justify-between gap-4 overflow-x-auto">
                 <SelectInputField
                   title={'Class'}
+                  required
                   options={classes.map(c => ({ value: c._id, label: c.name }))}
                   value={formData.class_id}
                   setValue={(val) => setFormData({ ...formData, class_id: val })}
                 />
                 <SelectInputField
                   title={'Subject'}
+                  required
                   options={subjects.map(s => ({ value: s._id, label: s.name }))}
                   value={formData.subject_id}
                   setValue={(val) => setFormData({ ...formData, subject_id: val })}
@@ -541,6 +556,7 @@ const ClassSyllabus = () => {
 
               <SelectInputField
                 title={'Status'}
+                required
                 options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]}
                 value={formData.status}
                 setValue={(val) => setFormData({ ...formData, status: val })}
@@ -556,7 +572,7 @@ const ClassSyllabus = () => {
 
                 <button
                   onClick={handleAction}
-                  className=" px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer"
+                  className=" px-4 py-2 bg-[#1C7D5A] text-white rounded-[8px] cursor-pointer"
                 >
                   {modalType === "add" ? "Add Syllabus" : "Update Syllabus"}
                 </button>

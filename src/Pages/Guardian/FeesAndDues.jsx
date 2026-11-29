@@ -1,140 +1,283 @@
-import { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { 
-  CreditCard, 
-  ArrowRight, 
-  Download, 
-  CheckCircle2, 
-  AlertCircle,
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { Link } from "react-router-dom";
+import {
+  Wallet,
   Receipt,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  Loader2,
   History,
-  Info,
-  ShieldCheck,
-  TrendingDown,
-  ChevronRight,
-  Landmark,
-  Wallet
 } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
+import guardianService from "../../services/guardianService";
+import ChildSelectorBar from "../../components/Guardian/ChildSelectorBar";
 
 const FeesAndDues = () => {
-  const { activeChild } = useAuth();
-  const [isPaying, setIsPaying] = useState(false);
-  const [activeTab, setActiveTab] = useState("pending");
+  const { guardianChildren, activeChild } = useAuth();
+  const [scope, setScope] = useState(() =>
+    guardianChildren.length > 1 ? "all" : activeChild?.id || "all"
+  );
+  const [statusFilter, setStatusFilter] = useState("pending");
+  const [loading, setLoading] = useState(true);
+  const [dues, setDues] = useState([]);
+  const [summary, setSummary] = useState({ totalDue: 0, totalPaid: 0, pendingCount: 0 });
 
-  const fees = [
-    { id: 1, title: "Monthly Tuition Fee - January", dueDate: "Jan 10, 2026", amount: "2,000", status: "pending", type: "Academic" },
-    { id: 2, title: "Institutional Transport Fee", dueDate: "Jan 10, 2026", amount: "500", status: "pending", type: "Utility" },
-    { id: 3, title: "Admission Balance Remainder", dueDate: "Dec 30, 2025", amount: "1,500", status: "overdue", type: "Admin" },
-  ];
+  useEffect(() => {
+    if (guardianChildren.length === 1 && activeChild?.id) {
+      setScope(activeChild.id);
+    }
+  }, [guardianChildren.length, activeChild?.id]);
+
+  const fetchFees = useCallback(async () => {
+    if (!guardianChildren.length) {
+      setLoading(false);
+      return;
+    }
+    try {
+      setLoading(true);
+      const res = await guardianService.getFees(scope);
+      if (res?.success) {
+        setDues(res.data.dues || []);
+        setSummary(res.data.summary || { totalDue: 0, totalPaid: 0, pendingCount: 0 });
+      }
+    } catch (err) {
+      console.error("Failed to fetch fees:", err);
+      toast.error("ফি ও বকেয়া তথ্য লোড করতে সমস্যা হয়েছে");
+    } finally {
+      setLoading(false);
+    }
+  }, [scope, guardianChildren.length]);
+
+  useEffect(() => {
+    fetchFees();
+  }, [fetchFees]);
+
+  const filteredDues = useMemo(() => {
+    if (statusFilter === "pending") return dues.filter((d) => d.due > 0);
+    if (statusFilter === "paid") return dues.filter((d) => d.due === 0);
+    return dues;
+  }, [dues, statusFilter]);
 
   return (
-    <div className="space-y-8 pb-12 animate-in fade-in duration-700">
-   
-
-      {/* Financial Health Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-         
-
-         <div className="bg-white rounded-[20px] p-5 border-2 border-slate-50 shadow-sm flex flex-col justify-between group hover:border-emerald-100 transition-all cursor-default">
-              <div className="flex items-start justify-between">
-                    <div className="">
-                 
-                  <h4 className="text-2xl font-black text-slate-800 tracking-tight">৳ 2,500</h4>
-                  <p className="text-[9px] font-black text-emerald-500 uppercase mt-1">Total Due</p>
-               </div>
-               <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 shadow-inner group-hover:scale-110 transition-transform">
-                  <ShieldCheck className="w-7 h-7" />
-               </div>
-            
-            </div>
-         </div>
-
-         <div className="bg-white rounded-[20px] p-5 border-2 border-slate-50 shadow-sm flex flex-col justify-between group hover:border-amber-100 transition-all cursor-default">
-              <div className="flex items-start justify-between">
-                  <div className="">
-                
-                  <h4 className="text-2xl font-black text-slate-800 tracking-tight uppercase tracking-tighter">3434</h4>
-                  <p className="text-[9px] font-black text-amber-500 uppercase mt-1">Total Pay</p>
-               </div>
-               <div className="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600 shadow-inner group-hover:scale-110 transition-transform">
-                  <TrendingDown className="w-7 h-7" />
-               </div>
-              
-            </div>
-           
-         </div>
+    <div className="space-y-5 pb-10 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg md:text-xl font-bold text-fg-main">ফি এবং বকেয়া</h1>
+            <p className="text-xs text-fg-muted">
+              একাডেমিক, বোর্ডিং ও পরিবহন বিলের হালনাগাদ হিসাব
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/guardian/finance/history"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#123628] hover:bg-[#1C7D5A] text-white text-xs font-bold transition-colors self-start sm:self-auto"
+        >
+          <History className="w-4 h-4 text-[#EAB33C]" />
+          পেমেন্ট ইতিহাস দেখুন
+        </Link>
       </div>
 
-      {/* Invoice Ledger Table */}
-      <div className="bg-white rounded-[20px] border-2 border-slate-50 shadow-xl shadow-slate-200/50 overflow-hidden relative">
-         <div className=" p-5 border-b-2 border-slate-50 flex flex-col md:flex-row items-center justify-between gap-6">
-            <h2 className="text-2xl font-black text-slate-800  tracking-tight flex items-center gap-4">
-               <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white">
-                  <Receipt className="w-5 h-5" />
-               </div>
-               Deu List
-            </h2>
-          
-         </div>
+      {/* Multi-Child Selector with "All Children" option */}
+      <ChildSelectorBar
+        allowAll
+        selectedScope={scope}
+        onScopeChange={(val) => setScope(val)}
+      />
 
-         <div className="overflow-x-auto">
-            <table className="w-full">
-               <thead>
-                  <tr className="text-[10px] font-black text-slate-300 uppercase tracking-widest text-left border-b border-slate-50 whitespace-nowrap">
-                     <th className="px-12 py-3">Fee Type</th>
-                     <th className="px-12 py-3 text-center">Due Deadline</th>
-                     <th className="px-12 py-3 text-center">Currency Value</th>
-                     <th className="px-12 py-3 text-center">Payment Status</th>
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-fg-muted">মোট বকেয়া</p>
+            <h3
+              className={`text-2xl font-bold mt-1 ${
+                summary.totalDue > 0 ? "text-rose-600" : "text-emerald-600"
+              }`}
+            >
+              ৳ {Number(summary.totalDue || 0).toLocaleString()}
+            </h3>
+          </div>
+          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600">
+            <AlertCircle className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-fg-muted">মোট পরিশোধিত</p>
+            <h3 className="text-2xl font-bold text-[#1C7D5A] mt-1">
+              ৳ {Number(summary.totalPaid || 0).toLocaleString()}
+            </h3>
+          </div>
+          <div className="p-3 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A]">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-fg-muted">অপেক্ষমাণ ইনভয়েস</p>
+            <h3 className="text-2xl font-bold text-fg-main mt-1">
+              {summary.pendingCount || 0}টি
+            </h3>
+          </div>
+          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-600">
+            <Clock className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Fee Ledger Table */}
+      <div className="bg-surface border border-border rounded-2xl shadow-xs overflow-hidden">
+        <div className="p-4 md:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Receipt className="w-5 h-5 text-[#1C7D5A]" />
+            <h2 className="text-base font-bold text-fg-main">বিল ও বকেয়া তালিকা</h2>
+          </div>
+          <div className="flex items-center gap-1.5 bg-background p-1 rounded-xl border border-border w-fit">
+            {[
+              { id: "pending", label: "বকেয়া" },
+              { id: "paid", label: "পরিশোধিত" },
+              { id: "all", label: "সকল" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  statusFilter === tab.id
+                    ? "bg-[#1C7D5A] text-white"
+                    : "text-fg-muted hover:text-fg-main"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-14 flex items-center justify-center gap-2 text-fg-muted text-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+            <span>হিসাব লোড হচ্ছে...</span>
+          </div>
+        ) : filteredDues.length === 0 ? (
+          <div className="py-14 text-center text-xs text-fg-muted">
+            {statusFilter === "pending"
+              ? "কোনো বকেয়া বিল পাওয়া যায়নি।"
+              : "এই ক্যাটাগরিতে কোনো ফি রেকর্ড পাওয়া যায়নি।"}
+          </div>
+        ) : (
+          <>
+            {/* Mobile Invoice Card List */}
+            <div className="md:hidden divide-y divide-border/70">
+              {filteredDues.map((fee) => (
+                <div key={fee.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-fg-main truncate">{fee.title}</p>
+                      <p className="text-[11px] text-fg-muted truncate">
+                        {scope === "all" && fee.studentName ? `${fee.studentName} • ` : ""}
+                        {fee.category}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        fee.due === 0
+                          ? "bg-emerald-50 text-emerald-700"
+                          : fee.paid > 0
+                          ? "bg-amber-50 text-amber-700"
+                          : "bg-rose-50 text-rose-700"
+                      }`}
+                    >
+                      {fee.due === 0 ? "পরিশোধিত" : fee.paid > 0 ? "আংশিক" : "বকেয়া"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/50 text-xs">
+                    <div>
+                      <p className="text-[10px] text-fg-muted">মোট ফি</p>
+                      <p className="font-bold text-fg-main">৳{Number(fee.amount).toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-fg-muted">জমা</p>
+                      <p className="font-bold text-emerald-600">৳{Number(fee.paid).toLocaleString()}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] text-fg-muted">বকেয়া</p>
+                      <p className="font-bold text-rose-600">৳{Number(fee.due).toLocaleString()}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
+              <thead className="bg-[#e8f5f0]/60 dark:bg-[#123628]/40 text-xs font-bold text-fg-muted border-b border-border">
+                <tr>
+                  {scope === "all" && <th className="px-4 py-3 text-left">শিক্ষার্থী</th>}
+                  <th className="px-4 py-3 text-left">বিবরণ</th>
+                  <th className="px-4 py-3 text-center">ধরন</th>
+                  <th className="px-4 py-3 text-right">মোট ফি</th>
+                  <th className="px-4 py-3 text-right">জমা</th>
+                  <th className="px-4 py-3 text-right">বকেয়া</th>
+                  <th className="px-4 py-3 text-center">অবস্থা</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredDues.map((fee) => (
+                  <tr key={fee.id} className="hover:bg-background/60 transition-colors">
+                    {scope === "all" && (
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <p className="font-bold text-fg-main text-xs">{fee.studentName}</p>
+                        <p className="text-[11px] text-fg-muted">{fee.studentClass}</p>
+                      </td>
+                    )}
+                    <td className="px-4 py-3 font-semibold text-fg-main">{fee.title}</td>
+                    <td className="px-4 py-3 text-center">
+                      <span className="px-2.5 py-1 rounded-lg bg-background border border-border text-[11px] font-semibold text-fg-muted">
+                        {fee.category}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-fg-main">
+                      ৳ {Number(fee.amount).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-emerald-600">
+                      ৳ {Number(fee.paid).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-right font-bold text-rose-600">
+                      ৳ {Number(fee.due).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                          fee.due === 0
+                            ? "bg-emerald-50 text-emerald-700"
+                            : fee.paid > 0
+                            ? "bg-amber-50 text-amber-700"
+                            : "bg-rose-50 text-rose-700"
+                        }`}
+                      >
+                        {fee.due === 0 ? "পরিশোধিত" : fee.paid > 0 ? "আংশিক" : "বকেয়া"}
+                      </span>
+                    </td>
                   </tr>
-               </thead>
-               <tbody className="divide-y divide-slate-50">
-                  {fees.map((fee) => (
-                     <tr key={fee.id} className="group hover:bg-slate-50/50 transition-all cursor-default whitespace-nowrap">
-                        <td className="px-12 py-3">
-                           <div className="flex items-center gap-4">
-                             
-                              <div>
-                                 <p className="text-sm font-black text-slate-800 uppercase tracking-tight mb-1">{fee.title}</p>
-                               
-                              </div>
-                           </div>
-                        </td>
-                        <td className="px-12 py-3 text-center">
-                           <span className={`text-[11px] font-black uppercase tracking-tight ${fee.status === 'overdue' ? 'text-rose-500' : 'text-slate-500'}`}>
-                              {fee.dueDate}
-                           </span>
-                        </td>
-                        <td className="px-12 py-3 text-center">
-                           <span className="text-2xl font-black text-slate-900 tracking-tighter">৳ {fee.amount}</span>
-                        </td>
-                        <td className="px-12 py-3 text-center">
-                           <div className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${
-                              fee.status === 'overdue' 
-                              ? 'bg-rose-50 text-rose-600 border border-rose-100 shadow-md shadow-rose-100/50 ring-4 ring-rose-50/50' 
-                              : 'bg-amber-50 text-amber-600 border border-amber-100'
-                           }`}>
-                              {fee.status === 'overdue' ? <AlertCircle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                              {fee.status}
-                           </div>
-                        </td>
-                       
-                     </tr>
-                  ))}
-               </tbody>
+                ))}
+              </tbody>
             </table>
-         </div>
-
-       
+            </div>
+          </>
+        )}
       </div>
-
-     
     </div>
   );
 };
-
-// Local Clock icon
-const Clock = ({ className }) => (
-  <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-);
 
 export default FeesAndDues;

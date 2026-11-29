@@ -149,44 +149,51 @@ const OnlineAdmissionList = () => {
 
 
   return (
-    <div className="space-y-6  animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-500">
+      {/* Mobile-First Header */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-lg sm:text-xl font-black text-fg-main flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <span className="truncate">Online Admissions</span>
+          </h1>
 
+          <Link to="/admin/admission/create" className="shrink-0">
+            <button className="px-3.5 py-2 bg-[#1C7D5A] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95">
+              <Plus className="w-4 h-4" />
+              <span>Add Student</span>
+            </button>
+          </Link>
+        </div>
 
-
-        <h1 className="text-[20px] font-black text-slate-800 flex items-center gap-3">
-          <FileText className="w-8 h-8 text-[#00315e]" />
-          Online Admission Applications
-        </h1>
-
-
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
           {/* Search */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search by ID, Name or Phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[#fff] border border-slate-200 text-slate-900 rounded-[8px] outline-none focus:ring-0.5 focus:ring-blue-500 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border text-fg-main rounded-xl text-sm outline-none focus:border-[#1C7D5A] transition-all"
             />
           </div>
 
           {/* filter */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className=" px-4 py-2 bg-[#fff]  rounded-[8px] cursor-pointer flex items-center gap-2"
+              className="px-3.5 py-2.5 bg-surface border border-border rounded-xl cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-fg-main active:scale-95"
             >
-              <Filter className="h-4 w-4" />  Filter
+              <Filter className="h-4 w-4 text-[#1C7D5A]" /> Filter
             </button>
 
             {
-              isFilterOpen && <div className="absolute top-[50px] right-0 z-[100]  whitespace-nowrap flex flex-col gap-2 bg-white border border-gray-200 p-4 rounded-[8px] shadow-lg lg:w-[300px] w-full z-20">
+              isFilterOpen && <div className="absolute top-[48px] right-0 z-[100] flex flex-col gap-2 bg-surface border border-border p-4 rounded-2xl shadow-xl w-[calc(100vw-2rem)] sm:w-[300px]">
 
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3">
                   {/* Status Filter */}
                   <SelectInputField
                     title={"Class"}
@@ -197,28 +204,25 @@ const OnlineAdmissionList = () => {
                       ...classes
                     ]}
                   />
-                  <SelectInputField title={"Group"} options={[
-                    { value: "A" },
-                    { value: "B" }
-                  ]} />
-                  <SelectInputField title={"Status"} options={[
-                    { value: "Approved" },
-                    { value: "Pending" },
-                    { value: "Rejected" }
+                  <SelectInputField title={"Status"} value={statusFilter} setValue={setStatusFilter} options={[
+                    { label: "All", value: "all" },
+                    { label: "Approved", value: "approved" },
+                    { label: "Pending", value: "pending" },
+                    { label: "Rejected", value: "rejected" }
                   ]} />
 
                 </div>
-                <div className="flex items-end justify-end gap-4 mt-2.5">
+                <div className="flex items-end justify-end gap-3 mt-2">
                   <button
                     onClick={() => setIsFilterOpen(false)}
-                    className=" px-4 py-2 bg-[#fff]  rounded-[8px] cursor-pointer"
+                    className="px-4 py-2 bg-background border border-border rounded-xl cursor-pointer text-xs font-bold"
                   >
-                    Cancel
+                    Close
                   </button>
 
                   <button
-
-                    className=" px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer"
+                    onClick={() => setIsFilterOpen(false)}
+                    className="px-4 py-2 bg-[#1C7D5A] text-white rounded-xl cursor-pointer text-xs font-bold"
                   >
                     Apply
                   </button>
@@ -226,96 +230,64 @@ const OnlineAdmissionList = () => {
               </div>
             }
           </div>
-
-          {/* Ad student */}
-          <div className="flex gap-3 w-full md:w-auto">
-            <Link to="/admin/admission/create" className="w-full sm:w-auto">
-              <button
-
-                className="w-full px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Add Student
-              </button>
-            </Link>
-          </div>
         </div>
-
-
-
       </div>
 
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-[10px]  shadow-lg p-6 relative overflow-hidden">
-          <div className="absolute -top-[5%] -left-[30%] h-[200px] w-[200px] bg-[#00315e24] rounded-full group-hover:scale-110 transition-transform duration-500"></div>
-          <div className="flex items-center justify-between relative z-[10]">
+      {/* Stats Cards (2x2 on mobile) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="bg-surface border border-border rounded-2xl shadow-xs p-4 sm:p-5">
+          <div className="flex items-center justify-between">
             <div>
-
-              <p className="text-3xl font-black text-slate-900 ">
+              <p className="text-2xl sm:text-3xl font-black text-fg-main">
                 {applications.length}
               </p>
-              <p className="text-xs font-bold text-slate-500 uppercase mt-1">
-                Total
-              </p>
+              <p className="text-[11px] font-bold text-fg-muted uppercase mt-0.5">Total</p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
-              <FileText className="w-6 h-6 text-blue-600" />
+            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
+              <FileText className="w-5 h-5 text-blue-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-[10px]  shadow-lg p-6 relative overflow-hidden">
-          <div className="absolute -top-[5%] -left-[30%] h-[200px] w-[200px] bg-[#00315e24] rounded-full group-hover:scale-110 transition-transform duration-500"></div>
-          <div className="flex items-center justify-between relative z-[10]">
+        <div className="bg-surface border border-border rounded-2xl shadow-xs p-4 sm:p-5">
+          <div className="flex items-center justify-between">
             <div>
-
-              <p className="text-3xl font-black text-yellow-600">
+              <p className="text-2xl sm:text-3xl font-black text-yellow-600">
                 {applications.filter((a) => a.status === "pending").length}
               </p>
-              <p className="text-xs font-bold text-slate-500 uppercase mt-1">
-                Pending
-              </p>
+              <p className="text-[11px] font-bold text-fg-muted uppercase mt-0.5">Pending</p>
             </div>
-            <div className="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/20 rounded-xl flex items-center justify-center">
-              <Clock className="w-6 h-6 text-yellow-600" />
+            <div className="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/20 rounded-xl flex items-center justify-center">
+              <Clock className="w-5 h-5 text-yellow-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-[10px]  shadow-lg p-6 relative overflow-hidden">
-          <div className="absolute -top-[5%] -left-[30%] h-[200px] w-[200px] bg-[#00315e24] rounded-full group-hover:scale-110 transition-transform duration-500"></div>
-          <div className="flex items-center justify-between relative z-[10]">
+        <div className="bg-surface border border-border rounded-2xl shadow-xs p-4 sm:p-5">
+          <div className="flex items-center justify-between">
             <div>
-
-              <p className="text-3xl font-black text-green-600">
+              <p className="text-2xl sm:text-3xl font-black text-green-600">
                 {applications.filter((a) => a.status === "approved").length}
               </p>
-              <p className="text-xs font-bold text-slate-500 uppercase mt-1">
-                Approved
-              </p>
+              <p className="text-[11px] font-bold text-fg-muted uppercase mt-0.5">Approved</p>
             </div>
-            <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-green-600" />
+            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
+              <CheckCircle className="w-5 h-5 text-green-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-[10px]  shadow-lg p-6 relative overflow-hidden">
-          <div className="absolute -top-[5%] -left-[30%] h-[200px] w-[200px] bg-[#00315e24] rounded-full group-hover:scale-110 transition-transform duration-500"></div>
-          <div className="flex items-center justify-between relative z-[10]">
+        <div className="bg-surface border border-border rounded-2xl shadow-xs p-4 sm:p-5">
+          <div className="flex items-center justify-between">
             <div>
-
-              <p className="text-3xl font-black text-red-600">
+              <p className="text-2xl sm:text-3xl font-black text-red-600">
                 {applications.filter((a) => a.status === "rejected").length}
               </p>
-              <p className="text-xs font-bold text-slate-500 uppercase mt-1">
-                Rejected
-              </p>
+              <p className="text-[11px] font-bold text-fg-muted uppercase mt-0.5">Rejected</p>
             </div>
-            <div className="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-xl flex items-center justify-center">
-              <XCircle className="w-6 h-6 text-red-600" />
+            <div className="w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-xl flex items-center justify-center">
+              <XCircle className="w-5 h-5 text-red-600" />
             </div>
           </div>
         </div>
@@ -325,10 +297,55 @@ const OnlineAdmissionList = () => {
 
 
       {/* Applications List */}
-      <div className="bg-white  rounded-[10px] border border-gray-100 shadow-lg overflow-hidden">
-        <div className="overflow-x-auto">
+      <div className="bg-surface rounded-3xl border border-border shadow-xs overflow-hidden">
+        {/* Mobile Application Cards */}
+        <div className="md:hidden divide-y divide-border/70">
+          {filteredApplications.map((app) => {
+            const firstStudent = (app.students || (app.student ? [app.student] : [])).filter(Boolean)[0] || {};
+            const classLabel =
+              classesMap[firstStudent.appliedClass] ||
+              classesMap[firstStudent.class] ||
+              firstStudent.appliedClass ||
+              firstStudent.class ||
+              "N/A";
+            const contact = app.guardian?.fatherContact || app.student?.phone || "";
+            return (
+              <div key={app._id || app.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-fg-main truncate">
+                      {firstStudent.name || firstStudent.firstName || "Applicant"}
+                    </p>
+                    <p className="text-[11px] text-fg-muted truncate">
+                      {classLabel} • Guardian: {app.guardian?.fatherName || "N/A"}
+                    </p>
+                  </div>
+                  {getStatusBadge(app.status)}
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
+                  {contact ? (
+                    <a href={`tel:${contact}`} className="inline-flex items-center gap-1 font-semibold text-[#1C7D5A]">
+                      <Phone className="w-3.5 h-3.5" /> {contact}
+                    </a>
+                  ) : (
+                    <span className="text-fg-muted">No phone</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedApplication(app)}
+                    className="inline-flex items-center gap-1.5 bg-[#1C7D5A] text-white px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" /> View
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-[#00315e]/5 border-gray-100 dark:border-slate-700">
+            <thead className="bg-[#1C7D5A]/5 border-gray-100 dark:border-slate-700">
               <tr className="cursor-pointer whitespace-nowrap">
                 <th className="px-6 py-4 text-left text-xs font-black text-slate-500 uppercase tracking-wider">
                   Student
@@ -363,7 +380,7 @@ const OnlineAdmissionList = () => {
                     <div className="flex flex-col gap-4">
                       {(app.students || (app.student ? [app.student] : [])).filter(Boolean).map((student, idx) => (
                         <div key={idx} className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-slate-50 text-[#00315e] rounded-full flex items-center justify-center font-black overflow-hidden border border-slate-200">
+                          <div className="w-10 h-10 bg-slate-50 text-[#1C7D5A] rounded-full flex items-center justify-center font-black overflow-hidden border border-slate-200">
                             <img
                               src={student.photo || ""}
                               alt={student.name || student.firstName || "N/A"}
@@ -386,7 +403,7 @@ const OnlineAdmissionList = () => {
                     <div className="flex flex-col gap-4">
                       {(app.students || (app.student ? [app.student] : [])).filter(Boolean).map((student, idx) => (
                         <div key={idx} className="h-10 flex items-center">
-                          <span className="inline-block px-3 py-1 bg-[#00315e]/10 text-[#00315e] text-xs font-bold rounded-lg border border-[#00315e]/20">
+                          <span className="inline-block px-3 py-1 bg-[#1C7D5A]/10 text-[#1C7D5A] text-xs font-bold rounded-lg border border-[#1C7D5A]/20">
                             {classesMap[student.appliedClass] || classesMap[student.class] || student.appliedClass || student.class || "N/A"}
                           </span>
                         </div>
@@ -404,11 +421,11 @@ const OnlineAdmissionList = () => {
                   <td className="px-6 py-4 whitespace-nowrap align-top pt-[26px]">
                     <div className="space-y-2">
                       <p className="text-sm text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-[#00315e]" />
+                        <Phone className="w-3 h-3 text-[#1C7D5A]" />
                         {app.guardian?.fatherContact || app.student?.phone || "N/A"}
                       </p>
                       <p className="text-sm text-slate-600 dark:text-slate-400 flex items-center gap-1 max-w-[200px]" title={app.guardian?.address}>
-                        <MapPin className="w-3 h-3 text-[#00bd7f] shrink-0" />
+                        <MapPin className="w-3 h-3 text-[#1C7D5A] shrink-0" />
                         <span className="truncate">{app.guardian?.address || "N/A"}</span>
                       </p>
                     </div>
@@ -423,7 +440,7 @@ const OnlineAdmissionList = () => {
                   <td className="px-6 py-4 whitespace-nowrap text-center align-top pt-5">
                     <button
                       onClick={() => setSelectedApplication(app)}
-                      className="inline-flex items-center gap-2 bg-[#00315e] text-white px-5 py-2 rounded-lg  transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 bg-[#1C7D5A] text-white px-5 py-2 rounded-lg  transition-all cursor-pointer"
                     >
                       <Eye className="w-3 h-3" />
                       View Details

@@ -1,214 +1,252 @@
 import { useState } from "react";
-import { 
-  PenTool, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  ArrowRight, 
+import {
+  PenTool,
+  Clock,
+  CheckCircle2,
+  X,
   Paperclip,
   Upload,
   BookOpen,
   Calendar,
   Zap,
-  Star
+  Star,
 } from "lucide-react";
 
 const PendingTasks = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedTask, setSelectedTask] = useState(null);
+  const [activeTab, setActiveTab] = useState("pending");
 
   const tasks = [
-    { 
-      id: 1, 
-      subject: "Arabic Nahw", 
-      title: "Syntax of Surah Al-Kahf", 
-      dueDate: "Jan 10, 2026", 
-      status: "pending", 
-      priority: "High",
-      points: 20
+    {
+      id: 1,
+      subject: "আরবি ব্যাকরণ (নাহু)",
+      title: "সূরা কাহাফের তারকিব অনুশীলন",
+      dueDate: "১০ জানুয়ারি",
+      status: "pending",
+      priority: "জরুরি",
+      points: 20,
     },
-    { 
-      id: 2, 
-      subject: "Tajweed Rules", 
-      title: "Makhraj of Heavy Letters", 
-      dueDate: "Jan 12, 2026", 
-      status: "pending", 
-      priority: "Medium",
-      points: 15
+    {
+      id: 2,
+      subject: "তাজভীদ নিয়মাবলি",
+      title: "মাখরাজ ও গুন্নাহর অনুশীলন",
+      dueDate: "১২ জানুয়ারি",
+      status: "pending",
+      priority: "মাঝারি",
+      points: 15,
     },
-    { 
-      id: 3, 
-      subject: "Fiqh Basics", 
-      title: "Conditions of Pure Water", 
-      dueDate: "Jan 08, 2026", 
-      status: "overdue", 
-      priority: "Critical",
-      points: 25
+    {
+      id: 3,
+      subject: "ফিকহুল ইবাদাত",
+      title: "পবিত্রতার শর্তাবলি ও মাসআলা",
+      dueDate: "০৮ জানুয়ারি",
+      status: "overdue",
+      priority: "অগ্রাধিকার",
+      points: 25,
     },
   ];
 
+  const openSubmitModal = (task) => {
+    setSelectedTask(task);
+    setIsSubmitting(true);
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="max-w-[1600px] mx-auto space-y-6 md:space-y-10">
-        
-        {/* Header */}
-        <div className="bg-white rounded-[1.5rem] md:rounded-[3rem] p-6 md:p-10 border border-slate-200 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4 md:gap-8">
-            <div className="w-12 h-12 md:w-20 md:h-20 bg-emerald-50 rounded-xl md:rounded-3xl flex items-center justify-center border border-emerald-100 shadow-inner shrink-0 text-emerald-600">
-              <PenTool className="w-6 h-6 md:w-10 md:h-10" />
-            </div>
-            <div>
-              <h1 className="text-xl md:text-3xl font-black text-slate-800 tracking-tight uppercase leading-none mb-1 md:mb-3">Homework Portal</h1>
-              <p className="text-slate-500 font-bold mt-1 text-xs md:text-base">Active assignments and digital submission center for academic tasks</p>
-            </div>
+    <div className="space-y-5 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <PenTool className="w-5 h-5" />
           </div>
-
-          <div className="flex gap-4 w-full lg:w-auto">
-             <div className="flex bg-slate-100 p-1.5 rounded-2xl md:rounded-[2rem] w-full lg:w-auto">
-                <button className="flex-1 px-8 py-3 bg-white text-slate-900 rounded-xl md:rounded-3xl font-black text-[10px] uppercase tracking-widest shadow-lg">Pending (03)</button>
-                <button className="flex-1 px-8 py-3 text-slate-400 font-black text-[10px] uppercase tracking-widest hover:text-slate-600 transition-all">Under Review</button>
-             </div>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-bold text-fg-main truncate font-bangla">
+              বাড়ির কাজ ও অ্যাসাইনমেন্ট
+            </h1>
+            <p className="text-xs text-fg-muted truncate font-bangla">
+              চলমান অ্যাসাইনমেন্ট দেখুন ও জমা দিন
+            </p>
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-           <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white flex justify-between items-center relative overflow-hidden group shadow-2xl shadow-slate-200">
-              <Zap className="absolute -right-4 -bottom-4 w-32 h-32 text-white/5 -rotate-12 group-hover:rotate-0 transition-transform duration-700" />
-              <div>
-                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Completion rate</p>
-                 <h2 className="text-3xl md:text-4xl font-black tracking-tight uppercase">82%</h2>
-              </div>
-              <div className="px-5 py-2 md:px-8 md:py-3 bg-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-white/5 backdrop-blur-sm z-10">
-                 Gold Badge
-              </div>
-           </div>
-           
-           <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm flex items-center gap-6 group hover:border-indigo-100 transition-all">
-              <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 shadow-inner group-hover:scale-110 transition-transform">
-                 <Calendar className="w-7 h-7" />
-              </div>
-              <div>
-                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Upcoming Deadline</p>
-                 <h4 className="text-xl font-black text-slate-800 tracking-tight">Jan 10, 2026</h4>
-              </div>
-           </div>
-
-           <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm flex items-center gap-6 group hover:border-emerald-100 transition-all">
-              <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 shadow-inner group-hover:scale-110 transition-transform">
-                 <Star className="w-7 h-7" />
-              </div>
-              <div>
-                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Reward Points</p>
-                 <h4 className="text-xl font-black text-slate-800 tracking-tight">420 Points</h4>
-              </div>
-           </div>
+        <div className="flex bg-background p-1 rounded-2xl border border-border self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setActiveTab("pending")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer font-bangla ${
+              activeTab === "pending" ? "bg-[#1C7D5A] text-white" : "text-fg-muted"
+            }`}
+          >
+            বাকি ({tasks.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("review")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer font-bangla ${
+              activeTab === "review" ? "bg-[#1C7D5A] text-white" : "text-fg-muted"
+            }`}
+          >
+            মূল্যায়নাধীন
+          </button>
         </div>
-
-        {/* Task List */}
-        <div className="bg-white rounded-[1.5rem] md:rounded-[3.5rem] border border-slate-200 shadow-sm overflow-hidden animate-in slide-in-from-bottom duration-700">
-           <div className="p-8 md:p-12 border-b border-slate-50 flex flex-col sm:flex-row items-center justify-between gap-6 bg-slate-50/20">
-              <h2 className="text-xl font-black text-slate-800 tracking-tight uppercase">Assigned Tasks: Session 2026</h2>
-              <div className="flex gap-4">
-                 <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                    <div className="w-2 h-2 bg-rose-500 rounded-full"></div> Overdue
-                 </div>
-                 <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                    <div className="w-2 h-2 bg-amber-500 rounded-full"></div> Expiring Soon
-                 </div>
-              </div>
-           </div>
-
-           <div className="divide-y divide-slate-50">
-              {tasks.map((task) => (
-                 <div key={task.id} className="p-8 md:p-12 group hover:bg-slate-50/50 transition-all">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-                       <div className="flex flex-col md:flex-row md:items-center gap-8">
-                          <div className={`w-20 h-20 rounded-[1.5rem] flex flex-col items-center justify-center shadow-sm border ${
-                             task.status === 'overdue' ? 'bg-rose-50 border-rose-100 text-rose-600' : 'bg-slate-50 border-slate-100 text-slate-400'
-                          } group-hover:bg-white transition-all`}>
-                             <BookOpen className="w-8 h-8" />
-                          </div>
-                          <div>
-                             <div className="flex flex-wrap items-center gap-3 mb-3">
-                                <span className="px-3 py-1 bg-white border border-slate-100 rounded-lg text-[9px] font-black text-indigo-500 uppercase tracking-widest">{task.subject}</span>
-                                <span className={`px-3 py-1 bg-white border border-slate-100 rounded-lg text-[9px] font-black uppercase tracking-widest ${
-                                   task.priority === 'Critical' ? 'text-rose-600' : 'text-slate-400'
-                                }`}>{task.priority} Priority</span>
-                             </div>
-                             <h3 className="text-xl md:text-2xl font-black text-slate-800 uppercase tracking-tight mb-2 group-hover:text-indigo-600 transition-colors">{task.title}</h3>
-                             <div className="flex items-center gap-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                                <span className="flex items-center gap-2"><Clock className="w-3.5 h-3.5" /> Due: {task.dueDate}</span>
-                                <span className="flex items-center gap-2"><Star className="w-3.5 h-3.5 text-amber-500" /> Reward: {task.points} Pts</span>
-                             </div>
-                          </div>
-                       </div>
-
-                       <div className="flex flex-wrap items-center gap-4 lg:justify-end">
-                          <button 
-                             onClick={() => setIsSubmitting(true)}
-                             className={`min-w-[180px] px-8 py-5 rounded-[1.5rem] md:rounded-3xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center justify-center gap-3 shadow-xl ${
-                                task.status === 'overdue' 
-                                ? 'bg-rose-600 text-white hover:bg-rose-500 shadow-rose-100' 
-                                : 'bg-slate-900 text-white hover:bg-slate-800 shadow-slate-200'
-                             }`}
-                          >
-                             <Upload className="w-4 h-4" /> Final Submission
-                          </button>
-                       </div>
-                    </div>
-                 </div>
-              ))}
-           </div>
-        </div>
-
       </div>
 
-      {/* Submission Portal Overlay */}
-      {isSubmitting && (
-         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-md" onClick={() => setIsSubmitting(false)}></div>
-            <div className="bg-white w-full max-w-2xl rounded-[3.5rem] p-10 md:p-14 relative z-10 animate-in slide-in-from-bottom duration-500 shadow-2xl">
-               <div className="flex justify-between items-start mb-10">
-                  <div className="flex items-center gap-6">
-                     <div className="w-16 h-16 bg-slate-900 rounded-3xl flex items-center justify-center text-white shadow-xl shadow-slate-200 shrink-0">
-                        <Paperclip className="w-8 h-8" />
-                     </div>
-                     <div>
-                        <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tight leading-none mb-2">Digital Submission</h3>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Submit resources for: Syntax of Surah Al-Kahf</p>
-                     </div>
-                  </div>
-                  <button onClick={() => setIsSubmitting(false)} className="p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
-                     <AlertCircle className="w-5 h-5 text-slate-300" />
-                  </button>
-               </div>
+      {/* Stats Grid */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="bg-gradient-to-br from-[#022c22] to-[#1C7D5A] p-3.5 sm:p-5 rounded-2xl text-white flex items-center justify-between shadow-md">
+          <div>
+            <p className="text-[10px] sm:text-xs font-semibold text-emerald-100/80 font-bangla">সম্পন্ন হার</p>
+            <h2 className="text-xl sm:text-3xl font-extrabold mt-0.5">82%</h2>
+          </div>
+          <Zap className="w-5 h-5 text-[#EAB33C] hidden sm:block" />
+        </div>
+        <div className="bg-surface p-3.5 sm:p-5 rounded-2xl border border-border shadow-xs flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-xs font-semibold text-fg-muted font-bangla truncate">পরবর্তী শেষ সময়</p>
+            <h4 className="text-sm sm:text-lg font-extrabold text-fg-main mt-0.5 truncate font-bangla">১০ জানুয়ারি</h4>
+          </div>
+          <Calendar className="w-5 h-5 text-indigo-500 hidden sm:block shrink-0" />
+        </div>
+        <div className="bg-surface p-3.5 sm:p-5 rounded-2xl border border-border shadow-xs flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-xs font-semibold text-fg-muted font-bangla truncate">মোট পয়েন্ট</p>
+            <h4 className="text-sm sm:text-lg font-extrabold text-amber-600 mt-0.5">420 Pts</h4>
+          </div>
+          <Star className="w-5 h-5 text-amber-500 hidden sm:block shrink-0" />
+        </div>
+      </div>
 
-               <div className="space-y-8">
-                  <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] p-12 text-center group hover:bg-white hover:border-slate-400 transition-all cursor-pointer">
-                     <Upload className="w-12 h-12 text-slate-300 mx-auto mb-6 group-hover:scale-110 transition-transform" />
-                     <p className="text-base font-black text-slate-800 uppercase tracking-tight mb-2">Drag files here or click to browse</p>
-                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[2px]">PDF, DOCX, JPG (MAX 10MB)</p>
+      {/* Task List */}
+      <div className="bg-surface rounded-3xl border border-border shadow-xs overflow-hidden divide-y divide-border/70">
+        {activeTab === "review" ? (
+          <div className="py-12 px-4 text-center text-xs text-fg-muted font-bangla">
+            বর্তমানে কোনো অ্যাসাইনমেন্ট মূল্যায়নাধীন নেই।
+          </div>
+        ) : (
+          tasks.map((task) => (
+            <div key={task.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+              <div className="flex items-start gap-3 min-w-0">
+                <div
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+                    task.status === "overdue"
+                      ? "bg-rose-50 border-rose-100 text-rose-600"
+                      : "bg-[#e8f5f0] border-[#1C7D5A]/20 text-[#1C7D5A]"
+                  }`}
+                >
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span className="px-2 py-0.5 rounded-full bg-background border border-border text-[10px] font-bold text-[#1C7D5A] font-bangla">
+                      {task.subject}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold font-bangla ${
+                        task.status === "overdue"
+                          ? "bg-rose-50 text-rose-600"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {task.priority}
+                    </span>
                   </div>
+                  <h3 className="text-sm sm:text-base font-bold text-fg-main truncate font-bangla">
+                    {task.title}
+                  </h3>
+                  <div className="flex items-center gap-4 text-[11px] text-fg-muted mt-1 font-bangla">
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" /> শেষ তারিখ: {task.dueDate}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Star className="w-3.5 h-3.5 text-amber-500" /> {task.points} পয়েন্ট
+                    </span>
+                  </div>
+                </div>
+              </div>
 
-                  <div className="space-y-4">
-                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block ml-2">Quick Note to Faculty</label>
-                     <textarea 
-                        className="w-full bg-slate-50 border border-slate-200 rounded-3xl p-6 text-sm font-bold outline-none focus:border-slate-800 transition-all min-h-[120px]" 
-                        placeholder="Explain your approach or attach extra references..."
-                     ></textarea>
-                  </div>
-
-                  <div className="flex gap-4">
-                     <button className="flex-1 py-5 bg-slate-100 text-slate-400 font-black text-[11px] uppercase tracking-widest rounded-3xl hover:bg-slate-200 hover:text-slate-600 transition-all" onClick={() => setIsSubmitting(false)}>
-                        Discard
-                     </button>
-                     <button className="flex-[2] py-5 bg-slate-900 text-white font-black text-[11px] uppercase tracking-widest rounded-3xl hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center justify-center gap-3">
-                        <CheckCircle2 className="w-5 h-5" /> Confirm Submission
-                     </button>
-                  </div>
-               </div>
+              <button
+                type="button"
+                onClick={() => openSubmitModal(task)}
+                className={`w-full sm:w-auto px-4 py-2.5 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer font-bangla ${
+                  task.status === "overdue"
+                    ? "bg-rose-600 text-white"
+                    : "bg-[#1C7D5A] text-white"
+                }`}
+              >
+                <Upload className="w-4 h-4" />
+                <span>জমা দিন</span>
+              </button>
             </div>
-         </div>
+          ))
+        )}
+      </div>
+
+      {/* Mobile Bottom Sheet / Modal */}
+      {isSubmitting && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsSubmitting(false)} />
+          <div
+            className="bg-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 relative z-10 shadow-2xl space-y-5"
+            style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+          >
+            <div className="sm:hidden flex justify-center -mt-2 mb-1">
+              <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
+
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 bg-[#1C7D5A] rounded-2xl flex items-center justify-center text-white shrink-0">
+                  <Paperclip className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-fg-main font-bangla">কাজ জমা দিন</h3>
+                  <p className="text-xs text-fg-muted truncate font-bangla">
+                    {selectedTask?.title || "অ্যাসাইনমেন্ট"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSubmitting(false)}
+                className="p-2 bg-background rounded-xl text-fg-muted cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="bg-background border-2 border-dashed border-border rounded-2xl p-6 text-center cursor-pointer">
+              <Upload className="w-8 h-8 text-[#1C7D5A] mx-auto mb-2" />
+              <p className="text-xs font-bold text-fg-main font-bangla">ফাইল আপলোড করতে ট্যাপ করুন</p>
+              <p className="text-[10px] text-fg-muted mt-0.5">PDF, DOCX, JPG (MAX 10MB)</p>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-fg-muted block mb-1.5 font-bangla">শিক্ষকের জন্য নোট</label>
+              <textarea
+                className="w-full bg-background border border-border rounded-2xl p-3 text-sm outline-none focus:border-[#1C7D5A] min-h-[90px]"
+                placeholder="কোনো মন্তব্য থাকলে লিখুন..."
+              />
+            </div>
+
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsSubmitting(false)}
+                className="flex-1 py-3 bg-background border border-border text-fg-muted font-bold text-xs rounded-2xl cursor-pointer font-bangla"
+              >
+                বাতিল
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsSubmitting(false)}
+                className="flex-[2] py-3 bg-[#1C7D5A] text-white font-bold text-xs rounded-2xl flex items-center justify-center gap-2 cursor-pointer font-bangla"
+              >
+                <CheckCircle2 className="w-4 h-4" /> নিশ্চিত ও জমা দিন
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 import { Menu, X, ShieldAlert, Lock, LogOut, Mail, PhoneCall } from "lucide-react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import MobileBottomNav from "../components/MobileBottomNav";
 import { useAuth } from "../context/AuthContext";
 
 const MainLayout = () => {
@@ -121,16 +122,22 @@ const MainLayout = () => {
         closeMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      <div className="flex-1 md:ml-72 flex flex-col min-h-screen transition-all duration-300 w-full overflow-x-hidden pt-[73px]">
+      <div className="flex-1 md:ml-72 flex flex-col min-h-screen transition-all duration-300 w-full overflow-x-hidden pt-[env(safe-area-inset-top)] md:pt-[70px]">
         {/* Top Navbar */}
         <Navbar onMenuClick={() => setIsMobileSidebarOpen(true)} />
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 md:p-8 bg-[#00315e0d] dark:bg-[#00315e0d] transition-colors duration-300">
+        <main className="flex-1 p-4 md:p-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 bg-[#123628]/[0.02] dark:bg-[#123628]/[0.05] transition-colors duration-300">
           <div className="max-w-7xl mx-auto">
             <Outlet />
           </div>
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <MobileBottomNav
+          onOpenMenu={() => setIsMobileSidebarOpen(true)}
+          isMenuOpen={isMobileSidebarOpen}
+        />
       </div>
     </div>
   );

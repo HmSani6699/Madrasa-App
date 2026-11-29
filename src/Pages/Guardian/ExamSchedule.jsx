@@ -1,285 +1,163 @@
-import { useState } from "react";
-import { 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  Download,
-  ClipboardCheck,
-  FileText,
-  Printer
-} from "lucide-react";
-import jsPDF from "jspdf";
-import "jspdf-autotable";
-import { useTranslation } from "react-i18next";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { ClipboardCheck, Calendar, Clock, MapPin, Loader2, Printer } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
+import guardianService from "../../services/guardianService";
+import ChildSelectorBar from "../../components/Guardian/ChildSelectorBar";
 
 const GuardianExamSchedule = () => {
-   const { t } = useTranslation();
-   
-   // Data derived from the reference image (approximate dates)
-   const examDates = [
-      { date: "22-10-25", day: "Saturday" },
-      { date: "23-10-25", day: "Sunday" },
-      { date: "25-10-25", day: "Tuesday" },
-      { date: "28-10-25", day: "Friday" }, // Assuming Friday is off or exam day based on context
-      { date: "30-10-25", day: "Sunday" },
-      { date: "01-11-25", day: "Tuesday" },
-      { date: "03-11-25", day: "Thursday" },
-      { date: "05-11-25", day: "Saturday" },
-      { date: "08-11-25", day: "Tuesday" },
-      { date: "10-11-25", day: "Thursday" },
-      { date: "12-11-25", day: "Saturday" },
-   ];
+  const { activeChild, currentMadrasa } = useAuth();
+  const [schedules, setSchedules] = useState([]);
+  const [selectedExam, setSelectedExam] = useState("all");
+  const [loading, setLoading] = useState(true);
 
-   const classes = [
-      "Kulliya-1",
-      "Kulliya-2",
-      "Sanabiah",
-      "Mutawassitah",
-      "Ibtidaiyah"
-   ];
-
-   // Mock mapping of Class -> Date -> Subject
-   const scheduleData = {
-      "Kulliya-1": {
-         "22-10-25": "Tafsir",
-         "23-10-25": "Bukhari",
-         "25-10-25": "Muslim",
-         "30-11-25": "Abu Daud", // Note: Date formats might need consistency
-         "01-11-25": "Tirmidhi",
-         "05-11-25": "Nasai",
-         "10-11-25": "Ibn Majah"
-      },
-      "Kulliya-2": {
-         "22-10-25": "Hidayah",
-         "25-10-25": "Kanz",
-         "28-10-25": "Nurul Anwar",
-         "01-11-25": "Siraji",
-         "05-11-25": "Aqidah",
-         "12-11-25": "Balaghat"
-      },
-      "Sanabiah": {
-         "22-10-25": "Mishkat-1",
-         "23-10-25": "Mishkat-2",
-         "25-10-25": "Jalalayn",
-         "01-11-25": "Riyadus Salihin",
-         "08-11-25": "Usul Fiqh"
-      },
-      "Mutawassitah": {
-         "22-10-25": "Sharh Jami",
-         "25-10-25": "Mukhtasar",
-         "30-10-25": "Kafiya",
-         "05-11-25": "Quduri",
-         "10-11-25": "Sharh Wiqaya"
-      },
-      "Ibtidaiyah": {
-         "22-10-25": "Bangla",
-         "23-10-25": "English",
-         "25-10-25": "Math",
-         "30-10-25": "History",
-         "01-11-25": "Science",
-         "05-11-25": "Geography",
-         "08-11-25": "Computer",
-         "10-11-25": "Drawing",
-         "12-11-25": "GK"
+  const fetchSchedule = useCallback(async () => {
+    if (!activeChild?.id) {
+      setLoading(false);
+      return;
+    }
+    try {
+      setLoading(true);
+      const res = await guardianService.getExamSchedule(activeChild.id);
+      if (res?.success) {
+        setSchedules(res.data.schedules || []);
       }
-   };
+    } catch (err) {
+      console.error("Failed to fetch exam schedule:", err);
+      toast.error("পরীক্ষার সময়সূচী লোড করতে সমস্যা হয়েছে");
+    } finally {
+      setLoading(false);
+    }
+  }, [activeChild?.id]);
 
-   const handleDownloadPDF = () => {
-      const doc = new jsPDF({ orientation: "landscape" });
+  useEffect(() => {
+    fetchSchedule();
+  }, [fetchSchedule]);
 
-      // Header
-      doc.setFontSize(18);
-      doc.setTextColor(0, 0, 0);
-      doc.text("Madrasatul Huda Al-Islamiyyah As-Salafiyyah", 148, 15, { align: "center" });
-      doc.setFontSize(12);
-      doc.text("Annual Examination Routine - 2025", 148, 22, { align: "center" });
-      doc.setFontSize(10);
-      doc.text("Abdullahpur, Rahimpur, Thakurgaon", 148, 27, { align: "center" });
+  const examOptions = useMemo(() => {
+    const names = [...new Set(schedules.map((s) => s.examName).filter(Boolean))];
+    return names;
+  }, [schedules]);
 
-      // Exam Timing
-      doc.setFontSize(11);
-      doc.text(`${t('teacher.exam.exam_time')}: 09:30 AM - 12:30 PM`, 14, 35);
-
-      // Table Data
-      const tableHead = [
-         [
-            { content: t('teacher.exam.class_date'), rowSpan: 2, styles: { halign: 'center', valign: 'middle' } },
-            ...examDates.map(d => ({ content: `${d.date}\n${d.day}`, styles: { halign: 'center' } }))
-         ]
-      ];
-
-      const tableBody = classes.map(cls => {
-         const row = [cls]; // First column is class name
-         examDates.forEach(dateObj => {
-            const subject = scheduleData[cls]?.[dateObj.date] || "-";
-            row.push(subject);
-         });
-         return row;
-      });
-
-      doc.autoTable({
-         head: tableHead,
-         body: tableBody,
-         startY: 40,
-         styles: { 
-            fontSize: 9, 
-            cellPadding: 2, 
-            lineColor: [200, 200, 200], 
-            lineWidth: 0.1,
-            textColor: [0, 0, 0]
-         },
-         headStyles: { 
-            fillColor: [240, 240, 240], 
-            textColor: [0, 0, 0],
-            fontStyle: 'bold',
-            lineWidth: 0.1,
-            lineColor: [150, 150, 150]
-         },
-         theme: 'grid',
-         columnStyles: {
-            0: { fontStyle: 'bold', fillColor: [250, 250, 250], cellWidth: 25 }
-         }
-      });
-
-      // Footer - Rules
-      let finalY = doc.lastAutoTable.finalY + 10;
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text("Important Instructions:", 14, finalY);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      finalY += 5;
-      doc.text("1. Students must enter the hall 15 minutes before the exam starts.", 14, finalY);
-      finalY += 5;
-      doc.text("2. No mobile phones or electronic devices are allowed.", 14, finalY);
-      finalY += 5;
-      doc.text("3. All outstanding dues must be cleared before 08/10/2025.", 14, finalY);
-
-      // Signature
-      doc.text("Principal's Signature", 250, finalY + 20, { align: "center" });
-      doc.line(230, finalY + 15, 270, finalY + 15);
-
-      doc.save("Exam_Routine_2025.pdf");
-   };
+  const filteredSchedules = useMemo(() => {
+    if (selectedExam === "all") return schedules;
+    return schedules.filter((s) => s.examName === selectedExam);
+  }, [schedules, selectedExam]);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="max-w-[1600px] mx-auto space-y-6 md:space-y-8">
-        
-        {/* Header Section */}
-        <div className="bg-white rounded-[1.5rem] p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-[#00bd7f]/10 rounded-xl flex items-center justify-center border border-[#00bd7f]/20">
-              <ClipboardCheck className="w-7 h-7 text-[#00bd7f]" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black text-slate-800 tracking-tight">Examination Routine</h1>
-             
-            </div>
+    <div className="space-y-5 pb-10 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <ClipboardCheck className="w-5 h-5" />
           </div>
+          <div>
+            <h1 className="text-lg md:text-xl font-bold text-fg-main">পরীক্ষার সময়সূচী</h1>
+            <p className="text-xs text-fg-muted">
+              {currentMadrasa?.name || "মাদ্রাসা"} •{" "}
+              {activeChild ? `${activeChild.name} (${activeChild.class || ""})` : ""}
+            </p>
+          </div>
+        </div>
 
-          <div className="flex gap-3">
-            <button 
-               onClick={handleDownloadPDF}
-               className="px-6 py-3 bg-[#00bd7f] text-white rounded-xl font-bold shadow-lg shadow-[#00bd7f]/20 hover:bg-[#00a870] transition-all flex items-center gap-2"
+        <div className="flex flex-wrap items-center gap-2">
+          {examOptions.length > 0 && (
+            <select
+              value={selectedExam}
+              onChange={(e) => setSelectedExam(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none"
             >
-               <Download className="w-4 h-4" />
-               Download PDF
-            </button>
+              <option value="all">সকল পরীক্ষা</option>
+              {examOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            <Printer className="w-4 h-4" />
+            প্রিন্ট
+          </button>
+        </div>
+      </div>
+
+      {/* Multi-Child Selector */}
+      <ChildSelectorBar compact />
+
+      {/* Schedule Table */}
+      <div className="bg-surface border border-border rounded-2xl shadow-xs overflow-hidden">
+        {loading ? (
+          <div className="py-14 flex items-center justify-center gap-2 text-fg-muted text-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+            <span>পরীক্ষার সময়সূচী লোড হচ্ছে...</span>
           </div>
-        </div>
-
-        {/* Routine Card */}
-        <div className="bg-white rounded-[1.5rem] border border-slate-200 shadow-sm overflow-hidden p-1">
-           <div className="p-6 md:p-8 border-b border-slate-100 bg-slate-50/30 text-center">
-               <h2 className="text-xl md:text-2xl font-black text-slate-800 uppercase tracking-tight mb-2">Madrasatul Huda Al-Islamiyyah As-Salafiyyah</h2>
-               <p className="text-slate-500 font-medium">Abdullahpur, Rahimpur, Thakurgaon</p>
-               <div className="mt-4 px-4 py-1.5 bg-indigo-50 text-indigo-700 font-bold text-sm inline-block rounded-full border border-indigo-100">
-                  Exam Timing: 09:30 AM - 12:30 PM
-               </div>
-           </div>
-           
-           <div className="overflow-x-auto">
-              <div className="min-w-[1200px] p-6">
-                 <table className="w-full border-collapse border border-slate-200">
-                    <thead>
-                       <tr className="whitespace-nowrap">
-                          <th className="border border-slate-200 bg-slate-100/50 p-4 text-left min-w-[150px]">
-                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Class / Date</span>
-                             </div>
-                          </th>
-                          {examDates.map((item, index) => (
-                             <th key={index} className="border border-slate-200 bg-slate-50 p-3 text-center min-w-[100px]">
-                                <div className="flex flex-col items-center">
-                                   <span className="text-xs font-bold text-slate-800">{item.date}</span>
-                                   <span className="text-[10px] font-medium text-slate-500 uppercase">{item.day}</span>
-                                </div>
-                             </th>
-                          ))}
-                       </tr>
-                    </thead>
-                    <tbody>
-                       {classes.map((cls, rowIndex) => (
-                          <tr key={rowIndex} className="hover:bg-slate-50/50 transition-colors  whitespace-nowrap">
-                             <td className="border border-slate-200 p-4 bg-slate-50/30 font-bold text-slate-700 text-sm">
-                                {cls}
-                             </td>
-                             {examDates.map((dateObj, colIndex) => {
-                                const subject = scheduleData[cls]?.[dateObj.date];
-                                return (
-                                   <td key={colIndex} className="border border-slate-200 p-3 text-center relative h-16 group">
-                                      {subject ? (
-                                         <span className="font-bold text-slate-800 text-sm">{subject}</span>
-                                      ) : (
-                                         <span className="text-slate-300 transform scale-150 block">-</span>
-                                      )}
-                                   </td>
-                                );
-                             })}
-                          </tr>
-                       ))}
-                    </tbody>
-                 </table>
-              </div>
-           </div>
-
-           {/* Footer Rules */}
-           <div className="p-8 bg-slate-50/30 border-t border-slate-100">
-              <div className="max-w-4xl">
-                 <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-slate-400" />
-                    Important Instructions
-                 </h3>
-                 <ul className="space-y-2.5">
-                    <li className="flex items-start gap-3 text-sm text-slate-600 font-medium">
-                       <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                       {t('teacher.exam.instruction_1')}
-                    </li>
-                    <li className="flex items-start gap-3 text-sm text-slate-600 font-medium">
-                       <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                       {t('teacher.exam.instruction_2')}
-                    </li>
-                    <li className="flex items-start gap-3 text-sm text-slate-600 font-medium">
-                       <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                       {t('teacher.exam.instruction_3')}
-                    </li>
-                    <li className="flex items-start gap-3 text-sm text-slate-600 font-medium">
-                       <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                       {t('teacher.exam.instruction_4')} <span className="text-[#00bd7f] font-bold">08/10/2025</span>.
-                    </li>
-                 </ul>
-              </div>
-
-              <div className="mt-16 flex justify-end px-12">
-                 <div className="text-center">
-                    <div className="w-48 border-b-2 border-slate-300 mb-2"></div>
-                    <p className="text-sm font-bold text-slate-600 uppercase">Principal's Signature</p>
-                 </div>
-              </div>
-           </div>
-        </div>
-
+        ) : filteredSchedules.length === 0 ? (
+          <div className="py-14 text-center text-xs text-fg-muted">
+            এই শ্রেণির জন্য এখনো কোনো পরীক্ষার সময়সূচী প্রকাশিত হয়নি।
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-[#e8f5f0]/60 dark:bg-[#123628]/40 text-xs font-bold text-fg-muted border-b border-border">
+                <tr>
+                  <th className="px-4 py-3 text-left">পরীক্ষা</th>
+                  <th className="px-4 py-3 text-left">বিষয়</th>
+                  <th className="px-4 py-3 text-left">তারিখ</th>
+                  <th className="px-4 py-3 text-left">সময়</th>
+                  <th className="px-4 py-3 text-center">কক্ষ</th>
+                  <th className="px-4 py-3 text-right">পূর্ণমান / পাস</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredSchedules.map((sch) => (
+                  <tr key={sch.id} className="hover:bg-background/60 transition-colors">
+                    <td className="px-4 py-3 text-xs font-bold text-[#1C7D5A]">
+                      {sch.examName}
+                    </td>
+                    <td className="px-4 py-3 font-bold text-fg-main">{sch.subjectName}</td>
+                    <td className="px-4 py-3 text-xs text-fg-main whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#1C7D5A]" />
+                        {sch.exam_date
+                          ? new Date(sch.exam_date).toLocaleDateString("bn-BD", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "—"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-fg-muted whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5" />
+                        {sch.start_time} - {sch.end_time}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-center text-xs font-semibold text-fg-main">
+                      {sch.room_no ? (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-fg-muted" />
+                          {sch.room_no}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs font-bold text-fg-main">
+                      {sch.full_marks} / {sch.pass_marks}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

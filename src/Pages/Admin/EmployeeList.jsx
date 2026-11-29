@@ -80,6 +80,10 @@ const EmployeeList = () => {
 
   useEffect(() => {
     fetchEmployees();
+  }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
   }, [deptFilter, searchTerm]);
 
 
@@ -108,10 +112,12 @@ const EmployeeList = () => {
   };
 
   const filteredEmployees = useMemo(() => {
+    const query = searchTerm.toLowerCase();
     return employees.filter((emp) => {
       const matchesSearch =
-        emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        emp.id.toLowerCase().includes(searchTerm.toLowerCase());
+        (emp.name || "").toLowerCase().includes(query) ||
+        (emp.employeeID || "").toLowerCase().includes(query) ||
+        (emp.phone || "").toLowerCase().includes(query);
       const matchesDept = deptFilter === "all" || emp.department === deptFilter;
       return matchesSearch && matchesDept;
     });
@@ -152,14 +158,13 @@ const EmployeeList = () => {
       const response = await axiosInstance.delete(`/v1/staff/${deleteEmp._id}`);
       if (response.data.success) {
         setEmployees((prev) => prev.filter((p) => p._id !== deleteEmp._id));
-        setShowToast(`${deleteEmp.name} removed from system.`);
+        toast.success(`${deleteEmp.name} removed from system.`);
       }
     } catch (err) {
       console.error(err);
-      toast.error("Failed to delete employee");
+      toast.error(err.response?.data?.message || "Failed to delete employee");
     }
     setDeleteEmp(null);
-    setTimeout(() => setShowToast(null), 3000);
   };
 
   const departments = [
@@ -171,80 +176,74 @@ const EmployeeList = () => {
   ];
 
   return (
-    <div className="animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5 w-full">
-        <div>
-          <h1 className="text-[20px] font-black text-slate-800 flex items-center gap-3">
-            <Users className="w-8 h-8 text-[#00315e]" />
-            Employee Management
+    <div className="animate-in fade-in duration-500 space-y-4">
+      {/* Mobile-First Header */}
+      <div className="flex flex-col gap-3 w-full">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-lg sm:text-xl font-black text-fg-main flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5" />
+            </div>
+            <span className="truncate">Employee Management</span>
           </h1>
+
+          <Link to="/admin/employee/create" className="shrink-0">
+            <button className="px-3.5 py-2 bg-[#1C7D5A] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95">
+              <Plus className="w-4 h-4" />
+              <span>Add Staff</span>
+            </button>
+          </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by ID or Name..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[#fff] border border-slate-200 text-slate-900 rounded-[8px] outline-none focus:ring-0.5 focus:ring-blue-500 transition-all"
-            />
-          </div>
-
-          <div className="flex gap-3 w-full md:w-auto">
-            <Link to="/admin/employee/create" className="w-full sm:w-auto">
-              <button className="w-full px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer flex items-center gap-2">
-                <Plus className="w-4 h-4" />
-                Add Staff
-              </button>
-            </Link>
-          </div>
+        <div className="relative w-full">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search by ID, Name or Phone..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border text-fg-main rounded-xl text-sm outline-none focus:border-[#1C7D5A] transition-all"
+          />
         </div>
       </div>
 
       {/* Stats Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         {[
           {
             label: "Total Staff",
             value: employees.length,
             icon: Users,
-            color: "text-blue-600",
-            bg: "bg-blue-100",
+            color: "text-sky-600",
+            bg: "bg-sky-50",
           },
           {
             label: "Active",
-            value: employees.filter((e) => e.status === "active").length,
+            value: employees.filter((e) => (e.status || "").toLowerCase() === "active").length,
             icon: CheckCircle,
-            color: "text-blue-600",
-            bg: "bg-blue-100",
+            color: "text-emerald-600",
+            bg: "bg-emerald-50",
           },
           {
             label: "Inactive",
-            value: employees.filter((e) => e.status === "inactive").length,
+            value: employees.filter((e) => (e.status || "").toLowerCase() === "inactive").length,
             icon: XCircle,
             color: "text-rose-600",
-            bg: "bg-rose-100",
+            bg: "bg-rose-50",
           },
         ].map((stat, idx) => (
           <div
             key={idx}
-            className="bg-white rounded-[8px] p-5 flex items-center justify-between shadow-lg relative overflow-hidden"
+            className="bg-surface border border-border rounded-2xl p-3 sm:p-5 flex items-center justify-between shadow-xs"
           >
-            <div className="absolute -top-[5%] -left-[20%] h-[200px] w-[200px] bg-[#00315e24] rounded-full group-hover:scale-110 transition-transform duration-500"></div>
-
-            <div className="z-[10]">
-              <p className="text-2xl font-black text-slate-800 mb-1">{stat.value}</p>
-              <p className="text-xs font-bold text-slate-500 uppercase ">
+            <div className="min-w-0">
+              <p className="text-lg sm:text-2xl font-black text-fg-main">{stat.value}</p>
+              <p className="text-[10px] sm:text-xs font-bold text-fg-muted uppercase truncate">
                 {stat.label}
               </p>
             </div>
-            <div
-              className={`w-12 h-12 ${stat.bg} rounded-xl flex items-center justify-center`}
-            >
-              <stat.icon className={`w-6 h-6 ${stat.color}`} />
+            <div className={`w-9 h-9 sm:w-12 sm:h-12 ${stat.bg} rounded-xl flex items-center justify-center shrink-0`}>
+              <stat.icon className={`w-4 h-4 sm:w-6 sm:h-6 ${stat.color}`} />
             </div>
           </div>
         ))}
@@ -254,7 +253,7 @@ const EmployeeList = () => {
       <div className="bg-white rounded-[10px] shadow-xl shadow-slate-100/50 overflow-hidden relative mt-8">
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-[#00315e] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div className="w-12 h-12 border-4 border-[#1C7D5A] border-t-transparent rounded-full animate-spin mb-4"></div>
             <p className="text-slate-500 font-bold">Loading staff data...</p>
           </div>
         ) : filteredEmployees.length === 0 ? (
@@ -266,9 +265,72 @@ const EmployeeList = () => {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-t-[8px]">
+            {/* Mobile Employee Card List */}
+            <div className="md:hidden divide-y divide-border/70">
+              {currentItems.map((emp, i) => (
+                <div key={emp._id || i} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      onClick={() => setViewEmp(emp)}
+                      className="flex items-center gap-3 min-w-0 cursor-pointer"
+                    >
+                      <div className="w-11 h-11 rounded-2xl overflow-hidden bg-[#1C7D5A]/10 flex items-center justify-center shrink-0">
+                        {emp.photo ? (
+                          <img src={emp.photo} alt={emp.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-5 h-5 text-[#1C7D5A]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-fg-main truncate">{emp.name}</p>
+                        <p className="text-[11px] text-fg-muted truncate">
+                          {emp.designation || "Staff"} • {emp.department || "General"}
+                        </p>
+                        <p className="text-[10px] font-semibold text-[#1C7D5A]">
+                          ID: {emp.employeeID || i + 1}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
+                        (emp.status || "").toLowerCase() === "active"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-rose-50 text-rose-700"
+                      }`}
+                    >
+                      {emp.status}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
+                    {emp.phone ? (
+                      <a href={`tel:${emp.phone}`} className="inline-flex items-center gap-1.5 font-semibold text-[#1C7D5A]">
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>{emp.phone}</span>
+                      </a>
+                    ) : (
+                      <span className="text-fg-muted">No phone</span>
+                    )}
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <button type="button" className="p-1.5 rounded-lg bg-background border border-border cursor-pointer" onClick={() => setViewEmp(emp)}>
+                        <Eye className="w-4 h-4 text-[#1C7D5A]" />
+                      </button>
+                      <Link to={`/admin/employee/create?id=${emp._id}`} className="p-1.5 rounded-lg bg-background border border-border cursor-pointer">
+                        <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
+                      </Link>
+                      <button type="button" className="p-1.5 rounded-lg bg-rose-50 border border-rose-100 cursor-pointer" onClick={() => setDeleteEmp(emp)}>
+                        <Trash2 className="w-4 h-4 text-rose-500" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto rounded-t-[8px]">
               <table className="w-full">
-                <thead className="bg-[#00315e24]">
+                <thead className="bg-[#1C7D5A18]">
                   <tr className="whitespace-nowrap">
                     <th className="px-10 py-3.5 text-left text-[12px] font-black">
                       Employee ID
@@ -298,17 +360,21 @@ const EmployeeList = () => {
                     >
                       <td className="px-6 py-4 whitespace-nowrap text-center">
                         <span className="text-sm font-black ">
-                          {i + 1}
+                          {emp.employeeID || i + 1}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm">
-                            <img
-                              src={emp.photo}
-                              alt={emp.name}
-                              className="w-full h-full object-cover"
-                            />
+                          <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm bg-[#1C7D5A18] flex items-center justify-center">
+                            {emp.photo ? (
+                              <img
+                                src={emp.photo}
+                                alt={emp.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <User className="w-5 h-5 text-[#1C7D5A]" />
+                            )}
                           </div>
                           <div>
                             <p className="text-sm font-bold text-slate-800">
@@ -321,27 +387,27 @@ const EmployeeList = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="px-3 py-1 bg-blue-50 text-[#00315e] rounded-md text-xs font-bold uppercase">
+                        <span className="px-3 py-1 bg-blue-50 text-[#1C7D5A] rounded-md text-xs font-bold uppercase">
                           {emp.department}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="space-y-1 text-xs font-bold text-slate-600">
                           <div className="flex items-center gap-1.5">
-                            <Phone className="w-3.5 h-3.5 text-[#00315e]" />
+                            <Phone className="w-3.5 h-3.5 text-[#1C7D5A]" />
                             {emp.phone}
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest  ${emp.status === "active"
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest  ${(emp.status || "").toLowerCase() === "active"
                             ? "bg-blue-50 text-blue-700 border-blue-100"
                             : "bg-rose-50 text-rose-700 border-rose-100"
                             }`}
                         >
                           <div
-                            className={`w-1.5 h-1.5 rounded-full ${emp.status === "active"
+                            className={`w-1.5 h-1.5 rounded-full ${(emp.status || "").toLowerCase() === "active"
                               ? "bg-blue-500"
                               : "bg-rose-500"
                               }`}
@@ -358,10 +424,10 @@ const EmployeeList = () => {
                               setViewEmp(emp);
                             }}
                           >
-                            <Eye className="w-5 h-5 text-[#00315e]" />
+                            <Eye className="w-5 h-5 text-[#1C7D5A]" />
                           </button>
                           <Link to={`/admin/employee/create?id=${emp._id}`} className="cursor-pointer">
-                            <SquarePen className="w-4 h-4 text-[#00315e]" />
+                            <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
                           </Link>
                           <button
                             className="cursor-pointer"
@@ -398,7 +464,7 @@ const EmployeeList = () => {
                 <button
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="p-2 border-2 border-slate-200 rounded-xl bg-white text-slate-600 hover:bg-slate-50 hover:border-[#00315e] hover:text-[#00315e] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-2 border-2 border-slate-200 rounded-xl bg-white text-slate-600 hover:bg-slate-50 hover:border-[#1C7D5A] hover:text-[#1C7D5A] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -408,8 +474,8 @@ const EmployeeList = () => {
                       key={i + 1}
                       onClick={() => setCurrentPage(i + 1)}
                       className={`w-10 h-10 rounded-xl text-xs font-black transition-all border-2 ${currentPage === i + 1
-                        ? "bg-[#00315e] border-[#00315e] text-white cursor-pointer"
-                        : "bg-white border-slate-200 text-slate-600 hover:border-[#00315e] hover:text-[#00315e] cursor-pointer"
+                        ? "bg-[#1C7D5A] border-[#1C7D5A] text-white cursor-pointer"
+                        : "bg-white border-slate-200 text-slate-600 hover:border-[#1C7D5A] hover:text-[#1C7D5A] cursor-pointer"
                         }`}
                     >
                       {i + 1}
@@ -419,7 +485,7 @@ const EmployeeList = () => {
                 <button
                   disabled={currentPage === Math.max(1, Math.ceil(filteredEmployees.length / itemsPerPage))}
                   onClick={() => setCurrentPage((p) => Math.min(Math.max(1, Math.ceil(filteredEmployees.length / itemsPerPage)), p + 1))}
-                  className="p-2 border-2 border-slate-200 rounded-xl bg-white text-slate-600 hover:bg-slate-50 hover:border-[#00315e] hover:text-[#00315e] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-2 border-2 border-slate-200 rounded-xl bg-white text-slate-600 hover:bg-slate-50 hover:border-[#1C7D5A] hover:text-[#1C7D5A] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -1106,8 +1172,18 @@ const FormInput = ({
 };
 
 const EmployeeViewModal = ({ emp, onClose }) => {
+  const bankName = emp.bankName || emp.paymentDetails?.bankName;
+  const accountNo = emp.accountNo || emp.paymentDetails?.accountNo;
+  const paymentMethod = emp.paymentDetails?.method || emp.paymentDetails?.paymentMethod;
+  const mobileNumber = emp.paymentDetails?.mobileNumber;
+  const formatDate = (val) => {
+    if (!val) return null;
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? val : d.toISOString().split("T")[0];
+  };
+
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-start justify-center p-10 overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-start justify-center p-10 overflow-y-auto" onClick={onClose}>
       <div
         className="bg-white rounded-[3.5rem] w-full max-w-4xl shadow-2xl animate-in zoom-in duration-300 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -1122,12 +1198,16 @@ const EmployeeViewModal = ({ emp, onClose }) => {
             }}
           />
           <div className="absolute -bottom-20 left-12 p-2 bg-white rounded-[2.5rem] shadow-2xl relative z-10">
-            <div className="w-40 h-40 rounded-[2rem] overflow-hidden border-2 border-slate-50">
-              <img
-                src={emp.photo}
-                alt=""
-                className="w-full h-full object-cover"
-              />
+            <div className="w-40 h-40 rounded-[2rem] overflow-hidden border-2 border-slate-50 bg-[#1C7D5A18] flex items-center justify-center">
+              {emp.photo ? (
+                <img
+                  src={emp.photo}
+                  alt={emp.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <User className="w-16 h-16 text-[#1C7D5A]" />
+              )}
             </div>
           </div>
           <button
@@ -1142,7 +1222,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
               Authenticated Entity
             </p>
             <h3 className="text-4xl font-black text-white tracking-widest">
-              {emp.id}
+              {emp.employeeID || emp.id}
             </h3>
           </div>
         </div>
@@ -1161,7 +1241,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                   {emp.department}
                 </span>
                 <span className="px-5 py-2 bg-slate-50 text-slate-500 rounded-2xl text-[10px] font-black uppercase tracking-widest border-2 border-slate-100">
-                  {emp.branch}
+                  {emp.role || emp.branch}
                 </span>
               </div>
             </div>
@@ -1171,7 +1251,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                   Status
                 </p>
                 <p
-                  className={`text-sm font-black uppercase tracking-widest ${emp.status === "active"
+                  className={`text-sm font-black uppercase tracking-widest ${(emp.status || "").toLowerCase() === "active"
                     ? "text-emerald-600"
                     : "text-rose-500"
                     }`}
@@ -1191,7 +1271,6 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                 </h4>
                 <div className="space-y-5">
                   <InfoRow label="Gender" value={emp.gender} icon={Users} />
-                  <InfoRow label="Religion" value={emp.religion} icon={Heart} />
                   <InfoRow
                     label="Blood Group"
                     value={emp.bloodGroup}
@@ -1199,7 +1278,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                   />
                   <InfoRow
                     label="Date of Birth"
-                    value={emp.dob}
+                    value={formatDate(emp.dob)}
                     icon={Calendar}
                   />
                 </div>
@@ -1210,7 +1289,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                 </h4>
                 <div className="space-y-5">
                   <InfoRow label="Mobile" value={emp.phone} icon={Phone} />
-                  <InfoRow label="Email" value={emp.email} icon={Mail} />
+                  <InfoRow label="Email" value={emp.email || emp.userId?.email} icon={Mail} />
                 </div>
               </div>
             </div>
@@ -1224,7 +1303,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                 <div className="space-y-5">
                   <InfoRow
                     label="Joining Date"
-                    value={emp.joinDate}
+                    value={formatDate(emp.joinDate)}
                     icon={Calendar}
                     color="blue"
                   />
@@ -1236,14 +1315,8 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                   />
                   <InfoRow
                     label="Experience"
-                    value={emp.experience}
+                    value={emp.experience || emp.totalExperience}
                     icon={Briefcase}
-                    color="blue"
-                  />
-                  <InfoRow
-                    label="Username"
-                    value={emp.username}
-                    icon={Lock}
                     color="blue"
                   />
                 </div>
@@ -1254,10 +1327,10 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                 </h4>
                 <div className="p-5 bg-slate-50 rounded-[1.5rem] border border-slate-100">
                   <p className="text-[9px] font-black text-slate-400 uppercase mb-2">
-                    Present Address
+                    Address
                   </p>
                   <p className="text-xs font-bold text-slate-700 leading-relaxed">
-                    {emp.presentAddress}
+                    {emp.presentAddress || emp.address || "Not Specified"}
                   </p>
                 </div>
               </div>
@@ -1269,7 +1342,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                 <h4 className="text-[10px] font-black text-amber-500 uppercase tracking-[0.3em] flex items-center gap-2">
                   <CreditCard className="w-3 h-3" /> Financial Data
                 </h4>
-                {emp.bankName ? (
+                {bankName ? (
                   <div className="p-6 bg-gradient-to-br from-amber-50 to-orange-50 rounded-[2rem] border-2 border-amber-100/50 shadow-inner group">
                     <div className="flex items-center gap-4 mb-4">
                       <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
@@ -1280,7 +1353,7 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                           Primary Bank
                         </p>
                         <p className="text-sm font-black text-slate-800">
-                          {emp.bankName}
+                          {bankName}
                         </p>
                       </div>
                     </div>
@@ -1289,15 +1362,24 @@ const EmployeeViewModal = ({ emp, onClose }) => {
                         Account Number
                       </p>
                       <p className="text-lg font-black text-slate-800 tracking-widest">
-                        **** **** {emp.accountNo?.slice(-4)}
+                        **** **** {accountNo?.slice(-4)}
                       </p>
                     </div>
+                  </div>
+                ) : paymentMethod === "Mobile Banking" && mobileNumber ? (
+                  <div className="p-6 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-[2rem] border-2 border-emerald-100/50 shadow-inner">
+                    <p className="text-[10px] font-black text-emerald-700 uppercase tracking-tighter mb-1">
+                      Mobile Banking ({(emp.paymentDetails?.mobileMethods || []).join(", ") || "Mobile"})
+                    </p>
+                    <p className="text-base font-black text-slate-800">
+                      {mobileNumber}
+                    </p>
                   </div>
                 ) : (
                   <div className="p-6 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 text-center">
                     <ShieldAlert className="w-8 h-8 text-slate-300 mx-auto mb-2" />
                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                      Bank Details Skipped
+                      Payment Details Skipped
                     </p>
                   </div>
                 )}

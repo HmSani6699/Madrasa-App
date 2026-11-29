@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import authService from "../services/authService";
+import { safeSetAuthStorage } from "../utils/authStorage";
+import AppSplashLoader from "../components/AppSplashLoader";
 
 const AuthContext = createContext();
 
@@ -14,22 +16,61 @@ export const AuthProvider = ({ children }) => {
   const [guardianChildren, setGuardianChildren] = useState([]);
   const [activeChild, setActiveChild] = useState(null);
 
+  const syncGuardianChildren = (children) => {
+    if (!Array.isArray(children)) return;
+    setGuardianChildren(children);
+    safeSetAuthStorage("guardianChildren", children);
+
+    let storedActiveId = null;
+    try {
+      const storedActive = JSON.parse(localStorage.getItem("activeChild") || "null");
+      storedActiveId = storedActive?.id || null;
+    } catch {
+      storedActiveId = null;
+    }
+
+    const nextActive =
+      (storedActiveId && children.find((c) => c.id === storedActiveId)) ||
+      children[0] ||
+      null;
+
+    setActiveChild(nextActive);
+    safeSetAuthStorage("activeChild", nextActive);
+  };
+
   useEffect(() => {
     const initializeAuth = async () => {
       const accessToken = localStorage.getItem("accessToken");
       const refreshToken = localStorage.getItem("refreshToken");
       const storedUser = localStorage.getItem("user");
       
+      let loadedMadrasa = null;
+
       if (accessToken && storedUser) {
-        setUser(JSON.parse(storedUser));
+        try {
+          setUser(JSON.parse(storedUser));
+        } catch {
+          localStorage.removeItem("user");
+        }
+
         try {
           const profileRes = await authService.getCurrentUser();
           if (profileRes.success) {
             setUser(profileRes.data.user);
-            setCurrentMadrasa(profileRes.data.madrasa);
+            loadedMadrasa = profileRes.data.madrasa || null;
+            setCurrentMadrasa(loadedMadrasa);
+            safeSetAuthStorage("currentMadrasa", loadedMadrasa);
+            if (Array.isArray(profileRes.data.guardianChildren)) {
+              syncGuardianChildren(profileRes.data.guardianChildren);
+            }
           }
         } catch (err) {
-          console.error("Failed to load active tenant context:", err);
+          console.warn("Session check or tenant context load failed:", err?.message || err);
+          // If token verification failed, clear user state quietly so public pages render cleanly
+          setUser(null);
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+          localStorage.removeItem("user");
         }
       } else if (refreshToken) {
         // Optionally try to refresh if only refresh token exists
@@ -41,11 +82,19 @@ export const AuthProvider = ({ children }) => {
               const profileRes = await authService.getCurrentUser();
               if (profileRes.success) {
                 setUser(profileRes.data.user);
-                setCurrentMadrasa(profileRes.data.madrasa);
+                loadedMadrasa = profileRes.data.madrasa || null;
+                setCurrentMadrasa(loadedMadrasa);
+                safeSetAuthStorage("currentMadrasa", loadedMadrasa);
+                if (Array.isArray(profileRes.data.guardianChildren)) {
+                  syncGuardianChildren(profileRes.data.guardianChildren);
+                }
               }
            }
         } catch (err) {
-           logout();
+           setUser(null);
+           localStorage.removeItem("accessToken");
+           localStorage.removeItem("refreshToken");
+           localStorage.removeItem("user");
         }
       }
 
@@ -54,10 +103,28 @@ export const AuthProvider = ({ children }) => {
       const storedChildren = localStorage.getItem("guardianChildren");
       const storedActiveChild = localStorage.getItem("activeChild");
 
-      if (storedMadrasas) setMadrasas(JSON.parse(storedMadrasas));
-      if (storedCurrentMadrasa && !currentMadrasa) setCurrentMadrasa(JSON.parse(storedCurrentMadrasa));
-      if (storedChildren) setGuardianChildren(JSON.parse(storedChildren));
-      if (storedActiveChild) setActiveChild(JSON.parse(storedActiveChild));
+      if (storedMadrasas) {
+        try { setMadrasas(JSON.parse(storedMadrasas)); } catch { localStorage.removeItem("madrasas"); }
+      }
+      if (storedCurrentMadrasa && !loadedMadrasa) {
+        try { setCurrentMadrasa(JSON.parse(storedCurrentMadrasa)); } catch { localStorage.removeItem("currentMadrasa"); }
+      }
+      if (storedChildren) {
+        try {
+          const parsedChildren = JSON.parse(storedChildren);
+          setGuardianChildren((prev) => (prev.length > 0 ? prev : parsedChildren));
+        } catch {
+          localStorage.removeItem("guardianChildren");
+        }
+      }
+      if (storedActiveChild) {
+        try {
+          const parsedActive = JSON.parse(storedActiveChild);
+          setActiveChild((prev) => prev || parsedActive);
+        } catch {
+          localStorage.removeItem("activeChild");
+        }
+      }
 
       setLoading(false);
     };
@@ -69,14 +136,22 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authService.login(identifier, password);
       if (response.success) {
-        const { user: userData } = response.data;
+        const { user: userData, guardianChildren: loginChildren } = response.data;
         setUser(userData);
+        if (Array.isArray(loginChildren)) {
+          syncGuardianChildren(loginChildren);
+        }
         
         try {
           const profileRes = await authService.getCurrentUser();
           if (profileRes.success) {
             setUser(profileRes.data.user);
-            setCurrentMadrasa(profileRes.data.madrasa);
+            const loadedMadrasa = profileRes.data.madrasa || null;
+            setCurrentMadrasa(loadedMadrasa);
+            safeSetAuthStorage("currentMadrasa", loadedMadrasa);
+            if (Array.isArray(profileRes.data.guardianChildren)) {
+              syncGuardianChildren(profileRes.data.guardianChildren);
+            }
           }
         } catch (profileErr) {
           console.error("Failed to load madrasa info after login:", profileErr);
@@ -101,12 +176,31 @@ export const AuthProvider = ({ children }) => {
 
   const selectMadrasa = (madrasa) => {
     setCurrentMadrasa(madrasa);
-    localStorage.setItem("currentMadrasa", JSON.stringify(madrasa));
+    safeSetAuthStorage("currentMadrasa", madrasa);
   };
   
   const selectChild = (child) => {
      setActiveChild(child);
-     localStorage.setItem("activeChild", JSON.stringify(child));
+     safeSetAuthStorage("activeChild", child);
+  };
+
+  const refreshUserSession = async () => {
+    try {
+      const profileRes = await authService.getCurrentUser();
+      if (profileRes.success) {
+        setUser(profileRes.data.user);
+        const loadedMadrasa = profileRes.data.madrasa || null;
+        setCurrentMadrasa(loadedMadrasa);
+        safeSetAuthStorage("currentMadrasa", loadedMadrasa);
+        if (Array.isArray(profileRes.data.guardianChildren)) {
+          syncGuardianChildren(profileRes.data.guardianChildren);
+        }
+        return profileRes.data;
+      }
+    } catch (err) {
+      console.warn("Session refresh failed:", err?.message || err);
+    }
+    return null;
   };
 
   return (
@@ -120,9 +214,10 @@ export const AuthProvider = ({ children }) => {
         selectMadrasa,
         guardianChildren,
         activeChild,
-        selectChild
+        selectChild,
+        refreshUserSession
     }}>
-      {!loading && children}
+      {loading ? <AppSplashLoader /> : children}
     </AuthContext.Provider>
   );
 };

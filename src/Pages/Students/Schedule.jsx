@@ -1,144 +1,134 @@
 import { useState } from "react";
-import { 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  User, 
-  ChevronRight,
-  Download,
-  Info,
-  Clock3
-} from "lucide-react";
+import { Calendar, Clock, MapPin, User, Download, Info } from "lucide-react";
 
 const StudentSchedule = () => {
-  const [activeDay, setActiveDay] = useState("Monday");
+  const [activeDay, setActiveDay] = useState("Saturday");
 
-  const days = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
-  
-  const schedule = [
-    { period: "08:30 AM", title: "Al-Quran Tajweed", teacher: "Sheikh Abdullah", room: "Hall 01", type: "Core" },
-    { period: "10:15 AM", title: "Arabic Grammar", teacher: "Ustad Junaid", room: "Room 105", type: "Language" },
-    { period: "12:00 PM", title: "Islamic Fiqh", teacher: "Mufti Omar", room: "Main Room", type: "Shariah" },
-    { period: "02:30 PM", title: "Hadith Principles", teacher: "Sheikh Abdullah", room: "Library Hall", type: "Core" },
+  const days = [
+    { id: "Saturday", label: "শনিবার" },
+    { id: "Sunday", label: "রবিবার" },
+    { id: "Monday", label: "সোমবার" },
+    { id: "Tuesday", label: "মঙ্গলবার" },
+    { id: "Wednesday", label: "বুধবার" },
+    { id: "Thursday", label: "বৃহঃ" },
   ];
 
+  const schedule = [
+    { period: "08:30 AM", title: "আল-কুরআন ও তাজভীদ", teacher: "শাইখ আব্দুল্লাহ", room: "হল ০১", type: "কোর", duration: "৯০ মিনিট" },
+    { period: "10:15 AM", title: "আরবি ব্যাকরণ (নাহু)", teacher: "উস্তাদ জুনায়েদ", room: "কক্ষ ১০৫", type: "ভাষা", duration: "৬০ মিনিট" },
+    { period: "12:00 PM", title: "ফিকহ ও সুন্নাহ", teacher: "মুফতি ওমর", room: "মূল কক্ষ", type: "শরীয়াহ", duration: "৬০ মিনিট" },
+    { period: "02:30 PM", title: "উসূলুল হাদিস", teacher: "শাইখ আব্দুল্লাহ", room: "লাইব্রেরি হল", type: "হাদিস", duration: "৬০ মিনিট" },
+  ];
+
+  const activeDayLabel = days.find((d) => d.id === activeDay)?.label || activeDay;
+
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="max-w-[1600px] mx-auto space-y-6 md:space-y-10">
-        
-        {/* Header */}
-        <div className="bg-white rounded-[1.5rem] md:rounded-[3rem] p-6 md:p-10 border border-slate-200 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4 md:gap-8">
-            <div className="w-12 h-12 md:w-20 md:h-20 bg-indigo-50 rounded-xl md:rounded-3xl flex items-center justify-center border border-indigo-100 shadow-inner shrink-0 text-indigo-600">
-              <Calendar className="w-6 h-6 md:w-10 md:h-10" />
-            </div>
-            <div>
-              <h1 className="text-xl md:text-3xl font-black text-slate-800 tracking-tight uppercase leading-none mb-1 md:mb-3">Academic Timetable</h1>
-              <p className="text-slate-500 font-bold mt-1 text-xs md:text-base">Your personalized weekly learning schedule and venue directory</p>
-            </div>
+    <div className="space-y-5 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <Calendar className="w-5 h-5" />
           </div>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-bold text-fg-main truncate font-bangla">
+              সাপ্তাহিক ক্লাস রুটিন
+            </h1>
+            <p className="text-xs text-fg-muted truncate font-bangla">
+              প্রতিদিনের পিরিয়ড, শিক্ষক ও কক্ষের তালিকা
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="shrink-0 px-3.5 py-2 rounded-xl bg-background border border-border text-xs font-bold text-fg-main flex items-center gap-1.5 active:scale-95 cursor-pointer font-bangla"
+        >
+          <Download className="w-4 h-4 text-[#1C7D5A]" />
+          <span className="hidden sm:inline">প্রিন্ট / PDF</span>
+        </button>
+      </div>
 
-          <div className="flex gap-4 w-full lg:w-auto">
-             <button className="flex-1 lg:flex-none px-8 py-4 bg-slate-100 text-slate-600 rounded-2xl font-black hover:bg-slate-200 transition-all border border-slate-200 text-[10px] uppercase tracking-widest flex items-center justify-center gap-3">
-               <Download className="w-4 h-4" /> Download PDF
+      {/* Horizontal Day Chips */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        {days.map((day) => {
+          const isActive = activeDay === day.id;
+          return (
+            <button
+              key={day.id}
+              type="button"
+              onClick={() => setActiveDay(day.id)}
+              className={`shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all active:scale-95 cursor-pointer font-bangla ${
+                isActive
+                  ? "bg-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20"
+                  : "bg-surface border border-border text-fg-muted hover:text-fg-main"
+              }`}
+            >
+              {day.label}
             </button>
-          </div>
+          );
+        })}
+      </div>
+
+      {/* Schedule List */}
+      <div className="bg-surface border border-border rounded-3xl p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex items-center justify-between mb-1">
+          <h2 className="text-sm sm:text-base font-bold text-fg-main font-bangla">
+            {activeDayLabel}ের ক্লাস সূচি
+          </h2>
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1C7D5A] font-bangla">
+            <Clock className="w-3.5 h-3.5" /> {schedule.length}টি পিরিয়ড
+          </span>
         </div>
 
-        {/* Day Selector */}
-        <div className="flex bg-white p-2 rounded-[1.5rem] md:rounded-[2.5rem] border border-slate-200 shadow-sm overflow-x-auto no-scrollbar">
-           {days.map(day => (
-              <button 
-                 key={day}
-                 onClick={() => setActiveDay(day)}
-                 className={`flex-1 min-w-[120px] px-6 py-4 rounded-xl md:rounded-[2rem] font-black text-[10px] uppercase tracking-widest transition-all ${
-                    activeDay === day 
-                    ? "bg-slate-900 text-white shadow-xl scale-105" 
-                    : "text-slate-400 hover:text-slate-600"
-                 }`}
-              >
-                 {day}
-              </button>
-           ))}
-        </div>
-
-        {/* Schedule List */}
-        <div className="bg-white rounded-[1.5rem] md:rounded-[3.5rem] border border-slate-200 shadow-sm p-8 md:p-14 animate-in slide-in-from-bottom duration-700">
-           <div className="flex items-center justify-between mb-12">
-              <h3 className="text-xl md:text-2xl font-black text-slate-800 uppercase tracking-tight leading-none">Schedule for {activeDay}</h3>
-              <div className="flex items-center gap-2 text-[10px] font-black text-indigo-500 uppercase tracking-widest animate-pulse">
-                <Clock3 className="w-4 h-4" /> Current Period Active
+        <div className="space-y-2.5">
+          {schedule.map((item, idx) => (
+            <div
+              key={idx}
+              className="p-3.5 sm:p-4 rounded-2xl bg-background border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="px-3 py-2 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] text-center shrink-0 min-w-[78px]">
+                  <p className="text-xs font-extrabold">{item.period.split(" ")[0]}</p>
+                  <p className="text-[10px] font-bold opacity-80">{item.period.split(" ")[1]}</p>
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="px-2 py-0.5 rounded-full bg-surface border border-border text-[10px] font-bold text-fg-muted">
+                      {item.type}
+                    </span>
+                    <span className="text-[10px] text-fg-muted">{item.duration}</span>
+                  </div>
+                  <h4 className="text-sm font-bold text-fg-main truncate font-bangla">{item.title}</h4>
+                </div>
               </div>
-           </div>
 
-           <div className="space-y-6">
-              {schedule.map((item, idx) => (
-                 <div key={idx} className="group relative">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between p-8 bg-slate-50/50 rounded-[2rem] md:rounded-[3rem] border border-slate-50 hover:bg-white hover:border-indigo-100 hover:shadow-2xl hover:shadow-indigo-50 transition-all">
-                       <div className="flex flex-col md:flex-row items-center gap-8 mb-6 md:mb-0">
-                          <div className="w-20 h-20 bg-white rounded-[1.5rem] flex flex-col items-center justify-center shadow-sm border border-slate-100 group-hover:border-indigo-100 transition-all">
-                             <span className="text-[10px] font-black text-indigo-500 uppercase tracking-tight mb-1">{item.period.split(' ')[1]}</span>
-                             <span className="text-xl font-black text-slate-800 tracking-tight leading-none">{item.period.split(' ')[0]}</span>
-                          </div>
-                          <div className="text-center md:text-left">
-                             <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
-                                <span className="px-3 py-1 bg-white border border-slate-100 rounded-lg text-[9px] font-black text-slate-400 uppercase tracking-widest">{item.type}</span>
-                                <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Duration: 90min</span>
-                             </div>
-                             <h4 className="text-xl md:text-2xl font-black text-slate-800 uppercase tracking-tight group-hover:text-indigo-600 transition-colors">{item.title}</h4>
-                          </div>
-                       </div>
-
-                       <div className="flex flex-wrap justify-center md:justify-end gap-10 items-center border-t md:border-t-0 border-slate-100 pt-6 md:pt-0">
-                          <div className="flex flex-col items-center md:items-end">
-                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 leading-none text-center md:text-right">Course Faculty</p>
-                             <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-slate-400">
-                                   <User className="w-3.5 h-3.5" />
-                                </div>
-                                <span className="text-sm font-black text-slate-800 uppercase tracking-tight">{item.teacher}</span>
-                             </div>
-                          </div>
-                          
-                          <div className="flex flex-col items-center md:items-end">
-                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 leading-none text-center md:text-right">Learning Venue</p>
-                             <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-slate-400">
-                                   <MapPin className="w-3.5 h-3.5" />
-                                </div>
-                                <span className="text-sm font-black text-slate-800 uppercase tracking-tight">{item.room}</span>
-                             </div>
-                          </div>
-
-                          <button className="p-4 bg-white text-slate-200 border border-slate-100 rounded-2xl hover:text-indigo-600 hover:border-indigo-100 transition-all group-hover:scale-110 active:scale-95">
-                             <ChevronRight className="w-5 h-5" />
-                          </button>
-                       </div>
-                    </div>
-                 </div>
-              ))}
-           </div>
-        </div>
-
-        {/* Schedule Info */}
-        <div className="bg-slate-900 rounded-[2.5rem] p-10 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden group">
-           <Info className="absolute -left-4 -top-4 w-32 h-32 text-white/5 -rotate-12 group-hover:rotate-0 transition-transform duration-1000" />
-           <div className="relative z-10">
-              <h4 className="text-white font-black uppercase tracking-tight text-xl mb-2">Institutional Break</h4>
-              <p className="text-slate-500 font-bold uppercase text-[10px] tracking-[3px]">12:45 PM - 02:30 PM • LUNCH & DHAHAR BREAK</p>
-           </div>
-           <div className="flex items-center gap-6 relative z-10 w-full md:w-auto">
-              <div className="flex -space-x-3">
-                 {[1,2,3].map(i => (
-                    <div key={i} className="w-10 h-10 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center text-[10px] font-black text-slate-500">
-                       0{i}
-                    </div>
-                 ))}
+              <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/60 text-xs text-fg-muted">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-fg-main">
+                  <User className="w-3.5 h-3.5 text-[#1C7D5A]" />
+                  {item.teacher}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface border border-border font-semibold">
+                  <MapPin className="w-3 h-3 text-[#EAB33C]" />
+                  {item.room}
+                </span>
               </div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">35 Students in Session</p>
-           </div>
+            </div>
+          ))}
         </div>
+      </div>
 
+      {/* Break Banner */}
+      <div className="bg-gradient-to-br from-slate-900 to-[#123628] rounded-3xl p-5 text-white flex items-center gap-3.5 shadow-lg">
+        <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+          <Info className="w-5 h-5 text-[#EAB33C]" />
+        </div>
+        <div>
+          <h4 className="text-sm font-bold font-bangla">জোহর ও দুপুরের বিরতি</h4>
+          <p className="text-xs text-slate-300 mt-0.5 font-bangla">
+            দুপুর ১২:৪৫ – ০২:৩০ • নামাজ ও মধ্যাহ্নভোজ বিরতি
+          </p>
+        </div>
       </div>
     </div>
   );

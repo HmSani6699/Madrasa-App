@@ -29,7 +29,22 @@ export const initMobileApp = () => {
       const pathname = window.location.pathname;
 
       // Root screens where back button should minimize or exit app
-      const rootRoutes = ['/admin', '/teachers', '/guardian', '/student', '/portal', '/login', '/'];
+      const rootRoutes = [
+        '/',
+        '/login',
+        '/portal',
+        '/super-admin',
+        '/admin',
+        '/teacher',
+        '/teachers',
+        '/talimat',
+        '/accounting',
+        '/student',
+        '/student/dashboard',
+        '/students',
+        '/guardian',
+        '/staff',
+      ];
 
       if (rootRoutes.includes(pathname)) {
         App.exitApp();

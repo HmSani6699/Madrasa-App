@@ -1,125 +1,294 @@
-import { useState } from "react";
-import { 
-  History, 
-  Download, 
-  Search, 
-  Filter, 
-  ChevronRight,
+import { useState, useEffect, useCallback, useMemo } from "react";
+import {
+  History,
+  Search,
+  Receipt,
   CheckCircle2,
-  FileText,
-  Clock,
-  ExternalLink,
-  ShieldCheck,
-  CreditCard,
-  Receipt
+  Loader2,
+  X,
+  Printer,
 } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
+import guardianService from "../../services/guardianService";
+import ChildSelectorBar from "../../components/Guardian/ChildSelectorBar";
 
 const PaymentHistory = () => {
-  const transactions = [
-    { id: "TXN-8201", date: "Jan 02, 2026", method: "NexusPay Card", amount: "৳ 2,500", status: "Successful", category: "Tuition" },
-    { id: "TXN-7942", date: "Dec 05, 2025", method: "bKash Transfer", amount: "৳ 2,500", status: "Successful", category: "Tuition" },
-    { id: "TXN-7611", date: "Nov 02, 2025", method: "Bank Deposit", amount: "৳ 3,000", status: "Successful", category: "Admission" },
-    { id: "TXN-7208", date: "Oct 10, 2025", method: "Nagad Wallet", amount: "৳ 500", status: "Successful", category: "Transport" },
-    { id: "TXN-6990", date: "Sep 05, 2025", method: "SSLCommerz Card", amount: "৳ 2,500", status: "Successful", category: "Tuition" },
-  ];
+  const { guardianChildren, activeChild, currentMadrasa } = useAuth();
+  const [scope, setScope] = useState(() =>
+    guardianChildren.length > 1 ? "all" : activeChild?.id || "all"
+  );
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [transactions, setTransactions] = useState([]);
+  const [selectedReceipt, setSelectedReceipt] = useState(null);
+
+  useEffect(() => {
+    if (guardianChildren.length === 1 && activeChild?.id) {
+      setScope(activeChild.id);
+    }
+  }, [guardianChildren.length, activeChild?.id]);
+
+  const fetchHistory = useCallback(async () => {
+    if (!guardianChildren.length) {
+      setLoading(false);
+      return;
+    }
+    try {
+      setLoading(true);
+      const res = await guardianService.getFees(scope);
+      if (res?.success) {
+        setTransactions(res.data.transactions || []);
+      }
+    } catch (err) {
+      console.error("Failed to fetch payment history:", err);
+      toast.error("পেমেন্ট ইতিহাস লোড করতে সমস্যা হয়েছে");
+    } finally {
+      setLoading(false);
+    }
+  }, [scope, guardianChildren.length]);
+
+  useEffect(() => {
+    fetchHistory();
+  }, [fetchHistory]);
+
+  const filteredTransactions = useMemo(() => {
+    if (!searchTerm.trim()) return transactions;
+    const q = searchTerm.toLowerCase();
+    return transactions.filter(
+      (t) =>
+        (t.receipt_no || "").toLowerCase().includes(q) ||
+        (t.studentName || "").toLowerCase().includes(q) ||
+        (t.method || "").toLowerCase().includes(q) ||
+        (t.description || "").toLowerCase().includes(q)
+    );
+  }, [transactions, searchTerm]);
+
+  const totalPaidAmount = useMemo(
+    () => filteredTransactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0),
+    [filteredTransactions]
+  );
 
   return (
-    <div className="space-y-8 pb-12 animate-in fade-in duration-700">
-      {/* Header Section */}
-      <div className="bg-white rounded-[20px] p-6  border-2 border-slate-50 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-8 relative overflow-hidden">
-        <div className="absolute -right-10 -top-10 w-40 h-40 bg-emerald-50 rounded-full blur-3xl opacity-50"></div>
-        <div className="flex items-center gap-6 relative z-10">
-          <div className="w-16 h-16 md:w-20 md:h-20 bg-slate-900 rounded-2xl md:rounded-3xl flex items-center justify-center border-2 border-slate-800 shadow-xl text-white">
-            <History className="w-8 h-8 md:w-10 md:h-10" />
+    <div className="space-y-5 pb-10 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <History className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl md:text-4xl font-black text-slate-800 tracking-tight leading-none mb-2 md:mb-3">Payment History</h1>
-          
+            <h1 className="text-lg md:text-xl font-bold text-fg-main">পেমেন্ট ইতিহাস ও রসিদ</h1>
+            <p className="text-xs text-fg-muted">
+              মোট পরিশোধ: ৳ {totalPaidAmount.toLocaleString()} ({filteredTransactions.length}টি লেনদেন)
+            </p>
           </div>
         </div>
 
-        <div className="flex gap-4 relative z-10 w-full lg:w-auto">
-           <button className="flex-1 lg:flex-none px-8 py-5 bg-slate-900 text-white rounded-[2rem] font-black text-[10px] uppercase tracking-widest hover:bg-slate-800 transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3">
-             <FileText className="w-4 h-4" /> Export Statement
-          </button>
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-fg-muted absolute left-3.5 top-3" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="রসিদ নম্বর বা নাম দিয়ে খুঁজুন..."
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-border bg-background text-xs font-medium text-fg-main outline-none focus:border-[#1C7D5A]"
+          />
         </div>
       </div>
 
-      {/* Filters & Control Matrix */}
-      <div className="flex flex-col md:flex-row gap-6">
-         <div className="relative flex-1 group">
-            <Search className="absolute left-8 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300 group-focus-within:text-slate-900 transition-colors" />
-            <input 
-              className="w-full bg-white border-2 border-slate-50 rounded-[2.5rem] pl-16 pr-8 py-5 text-sm font-bold shadow-sm focus:border-slate-900 outline-none transition-all placeholder:text-slate-300" 
-              placeholder="Search by Transaction ID or Category..." 
-            />
-         </div>
-         <div className="flex gap-4">
-            <button className="px-10 py-5 bg-white border-2 border-slate-50 rounded-[2rem] font-black text-[10px] uppercase tracking-widest shadow-sm hover:border-slate-900 transition-colors flex items-center gap-3">
-               <Filter className="w-4 h-4" /> Advanced Filter
-            </button>
-         </div>
-      </div>
+      {/* Multi-Child Selector */}
+      <ChildSelectorBar
+        allowAll
+        selectedScope={scope}
+        onScopeChange={(val) => setScope(val)}
+      />
 
-      {/* History Infrastructure */}
-      <div className="bg-white rounded-[20px] border-2 border-slate-50 shadow-xl overflow-hidden relative">
-         <div className="overflow-x-auto overflow-y-hidden">
-            <table className="w-full border-collapse min-w-[1000px]">
-               <thead>
-                  <tr className="border-b-2 border-slate-50 text-[10px] font-black text-slate-400 whitespace-nowrap tracking-widest bg-slate-50/20">
-                     <th className="px-12 py-3 text-left">Reference Vector</th>
-                     <th className="px-10 py-3 text-left">Timestamp</th>
-                     <th className="px-10 py-3 text-left">Account Method</th>
-                     <th className="px-10 py-3 text-center">Designation</th>
-                     <th className="px-10 py-3 text-center">Quantifiable Amount</th>
-                     <th className="px-10 py-3 text-right">Verification</th>
+      {/* Transactions Table */}
+      <div className="bg-surface border border-border rounded-2xl shadow-xs overflow-hidden">
+        {loading ? (
+          <div className="py-14 flex items-center justify-center gap-2 text-fg-muted text-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+            <span>লেনদেন লোড হচ্ছে...</span>
+          </div>
+        ) : filteredTransactions.length === 0 ? (
+          <div className="py-14 text-center text-xs text-fg-muted">
+            কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।
+          </div>
+        ) : (
+          <>
+            {/* Mobile Payment Card List */}
+            <div className="md:hidden divide-y divide-border/70">
+              {filteredTransactions.map((txn) => (
+                <div key={txn.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#1C7D5A] truncate">{txn.receipt_no}</p>
+                      <p className="text-[11px] text-fg-muted truncate">
+                        {scope === "all" && txn.studentName ? `${txn.studentName} • ` : ""}
+                        {txn.date ? new Date(txn.date).toLocaleDateString("bn-BD") : "—"} • {txn.method}
+                      </p>
+                    </div>
+                    <p className="text-base font-extrabold text-fg-main shrink-0">
+                      ৳{Number(txn.amount).toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-border/50">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                      <CheckCircle2 className="w-3 h-3" /> সফল
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedReceipt(txn)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-background border border-border text-xs font-semibold text-fg-main active:scale-95 cursor-pointer"
+                    >
+                      <Receipt className="w-3.5 h-3.5 text-[#1C7D5A]" />
+                      রসিদ দেখুন
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
+              <thead className="bg-[#e8f5f0]/60 dark:bg-[#123628]/40 text-xs font-bold text-fg-muted border-b border-border">
+                <tr>
+                  <th className="px-4 py-3 text-left">রসিদ নং</th>
+                  {scope === "all" && <th className="px-4 py-3 text-left">শিক্ষার্থী</th>}
+                  <th className="px-4 py-3 text-left">তারিখ</th>
+                  <th className="px-4 py-3 text-left">মাধ্যম</th>
+                  <th className="px-4 py-3 text-right">পরিমাণ</th>
+                  <th className="px-4 py-3 text-center">অবস্থা</th>
+                  <th className="px-4 py-3 text-right">রসিদ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredTransactions.map((txn) => (
+                  <tr key={txn.id} className="hover:bg-background/60 transition-colors">
+                    <td className="px-4 py-3 font-bold text-[#1C7D5A] whitespace-nowrap">
+                      {txn.receipt_no}
+                    </td>
+                    {scope === "all" && (
+                      <td className="px-4 py-3 whitespace-nowrap font-semibold text-fg-main">
+                        {txn.studentName || "—"}
+                      </td>
+                    )}
+                    <td className="px-4 py-3 text-xs text-fg-muted whitespace-nowrap">
+                      {txn.date ? new Date(txn.date).toLocaleDateString("bn-BD") : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-xs font-semibold text-fg-main whitespace-nowrap">
+                      {txn.method}
+                    </td>
+                    <td className="px-4 py-3 text-right font-bold text-fg-main whitespace-nowrap">
+                      ৳ {Number(txn.amount).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                        <CheckCircle2 className="w-3 h-3" />
+                        সফল
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedReceipt(txn)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-background border border-border hover:border-[#1C7D5A] text-xs font-semibold text-fg-main cursor-pointer"
+                      >
+                        <Receipt className="w-3.5 h-3.5 text-[#1C7D5A]" />
+                        রসিদ দেখুন
+                      </button>
+                    </td>
                   </tr>
-               </thead>
-               <tbody className="divide-y-2 divide-slate-50">
-                  {transactions.map((txn) => (
-                     <tr key={txn.id} className="group hover:bg-slate-50/50 transition-all cursor-default whitespace-nowrap">
-                        <td className="px-12 py-3">
-                           <div className="flex items-center gap-5">
-                              <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300 group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-inner">
-                                 <Clock className="w-6 h-6" />
-                              </div>
-                              <div>
-                                 <p className="text-sm font-black text-slate-800 uppercase tracking-tight mb-1">{txn.id}</p>
-                                 <div className="flex items-center gap-1.5 text-[9px] font-black text-emerald-500 uppercase tracking-widest">
-                                    <div className="w-1 h-1 bg-emerald-500 rounded-full"></div> {txn.status}
-                                 </div>
-                              </div>
-                           </div>
-                        </td>
-                        <td className="px-10 py-4">
-                           <p className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{txn.date}</p>
-                        </td>
-                        <td className="px-10 py-4">
-                           <div className="flex items-center gap-3">
-                              <CreditCard className="w-4 h-4 text-slate-300" />
-                              <p className="text-xs font-black text-slate-800 uppercase tracking-tight">{txn.method}</p>
-                           </div>
-                        </td>
-                        <td className="px-10 py-4 text-center">
-                           <span className="px-4 py-1.5 bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border border-slate-100 rounded-xl group-hover:bg-white group-hover:text-slate-800 transition-colors">{txn.category}</span>
-                        </td>
-                        <td className="px-10 py-4 text-center">
-                           <p className="text-xl font-black text-slate-900 tracking-tighter">{txn.amount}</p>
-                        </td>
-                        <td className="px-10 py-4 text-right">
-                           <button className="inline-flex items-center gap-2 px-6 py-4 bg-white border border-slate-100 text-slate-400 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all shadow-sm active:scale-95 group/btn">
-                              Access Receipt <Receipt className="w-4 h-4 group-hover/btn:rotate-12 transition-transform" />
-                           </button>
-                        </td>
-                     </tr>
-                  ))}
-               </tbody>
+                ))}
+              </tbody>
             </table>
-         </div>
+            </div>
+          </>
+        )}
       </div>
 
-    
+      {/* Receipt Preview Modal */}
+      {selectedReceipt && (
+        <div
+          className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setSelectedReceipt(null)}
+        >
+          <div
+            className="bg-surface border border-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#123628] text-white p-5 flex items-center justify-between">
+              <div>
+                <p className="text-[11px] text-[#EAB33C] font-bold">পেমেন্ট রসিদ</p>
+                <h3 className="text-base font-bold">{currentMadrasa?.name || "মাদ্রাসা"}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedReceipt(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
+            <div className="p-5 space-y-3 text-sm">
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-fg-muted text-xs">রসিদ নং</span>
+                <span className="font-bold text-fg-main">{selectedReceipt.receipt_no}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-fg-muted text-xs">শিক্ষার্থী</span>
+                <span className="font-bold text-fg-main">{selectedReceipt.studentName}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-fg-muted text-xs">তারিখ</span>
+                <span className="font-semibold text-fg-main">
+                  {selectedReceipt.date
+                    ? new Date(selectedReceipt.date).toLocaleDateString("bn-BD")
+                    : "—"}
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-fg-muted text-xs">মাধ্যম</span>
+                <span className="font-semibold text-fg-main">{selectedReceipt.method}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-fg-muted text-xs">পরিশোধিত পরিমাণ</span>
+                <span className="font-bold text-[#1C7D5A] text-base">
+                  ৳ {Number(selectedReceipt.amount).toLocaleString()}
+                </span>
+              </div>
+              {selectedReceipt.remaining_due > 0 && (
+                <div className="flex justify-between py-1.5 border-b border-border">
+                  <span className="text-fg-muted text-xs">অবশিষ্ট বকেয়া</span>
+                  <span className="font-bold text-rose-600">
+                    ৳ {Number(selectedReceipt.remaining_due).toLocaleString()}
+                  </span>
+                </div>
+              )}
+
+              <div className="pt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="flex-1 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  প্রিন্ট করুন
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedReceipt(null)}
+                  className="px-4 py-2.5 rounded-xl bg-background border border-border text-xs font-semibold text-fg-main cursor-pointer"
+                >
+                  বন্ধ করুন
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

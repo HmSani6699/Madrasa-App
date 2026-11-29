@@ -12,7 +12,9 @@ import {
   LogOut,
   ChevronDown,
   Globe,
-  Languages
+  Languages,
+  Users,
+  Check
 } from "lucide-react";
 
 
@@ -20,13 +22,14 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
 const Navbar = ({ onMenuClick }) => {
-  const { user, logout } = useAuth();
+  const { user, logout, guardianChildren, activeChild, selectChild } = useAuth();
    const { theme, toggleTheme } = useTheme();
    const { t, i18n } = useTranslation();
+   const navigate = useNavigate();
    const [isFullScreen, setIsFullScreen] = useState(false);
    const [activeDropdown, setActiveDropdown] = useState(null);
    
@@ -57,6 +60,26 @@ const Navbar = ({ onMenuClick }) => {
    const toggleDropdown = (name) => {
      setActiveDropdown(activeDropdown === name ? null : name);
    };
+
+   const getProfilePath = () => {
+     switch (user?.role) {
+       case "guardian":
+         return "/guardian/profile";
+       case "student":
+         return "/student/profile";
+       case "teacher":
+         return "/teacher/profile";
+       case "admin":
+       case "mohtamim":
+         return "/admin/settings/profile";
+       case "super_admin":
+         return "/super-admin/settings";
+       default:
+         return null;
+     }
+   };
+
+   const profilePath = getProfilePath();
  
    const notifications = [
      { title: "New Admission", time: "5 min ago", desc: "A new student has registered." },
@@ -70,11 +93,10 @@ const Navbar = ({ onMenuClick }) => {
   ];
   
 
-console.log(user);
-
- 
    return (
-     <header className=" shadow-sm h-[70px] bg-surface/80 backdrop-blur-md border-b border-border flex items-center justify-between px-4 md:px-6 fixed top-0 right-0 left-0 md:left-72 z-30 transition-all duration-300">
+     <header
+       className="hidden md:flex shadow-sm bg-surface/85 backdrop-blur-md border-b border-border items-center justify-between px-4 md:px-6 fixed top-0 right-0 left-0 md:left-72 z-30 transition-all duration-300 h-[70px]"
+     >
        <div className="flex items-center gap-4">
          <button 
            onClick={onMenuClick}
@@ -91,6 +113,79 @@ console.log(user);
            <Globe className="w-4 h-4" />
            <span className="text-xs font-bold uppercase tracking-wider">{t('navbar.view_portal')}</span>
          </Link>
+
+         {user?.role === "guardian" && guardianChildren?.length > 0 && (
+           <div className="relative">
+             <button
+               type="button"
+               onClick={() => toggleDropdown("childSwitcher")}
+               className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 border border-[#1C7D5A]/20 text-[#123628] dark:text-emerald-100 hover:border-[#1C7D5A]/40 transition-all cursor-pointer"
+               title="সন্তান পরিবর্তন করুন"
+             >
+               <div className="w-6 h-6 rounded-full bg-[#1C7D5A] text-white text-[10px] font-bold flex items-center justify-center overflow-hidden shrink-0">
+                 {activeChild?.photo ? (
+                   <img src={activeChild.photo} alt={activeChild.name} className="w-full h-full object-cover" />
+                 ) : (
+                   activeChild?.initials || <Users className="w-3.5 h-3.5" />
+                 )}
+               </div>
+               <div className="text-left leading-tight max-w-[140px] sm:max-w-[180px]">
+                 <p className="text-xs font-bold truncate">{activeChild?.name || "সন্তান নির্বাচন"}</p>
+                 {activeChild?.class && (
+                   <p className="text-[10px] text-[#1C7D5A] dark:text-emerald-300 font-semibold truncate">
+                     {activeChild.class}{activeChild.roll ? ` • রোল ${activeChild.roll}` : ""}
+                   </p>
+                 )}
+               </div>
+               {guardianChildren.length > 1 && (
+                 <ChevronDown className={`w-3.5 h-3.5 text-[#1C7D5A] transition-transform ${activeDropdown === "childSwitcher" ? "rotate-180" : ""}`} />
+               )}
+             </button>
+
+             {activeDropdown === "childSwitcher" && guardianChildren.length > 1 && (
+               <div className="absolute left-0 top-full mt-2 w-72 bg-surface rounded-2xl shadow-xl border border-border py-2 z-50 animate-fade-in-down">
+                 <div className="px-4 py-2 border-b border-border flex items-center justify-between">
+                   <span className="text-[11px] font-bold text-fg-muted uppercase tracking-wider">
+                     সন্তান নির্বাচন ({guardianChildren.length})
+                   </span>
+                 </div>
+                 <div className="max-h-64 overflow-y-auto py-1">
+                   {guardianChildren.map((child) => {
+                     const isActive = activeChild?.id === child.id;
+                     return (
+                       <button
+                         key={child.id}
+                         type="button"
+                         onClick={() => {
+                           selectChild(child);
+                           setActiveDropdown(null);
+                         }}
+                         className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors cursor-pointer ${
+                           isActive ? "bg-[#e8f5f0] dark:bg-[#1C7D5A]/20" : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                         }`}
+                       >
+                         <div className="w-8 h-8 rounded-full bg-[#1C7D5A] text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
+                           {child.photo ? (
+                             <img src={child.photo} alt={child.name} className="w-full h-full object-cover" />
+                           ) : (
+                             child.initials
+                           )}
+                         </div>
+                         <div className="min-w-0 flex-1">
+                           <p className="text-xs font-bold text-fg-main truncate">{child.name}</p>
+                           <p className="text-[11px] text-fg-muted truncate">
+                             {child.class || "শ্রেণি নেই"}{child.section ? ` (${child.section})` : ""}{child.roll ? ` • রোল ${child.roll}` : ""}
+                           </p>
+                         </div>
+                         {isActive && <Check className="w-4 h-4 text-[#1C7D5A] shrink-0" />}
+                       </button>
+                     );
+                   })}
+                 </div>
+               </div>
+             )}
+           </div>
+         )}
        </div>
  
        <div className="flex items-center gap-2 md:gap-4 ml-auto" ref={dropdownRef}>
@@ -100,12 +195,12 @@ console.log(user);
             <div className="relative">
               <button 
                 onClick={() => toggleDropdown('language')}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all font-bold text-xs uppercase ${activeDropdown === 'language' ? 'bg-primary/10 text-primary' : 'text-fg-muted hover:text-primary hover:bg-primary/5'}`}
+                className={`flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl transition-all font-bold text-xs uppercase ${activeDropdown === 'language' ? 'bg-primary/10 text-primary' : 'text-fg-muted hover:text-primary hover:bg-primary/5'}`}
                 title="Switch Language"
               >
                 
                 <Languages className="w-5 h-5"/>
-                <span>{i18n.language === 'en' ? 'English' : 'বাংলা'}</span>
+                <span className="hidden sm:inline">{i18n.language === 'en' ? 'English' : 'বাংলা'}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${activeDropdown === 'language' ? 'rotate-180' : ''}`} />
               </button>
 
@@ -254,11 +349,27 @@ console.log(user);
                   <div className="px-4 py-2 border-b border-border mb-2">
                     <p className="text-xs font-semibold text-fg-muted uppercase tracking-wider">{t("navbar.account")}</p>
                   </div>
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm text-fg-muted hover:bg-gray-50 dark:hover:bg-slate-700/50 hover:text-primary transition-all">
-                    <User className="w-4 h-4" />
-                    <span>{t("navbar.profile")}</span>
-                  </button>
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm text-fg-muted hover:bg-gray-50 dark:hover:bg-slate-700/50 hover:text-primary transition-all">
+                  {profilePath && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveDropdown(null);
+                        navigate(profilePath);
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2 text-sm text-fg-muted hover:bg-gray-50 dark:hover:bg-slate-700/50 hover:text-primary transition-all cursor-pointer"
+                    >
+                      <User className="w-4 h-4" />
+                      <span>{t("navbar.profile")}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveDropdown(null);
+                      if (profilePath) navigate(profilePath);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2 text-sm text-fg-muted hover:bg-gray-50 dark:hover:bg-slate-700/50 hover:text-primary transition-all cursor-pointer"
+                  >
                     <Settings className="w-4 h-4" />
                     <span>{t("navbar.settings")}</span>
                   </button>

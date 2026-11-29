@@ -1,427 +1,458 @@
-import { useState, useEffect, useMemo } from "react";
-import { 
-  UserCheck, 
-  Search, 
-  Filter, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  Calendar, 
-  ChevronDown,
+import { useState, useEffect, useMemo, useCallback } from "react";
+import {
+  UserCheck,
+  Search,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  FileCheck,
+  Calendar,
   Users,
   Save,
   RotateCcw,
-  X,
-  FileCheck,
-  MoreVertical,
-  AlertCircle,
-  Loader2
+  Loader2,
+  MessageSquare,
 } from "lucide-react";
-import teacherService from "../../services/teacherService";
-import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-hot-toast";
+import teacherService from "../../services/teacherService";
+import portalService from "../../services/portalService";
+import axiosInstance from "../../api/axiosInstance";
+
+const STATUS_OPTIONS = [
+  {
+    key: "present",
+    label: "উপস্থিত",
+    icon: CheckCircle2,
+    activeCls: "bg-emerald-600 text-white border-emerald-600",
+    idleCls: "bg-background text-fg-muted border-border hover:border-emerald-400 hover:text-emerald-600",
+  },
+  {
+    key: "absent",
+    label: "অনুপস্থিত",
+    icon: XCircle,
+    activeCls: "bg-rose-600 text-white border-rose-600",
+    idleCls: "bg-background text-fg-muted border-border hover:border-rose-400 hover:text-rose-600",
+  },
+  {
+    key: "late",
+    label: "বিলম্বিত",
+    icon: Clock,
+    activeCls: "bg-amber-500 text-white border-amber-500",
+    idleCls: "bg-background text-fg-muted border-border hover:border-amber-400 hover:text-amber-600",
+  },
+  {
+    key: "leave",
+    label: "ছুটি",
+    icon: FileCheck,
+    activeCls: "bg-blue-600 text-white border-blue-600",
+    idleCls: "bg-background text-fg-muted border-border hover:border-blue-400 hover:text-blue-600",
+  },
+];
 
 const MarkAttendance = () => {
-  const [attendance, setAttendance] = useState({});
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
-
   const [classes, setClasses] = useState([]);
   const [sections, setSections] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [selectedSectionId, setSelectedSectionId] = useState("");
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split("T")[0]);
+
+  const [students, setStudents] = useState([]);
+  const [attendance, setAttendance] = useState({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [smsSettings, setSmsSettings] = useState(null);
+  const [sendAutoSms, setSendAutoSms] = useState(true);
 
   useEffect(() => {
-    const fetchInitialData = async () => {
+    const fetchInitial = async () => {
       try {
-        const [classesRes, sectionsRes] = await Promise.all([
+        const [classesRes, sectionsRes, smsRes] = await Promise.all([
           axiosInstance.get("/v1/classes"),
-          axiosInstance.get("/v1/sections")
+          axiosInstance.get("/v1/sections"),
+          portalService.getSmsSettings().catch(() => null),
         ]);
-        if (classesRes.data.success) {
-            setClasses(classesRes.data.data);
-            if (classesRes.data.data.length > 0) {
-                setSelectedClassId(classesRes.data.data[0]._id);
-            }
+        if (classesRes.data?.success) {
+          const list = classesRes.data.data || [];
+          setClasses(list);
+          if (list.length > 0) setSelectedClassId(list[0]._id);
         }
-        if (sectionsRes.data.success) setSections(sectionsRes.data.data);
+        if (sectionsRes.data?.success) {
+          setSections(sectionsRes.data.data || []);
+        }
+        if (smsRes?.success && smsRes?.data?.settings) {
+          setSmsSettings(smsRes.data.settings);
+        }
       } catch (err) {
-        console.error("Error fetching classes/sections:", err);
+        console.error("Failed to load classes/sections:", err);
+        toast.error("শ্রেণি ও শাখার তথ্য লোড করতে সমস্যা হয়েছে");
+      } finally {
+        setLoading(false);
       }
     };
-    fetchInitialData();
+    fetchInitial();
   }, []);
 
   const filteredSections = useMemo(() => {
-      if (!selectedClassId) return [];
-      return sections.filter(s => s.classId?._id === selectedClassId || s.classId === selectedClassId);
+    if (!selectedClassId) return [];
+    return sections.filter(
+      (s) => String(s.class_id || s.classId?._id || s.classId || "") === String(selectedClassId)
+    );
   }, [sections, selectedClassId]);
 
   useEffect(() => {
-      if (filteredSections.length > 0 && !filteredSections.find(s => s._id === selectedSectionId)) {
-          setSelectedSectionId(filteredSections[0]._id);
+    if (filteredSections.length > 0) {
+      if (!filteredSections.find((s) => s._id === selectedSectionId)) {
+        setSelectedSectionId(filteredSections[0]._id);
       }
-  }, [filteredSections]);
-
-  useEffect(() => {
-    if (selectedClassId && selectedSectionId) {
-        fetchStudentsAndAttendance();
+    } else {
+      setSelectedSectionId("");
     }
-  }, [selectedClassId, selectedSectionId, selectedDate]);
+  }, [filteredSections, selectedSectionId]);
 
-  const fetchStudentsAndAttendance = async () => {
+  const fetchStudentsAndAttendance = useCallback(async () => {
+    if (!selectedClassId) return;
     try {
       setLoading(true);
+      const studentParams = { class_id: selectedClassId, limit: 500 };
+      if (selectedSectionId) studentParams.section_id = selectedSectionId;
+
+      const attParams = {
+        date: selectedDate,
+        class_id: selectedClassId,
+        type: "student",
+      };
+      if (selectedSectionId) attParams.section_id = selectedSectionId;
+
       const [studentsRes, attendanceRes] = await Promise.all([
-        axiosInstance.get("/v1/students", {
-            params: { class: selectedClassId, section: selectedSectionId }
-        }),
-        teacherService.getStudentAttendance({
-            date: selectedDate,
-            class_id: selectedClassId,
-            section_id: selectedSectionId,
-            type: "student"
-        })
+        axiosInstance.get("/v1/students", { params: studentParams }),
+        teacherService.getStudentAttendance(attParams),
       ]);
 
-      let studentList = [];
-      if (studentsRes.data.success) {
-          studentList = studentsRes.data.data;
-          setStudents(studentList);
+      const studentList = studentsRes.data?.success ? studentsRes.data.data || [] : [];
+      setStudents(studentList);
+
+      const statusMap = {};
+      if (attendanceRes?.success && Array.isArray(attendanceRes.data)) {
+        attendanceRes.data.forEach((r) => {
+          const sid = String(r.student_id?._id || r.student_id || "");
+          if (sid) statusMap[sid] = String(r.status || "present").toLowerCase();
+        });
       }
 
-      let newAttendanceData = {};
-      if (attendanceRes.success && attendanceRes.data.length > 0) {
-          const records = attendanceRes.data;
-          const statusMap = {};
-          records.forEach(r => {
-              if (r.student_id) statusMap[r.student_id._id || r.student_id] = r.status.toLowerCase();
-          });
-          
-          studentList.forEach(s => {
-              newAttendanceData[s._id] = statusMap[s._id] || "present";
-          });
-      } else {
-          studentList.forEach(s => {
-              newAttendanceData[s._id] = "present";
-          });
-      }
-      setAttendance(newAttendanceData);
-      
+      const initialAttendance = {};
+      studentList.forEach((s) => {
+        initialAttendance[s._id] = statusMap[s._id] || "present";
+      });
+      setAttendance(initialAttendance);
     } catch (err) {
-      console.error("Failed to fetch students and attendance", err);
+      console.error("Failed to fetch students/attendance:", err);
+      toast.error("শিক্ষার্থীর তালিকা লোড করতে সমস্যা হয়েছে");
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedClassId, selectedSectionId, selectedDate]);
+
+  useEffect(() => {
+    if (selectedClassId) {
+      fetchStudentsAndAttendance();
+    }
+  }, [selectedClassId, selectedSectionId, selectedDate, fetchStudentsAndAttendance]);
 
   const handleStatusChange = (studentId, status) => {
-    setAttendance(prev => ({ ...prev, [studentId]: status }));
+    setAttendance((prev) => ({ ...prev, [studentId]: status }));
   };
 
-  const handleBatchAction = (status) => {
-    const newAttendance = {};
-    students.forEach(s => {
-      newAttendance[s._id || s.id] = status;
+  const handleBatchMark = (status) => {
+    const next = {};
+    students.forEach((s) => {
+      next[s._id] = status;
     });
-    setAttendance(newAttendance);
+    setAttendance(next);
   };
 
-  const handleFinalSubmit = async () => {
-    setShowConfirm(false);
-    setIsSubmitting(true);
-    
+  const handleSubmit = async () => {
+    if (!selectedClassId || students.length === 0) return;
     try {
-      const formattedData = Object.entries(attendance).map(([studentId, status]) => ({
-        student_id: studentId,
-        status: status.charAt(0).toUpperCase() + status.slice(1)
-      }));
-
-      await teacherService.markAttendance({
-        class_id: selectedClassId,
-        section_id: selectedSectionId,
-        date: selectedDate,
-        records: formattedData 
+      setSubmitting(true);
+      const records = students.map((s) => {
+        const st = attendance[s._id] || "present";
+        return {
+          student_id: s._id,
+          status: st.charAt(0).toUpperCase() + st.slice(1),
+        };
       });
-      
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      setTimeout(() => setIsSuccess(false), 3000);
+
+      const payload = {
+        class_id: selectedClassId,
+        date: selectedDate,
+        records,
+        sendSms: smsSettings?.attendance ? sendAutoSms : false,
+      };
+      if (selectedSectionId) payload.section_id = selectedSectionId;
+
+      const res = await teacherService.markAttendance(payload);
+      if (res?.smsSummary?.sentCount > 0) {
+        toast.success(`হাজিরা সংরক্ষণ ও ${res.smsSummary.sentCount} জন অভিভাবককে SMS পাঠানো হয়েছে`);
+      } else if (res?.smsSummary?.skippedReason === "insufficient_balance") {
+        toast("হাজিরা সংরক্ষণ হয়েছে (অপর্যাপ্ত SMS ব্যালেন্সের কারণে SMS যায়নি)", { icon: "⚠️" });
+      } else {
+        toast.success("দৈনিক উপস্থিতি সফলভাবে সংরক্ষণ করা হয়েছে");
+      }
       fetchStudentsAndAttendance();
     } catch (err) {
-      setIsSubmitting(false);
-      toast.error(err.response?.data?.message || "Failed to submit attendance.");
+      toast.error(err?.response?.data?.message || "উপস্থিতি সংরক্ষণ করতে সমস্যা হয়েছে");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const filteredStudents = students.filter(s => 
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    (s.roll && s.roll.toString().includes(searchQuery))
-  );
+  const filteredStudents = useMemo(() => {
+    if (!searchQuery.trim()) return students;
+    const q = searchQuery.toLowerCase();
+    return students.filter((s) => {
+      const fullName = [s.firstName, s.lastName].filter(Boolean).join(" ").trim() || s.name || "";
+      const roll = String(s.roll_number || s.roll || "");
+      const code = String(s.student_id || "");
+      return (
+        fullName.toLowerCase().includes(q) ||
+        roll.toLowerCase().includes(q) ||
+        code.toLowerCase().includes(q)
+      );
+    });
+  }, [students, searchQuery]);
 
-  const presentCount = Object.values(attendance).filter(v => v === 'present').length;
-  const absentCount = Object.values(attendance).filter(v => v === 'absent').length;
-  const lateCount = Object.values(attendance).filter(v => v === 'late').length;
+  const counts = useMemo(() => {
+    const vals = Object.values(attendance);
+    return {
+      present: vals.filter((v) => v === "present").length,
+      absent: vals.filter((v) => v === "absent").length,
+      late: vals.filter((v) => v === "late").length,
+      leave: vals.filter((v) => v === "leave").length,
+    };
+  }, [attendance]);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="max-w-[1600px] mx-auto space-y-6 md:space-y-8 pb-32">
-        
-        {/* Header */}
-        <div className="bg-white rounded-[20px] border border-slate-200 p-4 md:p-5 shadow-sm flex flex-col xl:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4 md:gap-5">
-            <div className="w-12 h-12 md:w-16 md:h-16 bg-emerald-50 rounded-[20px]  flex items-center justify-center border border-emerald-100 shadow-inner shrink-0 leading-none">
-              <UserCheck className="w-6 h-6 md:w-10 md:h-10 text-emerald-600" />
-            </div>
-            <div>
-                <h1 className="text-xl md:text-[20px] font-black text-slate-800 tracking-tight uppercase leading-none mb-2 md:mb-3">Student Attendance</h1>
-              <div className="flex flex-wrap items-center gap-3 md:gap-6">
-                 <div className="flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full text-[10px] font-black text-slate-400 uppercase tracking-widest border border-slate-200">
-                    <Users className="w-3 h-3" /> 
-                    {classes.find(c => c._id === selectedClassId)?.name || 'Class'} - 
-                    {sections.find(s => s._id === selectedSectionId)?.name || 'Section'}
-                 </div>
-                 <div className="flex items-center gap-2 px-3 py-1 bg-indigo-50 rounded-full text-[10px] font-black text-indigo-600 uppercase tracking-widest border border-indigo-100">
-                    <Calendar className="w-3 h-3" /> {new Date(selectedDate).toLocaleDateString()}
-                 </div>
-              </div>
-            </div>
+    <div className="space-y-5 pb-12 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
+            <UserCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg md:text-xl font-bold text-fg-main">দৈনিক শিক্ষার্থী উপস্থিতি</h1>
+            <p className="text-xs text-fg-muted">
+              শ্রেণি, শাখা ও তারিখ নির্বাচন করে হাজিরা গ্রহণ ও সংরক্ষণ করুন
+            </p>
           </div>
         </div>
 
-        {/* Filters and Search */}
-        <div className="bg-white rounded-[20px] border border-slate-200 p-6 md:p-8 shadow-sm flex flex-col items-center gap-6">
-           {/* Selectors */}
-           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full">
-            <div className="space-y-2">
-              <label className="text-xs font-black text-slate-500 uppercase flex items-center gap-2">
-                <Users className="w-3.5 h-3.5" /> Class
-              </label>
-              <select 
-                value={selectedClassId} 
-                onChange={(e) => setSelectedClassId(e.target.value)}
-                className="w-full bg-[#e6f4ef] border border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-emerald-500 outline-none transition-all"
-              >
-                {classes.map(c => (
-                    <option key={c._id} value={c._id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-black text-slate-500 uppercase flex items-center gap-2">
-                <Filter className="w-3.5 h-3.5" /> Section
-              </label>
-              <select 
-                value={selectedSectionId} 
-                onChange={(e) => setSelectedSectionId(e.target.value)}
-                className="w-full bg-[#e6f4ef] border border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-emerald-500 outline-none transition-all"
-              >
-                {filteredSections.map(s => (
-                    <option key={s._id} value={s._id}>{s.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-black text-slate-500 uppercase flex items-center gap-2">
-                <Calendar className="w-3.5 h-3.5" /> Date
-              </label>
-              <input 
-                type="date" 
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full bg-[#e6f4ef] border border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-emerald-500 outline-none transition-all" 
+        <div className="flex flex-wrap items-center gap-2.5">
+          {smsSettings?.attendance && (
+            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-background border border-border text-xs font-semibold text-fg-main cursor-pointer">
+              <input
+                type="checkbox"
+                checked={sendAutoSms}
+                onChange={(e) => setSendAutoSms(e.target.checked)}
+                className="accent-[#1C7D5A] w-3.5 h-3.5"
               />
-            </div>
-           </div>
-
-           <div className="w-full h-px bg-slate-100 my-2"></div>
-
-           <div className="flex flex-col md:flex-row justify-between items-center w-full gap-6">
-             <div className="relative w-full md:w-[400px]  bg-[#e6f4ef]">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
-                <input 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-100 rounded-xl md:rounded-2xl pl-10 pr-6 py-3 md:py-4 text-sm font-bold focus:border-emerald-500 outline-none transition-all  bg-[#e6f4ef]" 
-                  placeholder="Find student by name or roll..." 
-                />
-             </div>
-             
-             <div className="flex items-center gap-3 w-full md:w-auto">
-                <button 
-                  onClick={() => handleBatchAction('present')}
-                  className="flex-1 md:flex-none px-6 py-3.5 bg-emerald-500 text-white rounded-[8px] font-black text-[10px] uppercase tracking-widest transition-all border border-emerald-100 hover:bg-emerald-600 shadow-md shadow-emerald-500/20 hover:-translate-y-0.5 active:translate-y-0"
-                >
-                   Mark All Present
-                </button>
-                <button 
-                  onClick={() => setAttendance({})}
-                  className="p-3.5 md:p-4 bg-slate-50 text-slate-400 rounded-xl md:rounded-2xl hover:bg-rose-50 hover:text-rose-600 transition-all border border-slate-100 hover:border-rose-200"
-                  title="Reset Selection"
-                >
-                   <RotateCcw className="w-5 h-5" />
-                </button>
-             </div>
-           </div>
+              <MessageSquare className="w-3.5 h-3.5 text-[#1C7D5A]" />
+              অভিভাবক অটো SMS
+            </label>
+          )}
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={submitting || students.length === 0}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            হাজিরা সংরক্ষণ করুন
+          </button>
         </div>
-
-        {/* Attendance Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
-       {filteredStudents.map((student) => (
-             <div key={student._id || student.id} className="bg-white rounded-[20px] p-5 md:p-5 border border-slate-200 shadow-sm transition-all hover:border-emerald-200 group relative overflow-hidden">
-                <div className={`absolute top-0 right-0 w-2 h-full transition-all ${
-                   attendance[student._id || student.id] === 'present' ? 'bg-emerald-500' : 
-                   attendance[student._id || student.id] === 'absent' ? 'bg-rose-500' : 
-                   attendance[student._id || student.id] === 'late' ? 'bg-amber-500' : 'bg-transparent'
-                }`}></div>
-
-                <div className="flex items-center gap-4 md:gap-6 mb-8">
-                   <div className="w-12 h-12 md:w-16 md:h-16 bg-slate-100 rounded-xl md:rounded-3xl flex items-center justify-center font-black text-slate-400 text-lg md:text-xl border-4 border-white shadow-lg group-hover:scale-110 transition-transform uppercase shrink-0">
-                      {student.avatar || student.name?.charAt(0)}
-                   </div>
-                   <div className="min-w-0">
-                      <h4 className="text-base md:text-lg font-black text-slate-800 uppercase tracking-tight leading-none mb-1 md:mb-2 truncate">{student.name}</h4>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest font-mono">Roll: {student.roll || 'N/A'} | ID: {student.studentId || (student._id || student.id).slice(-5)}</p>
-                   </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 md:gap-3">
-                   <button 
-                     onClick={() => handleStatusChange(student._id || student.id, 'present')}
-                     className={`flex flex-col items-center gap-2 py-3 md:py-4 rounded-xl md:rounded-2xl border transition-all ${
-                       attendance[student._id || student.id] === 'present' 
-                         ? 'bg-emerald-500 text-white border-emerald-600 shadow-lg shadow-emerald-100' 
-                         : 'bg-slate-50 text-slate-400 border-slate-50 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-100'
-                     }`}
-                   >
-                      <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5" />
-                      <span className="text-[9px] font-black uppercase tracking-widest">Present</span>
-                   </button>
-                   <button 
-                     onClick={() => handleStatusChange(student._id || student.id, 'absent')}
-                     className={`flex flex-col items-center gap-2 py-3 md:py-4 rounded-xl md:rounded-2xl border transition-all ${
-                       attendance[student._id || student.id] === 'absent' 
-                         ? 'bg-rose-500 text-white border-rose-600 shadow-lg shadow-rose-100' 
-                         : 'bg-slate-50 text-slate-400 border-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100'
-                     }`}
-                   >
-                      <XCircle className="w-4 h-4 md:w-5 md:h-5" />
-                      <span className="text-[9px] font-black uppercase tracking-widest">Absent</span>
-                   </button>
-                   <button 
-                     onClick={() => handleStatusChange(student._id || student.id, 'late')}
-                     className={`flex flex-col items-center gap-2 py-3 md:py-4 rounded-xl md:rounded-2xl border transition-all ${
-                       attendance[student._id || student.id] === 'late' 
-                         ? 'bg-amber-500 text-white border-amber-600 shadow-lg shadow-amber-100' 
-                         : 'bg-slate-50 text-slate-400 border-slate-50 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-100'
-                     }`}
-                   >
-                      <Clock className="w-4 h-4 md:w-5 md:h-5" />
-                      <span className="text-[9px] font-black uppercase tracking-widest">Late</span>
-                   </button>
-                </div>
-             </div>
-           ))}
-        </div>
-
-        {/* Global Summary & Quick Submission Bar */}
-        <div className="fixed bottom-6 left-4 right-4 md:left-8 md:right-8 lg:left-[calc(300px+2rem)] lg:right-8 z-40">
-           <div className="bg-slate-900 rounded-[20px] p-4 md:p-6 lg:p-8 text-white shadow-2xl flex flex-col sm:flex-row justify-between items-center gap-6 border border-white/10 backdrop-blur-xl relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-64 h-full bg-emerald-500/10 rounded-bl-[5rem] -mr-10 -mt-10 blur-3xl group-hover:bg-emerald-500/20 transition-all duration-1000"></div>
-              
-               <div className="flex items-center gap-6 md:gap-12 relative z-10">
-                 <div className="hidden sm:block">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Class Overview</p>
-                    <p className="text-sm font-black uppercase tracking-tight">
-                        {classes.find(c => c._id === selectedClassId)?.name || 'Class'} - {sections.find(s => s._id === selectedSectionId)?.name || 'Section'}
-                    </p>
-                 </div>
-                 <div className="flex gap-6 md:gap-10">
-                    <div className="text-center sm:text-left">
-                       <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">Present</p>
-                       <h4 className="text-xl md:text-2xl font-black">{presentCount}</h4>
-                    </div>
-                    <div className="text-center sm:text-left">
-                       <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-1">Absent</p>
-                       <h4 className="text-xl md:text-2xl font-black">{absentCount}</h4>
-                    </div>
-                    <div className="text-center sm:text-left">
-                       <p className="text-[10px] font-black text-amber-400 uppercase tracking-widest mb-1">Late</p>
-                       <h4 className="text-xl md:text-2xl font-black">{lateCount}</h4>
-                    </div>
-                 </div>
-              </div>
-
-              <div className="flex gap-4 w-full sm:w-auto relative z-10">
-                  <button 
-                   onClick={() => setShowConfirm(true)}
-                   disabled={Object.keys(attendance).length === 0 || isSubmitting}
-                   className="flex-1 sm:flex-none px-10 py-4 bg-emerald-500 text-white rounded-2xl font-black text-[10px] md:text-[11px] uppercase tracking-[2px] hover:bg-emerald-600 transition-all shadow-xl shadow-emerald-500/20 hover:scale-[1.05] active:scale-95 disabled:opacity-50 disabled:grayscale disabled:scale-100 flex items-center gap-2"
-                  >
-                     {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Confirm Submission"}
-                  </button>
-              </div>
-           </div>
-        </div>
-
       </div>
 
-      {/* Confirmation Modal */}
-      {showConfirm && (
-         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <div 
-               className="absolute inset-0 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300"
-               onClick={() => setShowConfirm(false)}
-            ></div>
-            <div className="bg-white w-full max-w-md rounded-[2.5rem] md:rounded-[3rem] shadow-2xl relative z-10 overflow-hidden animate-in zoom-in-95 duration-300">
-               <div className="p-8 md:p-12 text-center">
-                  <div className="w-20 h-20 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 border border-emerald-100 shadow-inner">
-                     <FileCheck className="w-10 h-10 text-emerald-600" />
-                  </div>
-                  <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tight mb-4 leading-none">Complete Roll Call?</h3>
-                  <p className="text-sm font-bold text-slate-500 leading-relaxed mb-10 px-4">
-                     Confirming will sync today's attendance for <span className="text-slate-800 font-black uppercase">
-                        {classes.find(c => c._id === selectedClassId)?.name}
-                     </span> with the institutional records.
-                  </p>
-                  
-                  <div className="flex flex-col gap-3">
-                     <button 
-                        onClick={handleFinalSubmit}
-                        className="w-full py-5 bg-emerald-600 text-white rounded-3xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-emerald-100 hover:bg-emerald-700 transition-all active:scale-95"
-                     >
-                        Sync Records Now
-                     </button>
-                     <button 
-                         onClick={() => setShowConfirm(false)}
-                        className="w-full py-5 bg-slate-50 text-slate-400 rounded-3xl font-black text-[11px] uppercase tracking-widest hover:bg-slate-100 transition-all font-bold"
-                     >
-                        Return to List
-                     </button>
-                  </div>
-               </div>
-            </div>
-         </div>
-      )}
+      {/* Filters & Controls */}
+      <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-fg-muted flex items-center gap-1.5 mb-1.5">
+              <Users className="w-3.5 h-3.5 text-[#1C7D5A]" /> শ্রেণি (Class)
+            </label>
+            <select
+              value={selectedClassId}
+              onChange={(e) => setSelectedClassId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+            >
+              {classes.length === 0 && <option value="">কোনো শ্রেণি নেই</option>}
+              {classes.map((c) => (
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      {/* Success Notification */}
-      {isSuccess && (
-         <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[200] animate-in slide-in-from-top duration-500">
-            <div className="bg-slate-900 text-white px-10 py-5 rounded-[2rem] shadow-2xl flex items-center gap-6 border border-white/10 backdrop-blur-2xl">
-               <div className="w-10 h-10 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/40">
-                  <CheckCircle2 className="w-6 h-6 text-white" />
-               </div>
-               <div className="text-left">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-emerald-400 mb-0.5">Success</p>
-                  <p className="text-xs font-black uppercase tracking-tight">Attendance Synced Successfully</p>
-               </div>
-            </div>
-         </div>
+          <div>
+            <label className="text-xs font-semibold text-fg-muted flex items-center gap-1.5 mb-1.5">
+              শাখা (Section)
+            </label>
+            <select
+              value={selectedSectionId}
+              onChange={(e) => setSelectedSectionId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+            >
+              {filteredSections.length === 0 ? (
+                <option value="">সকল শাখা</option>
+              ) : (
+                filteredSections.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {s.name}
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-fg-muted flex items-center gap-1.5 mb-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#1C7D5A]" /> তারিখ
+            </label>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+            />
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 text-fg-muted absolute left-3.5 top-3" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="নাম বা রোল দিয়ে শিক্ষার্থী খুঁজুন..."
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-border bg-background text-xs font-medium text-fg-main outline-none focus:border-[#1C7D5A]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleBatchMark("present")}
+              className="px-3.5 py-2 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 hover:bg-[#1C7D5A] text-[#1C7D5A] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              সবাই উপস্থিত
+            </button>
+            <button
+              type="button"
+              onClick={() => handleBatchMark("absent")}
+              className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              সবাই অনুপস্থিত
+            </button>
+            <button
+              type="button"
+              onClick={fetchStudentsAndAttendance}
+              className="p-2 rounded-xl border border-border bg-background hover:border-[#1C7D5A] text-fg-muted hover:text-[#1C7D5A] transition-colors cursor-pointer"
+              title="রিসেট করুন"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Live Summary Bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-surface border border-border rounded-xl p-3.5 flex items-center justify-between">
+          <span className="text-xs font-semibold text-fg-muted">উপস্থিত</span>
+          <span className="text-lg font-bold text-emerald-600">{counts.present}</span>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-3.5 flex items-center justify-between">
+          <span className="text-xs font-semibold text-fg-muted">অনুপস্থিত</span>
+          <span className="text-lg font-bold text-rose-600">{counts.absent}</span>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-3.5 flex items-center justify-between">
+          <span className="text-xs font-semibold text-fg-muted">বিলম্বিত</span>
+          <span className="text-lg font-bold text-amber-600">{counts.late}</span>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-3.5 flex items-center justify-between">
+          <span className="text-xs font-semibold text-fg-muted">ছুটি</span>
+          <span className="text-lg font-bold text-blue-600">{counts.leave}</span>
+        </div>
+      </div>
+
+      {/* Students Attendance List */}
+      {loading ? (
+        <div className="bg-surface border border-border rounded-2xl py-16 flex items-center justify-center gap-2 text-fg-muted text-sm">
+          <Loader2 className="w-5 h-5 animate-spin text-[#1C7D5A]" />
+          <span>শিক্ষার্থীর তালিকা লোড হচ্ছে...</span>
+        </div>
+      ) : filteredStudents.length === 0 ? (
+        <div className="bg-surface border border-border rounded-2xl py-14 text-center text-xs text-fg-muted">
+          নির্বাচিত শ্রেণি ও শাখায় কোনো শিক্ষার্থী পাওয়া যায়নি।
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredStudents.map((student) => {
+            const fullName =
+              [student.firstName, student.lastName].filter(Boolean).join(" ").trim() ||
+              student.name ||
+              "শিক্ষার্থী";
+            const roll = student.roll_number || student.roll || "—";
+            const currentStatus = attendance[student._id] || "present";
+
+            return (
+              <div
+                key={student._id}
+                className="bg-surface border border-border rounded-2xl p-4 shadow-xs space-y-3.5"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center font-bold text-sm overflow-hidden shrink-0">
+                    {student.photo ? (
+                      <img src={student.photo} alt={fullName} className="w-full h-full object-cover" />
+                    ) : (
+                      fullName.charAt(0)
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="text-sm font-bold text-fg-main truncate">{fullName}</h4>
+                    <p className="text-[11px] text-fg-muted">
+                      রোল: {roll}
+                      {student.student_id ? ` • আইডি: ${student.student_id}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-4 gap-1.5">
+                  {STATUS_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const active = currentStatus === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => handleStatusChange(student._id, opt.key)}
+                        className={`py-2 px-1 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                          active ? opt.activeCls : opt.idleCls
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );

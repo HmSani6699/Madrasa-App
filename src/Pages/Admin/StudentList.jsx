@@ -190,42 +190,50 @@ const StudentList = () => {
   }, [searchTerm, classFilter, sectionFilter]);
 
   return (
-    <div className="animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5 w-full">
-        <div>
-          <h1 className="text-[20px] font-black text-slate-800 flex items-center gap-3">
-            <Users className="w-8 h-8 text-[#00315e]" />
-            Student Management
+    <div className="animate-in fade-in duration-500 space-y-4">
+      {/* Mobile-First Header */}
+      <div className="flex flex-col gap-3 w-full">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-lg sm:text-xl font-black text-fg-main flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5" />
+            </div>
+            <span className="truncate font-bangla">Student Management</span>
           </h1>
 
+          <Link to="/admin/admission/create" className="shrink-0">
+            <button className="px-3.5 py-2 bg-[#1C7D5A] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform">
+              <Plus className="w-4 h-4" />
+              <span>Add Student</span>
+            </button>
+          </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-4">
-
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by Name or Student ID..."
+              placeholder="নাম বা Student ID দিয়ে খুঁজুন..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[#fff] border border-slate-200 text-slate-900 rounded-[8px] outline-none focus:ring-0.5 focus:ring-blue-500 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border text-fg-main rounded-xl text-sm outline-none focus:border-[#1C7D5A] transition-all"
             />
           </div>
 
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className=" px-4 py-2 bg-[#fff]  rounded-[8px] border border-slate-200 cursor-pointer flex items-center gap-2"
+              className="px-3.5 py-2.5 bg-surface rounded-xl border border-border cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-fg-main active:scale-95"
             >
-              <Filter className="h-4 w-4" />  Filter
+              <Filter className="h-4 w-4 text-[#1C7D5A]" />
+              <span>Filter</span>
             </button>
 
             {
-              isFilterOpen && <div className="absolute top-[50px] right-0 z-[100] bg-[#f2f2f3] whitespace-nowrap flex flex-col gap-2 bg-white border border-gray-200 p-4 rounded-[8px] shadow-lg lg:w-[400px] w-full z-20">
+              isFilterOpen && <div className="absolute top-[48px] right-0 z-[100] flex flex-col gap-2 bg-surface border border-border p-4 rounded-2xl shadow-xl w-[calc(100vw-2rem)] sm:w-[400px]">
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <SelectInputField
                     title={'Academic Year'}
                     options={[{ value: "all", label: "All Years" }, { value: "2025-2026", label: "2025-2026" }, { value: "2026-2027", label: "2026-2027" }]}
@@ -252,17 +260,17 @@ const StudentList = () => {
                     disabled={tempFilters.class_id === "all"}
                   />
                 </div>
-                <div className="flex items-end justify-end gap-4 mt-2.5">
+                <div className="flex items-end justify-end gap-3 mt-2">
                   <button
                     onClick={resetFilters}
-                    className=" px-4 py-2 bg-red-200  rounded-[8px] cursor-pointer text-red-700"
+                    className="px-4 py-2 bg-rose-50 rounded-xl cursor-pointer text-rose-600 text-xs font-bold"
                   >
-                    Cancel
+                    Reset
                   </button>
 
                   <button
                     onClick={applyFilters}
-                    className=" px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer"
+                    className="px-4 py-2 bg-[#1C7D5A] text-white rounded-xl cursor-pointer text-xs font-bold"
                   >
                     Apply
                   </button>
@@ -270,71 +278,47 @@ const StudentList = () => {
               </div>
             }
           </div>
-
-          <div className="flex gap-3 w-full md:w-auto">
-            <Link to="/admin/admission/create" className="w-full sm:w-auto">
-              <button
-
-                className="w-full px-4 py-2 bg-[#00315e] text-white rounded-[8px] cursor-pointer flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Add Student
-              </button>
-            </Link>
-          </div>
         </div>
-
-
-
-
-
-
       </div>
 
 
-      {/* Stats Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Stats Summary (Compact 3-col on mobile) */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         {[
-
           {
-            label: "Total Student",
+            label: "Total",
             value: students.length,
             icon: GraduationCap,
-            color: "text-blue-600",
-            bg: "bg-blue-100",
+            color: "text-sky-600",
+            bg: "bg-sky-50",
           },
           {
             label: "Active",
             value: students.filter((s) => s.status === "active").length,
             icon: CheckCircle,
-            color: "text-blue-600",
-            bg: "bg-blue-100",
+            color: "text-emerald-600",
+            bg: "bg-emerald-50",
           },
           {
             label: "Inactive",
             value: students.filter((s) => s.status === "inactive").length,
             icon: XCircle,
             color: "text-rose-600",
-            bg: "bg-rose-100",
+            bg: "bg-rose-50",
           },
         ].map((stat, idx) => (
           <div
             key={idx}
-            className="bg-white rounded-[8px] p-5 flex items-center justify-between shadow-lg relative overflow-hidden"
+            className="bg-surface border border-border rounded-2xl p-3 sm:p-5 flex items-center justify-between shadow-xs"
           >
-            <div className="absolute -top-[5%] -left-[20%] h-[200px] w-[200px] bg-[#00315e24] rounded-full group-hover:scale-110 transition-transform duration-500"></div>
-
-            <div className="z-[10]">
-              <p className="text-2xl font-black text-slate-800 mb-1">{stat.value}</p>
-              <p className="text-xs font-bold text-slate-500 uppercase ">
+            <div className="min-w-0">
+              <p className="text-lg sm:text-2xl font-black text-fg-main">{stat.value}</p>
+              <p className="text-[10px] sm:text-xs font-bold text-fg-muted uppercase truncate">
                 {stat.label}
               </p>
-
             </div>
-            <div
-              className={`w-12 h-12 ${stat.bg} rounded-xl flex items-center justify-center`}
-            >
-              <stat.icon className={`w-6 h-6 ${stat.color}`} />
+            <div className={`w-9 h-9 sm:w-12 sm:h-12 ${stat.bg} rounded-xl flex items-center justify-center shrink-0`}>
+              <stat.icon className={`w-4 h-4 sm:w-6 sm:h-6 ${stat.color}`} />
             </div>
           </div>
         ))}
@@ -348,7 +332,7 @@ const StudentList = () => {
       <div className="bg-white rounded-[10px]  shadow-xl shadow-slate-100/50 overflow-hidden relative mt-8">
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-[#00315e] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div className="w-12 h-12 border-4 border-[#1C7D5A] border-t-transparent rounded-full animate-spin mb-4"></div>
             <p className="text-slate-500 font-bold">Loading students...</p>
           </div>
         ) : filteredStudents.length === 0 ? (
@@ -360,11 +344,78 @@ const StudentList = () => {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-t-[8px] ">
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-border/70">
+              {currentStudents.map((student) => (
+                <div key={student._id || student.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      onClick={() => handleAction("View Profile", student)}
+                      className="flex items-center gap-3 min-w-0 cursor-pointer"
+                    >
+                      <div className="w-11 h-11 rounded-2xl overflow-hidden bg-[#1C7D5A]/10 flex items-center justify-center shrink-0">
+                        {student.photo ? (
+                          <img src={student.photo} alt={student.firstName} className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-5 h-5 text-[#1C7D5A]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-fg-main truncate">
+                          {student.firstName} {student.lastName}
+                        </p>
+                        <p className="text-[11px] text-fg-muted truncate">
+                          {student.classInfo?.name || "N/A"} ({student.sectionInfo?.name || "N/A"}) • রোল: {student.roll_number || student.rollNo || "—"}
+                        </p>
+                        <p className="text-[10px] font-semibold text-[#1C7D5A] mt-0.5">
+                          ID: {student.student_id || student.id}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
+                        student.status === "active"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-rose-50 text-rose-700"
+                      }`}
+                    >
+                      {student.status}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
+                    <div className="text-fg-muted truncate pr-2">
+                      {student?.guardian?.contact ? (
+                        <a href={`tel:${student.guardian.contact}`} className="inline-flex items-center gap-1.5 font-semibold text-[#1C7D5A]">
+                          <Phone className="w-3.5 h-3.5" />
+                          <span>{student.guardian.contact}</span>
+                        </a>
+                      ) : (
+                        <span>{student.guardian?.fatherName || student.guardianName || "Guardian"}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <button type="button" className="p-1.5 rounded-lg bg-background border border-border cursor-pointer" onClick={() => handleAction("View Profile", student)}>
+                        <Eye className="w-4 h-4 text-[#1C7D5A]" />
+                      </button>
+                      <button type="button" className="p-1.5 rounded-lg bg-background border border-border cursor-pointer" onClick={() => handleAction("Edit Info", student)}>
+                        <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
+                      </button>
+                      <button type="button" className="p-1.5 rounded-lg bg-rose-50 border border-rose-100 cursor-pointer" onClick={() => handleAction("Delete Record", student)}>
+                        <Trash2 className="w-4 h-4 text-rose-500" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto rounded-t-[8px] ">
 
 
               <table className="w-full">
-                <thead className="bg-[#00315e24]">
+                <thead className="bg-[#1C7D5A18]">
                   <tr className="whitespace-nowrap">
                     <th className="px-10 py-3.5 text-left text-[12px] font-black">
                       Student ID
@@ -424,7 +475,7 @@ const StudentList = () => {
                           <p className="text-sm font-bold text-slate-700">
                             {student.classInfo?.name || "N/A"} ({student.sectionInfo?.name || "N/A"})
                           </p>
-                          <p className="text-xs font-black text-blue-[#00315e]">
+                          <p className="text-xs font-black text-blue-[#1C7D5A]">
                             Roll: {student.roll_number || student.rollNo}
                           </p>
                         </div>
@@ -465,10 +516,10 @@ const StudentList = () => {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-4">
                           <button className="cursor-pointer" onClick={() => handleAction("View Profile", student)}>
-                            <Eye className="w-5 h-5 text-[#00315e]" />
+                            <Eye className="w-5 h-5 text-[#1C7D5A]" />
                           </button>
                           <button className="cursor-pointer" onClick={() => handleAction("Edit Info", student)}>
-                            <SquarePen className="w-4 h-4 text-[#00315e]" />
+                            <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
                           </button>
                           <button className="cursor-pointer" onClick={() => handleAction("Delete Record", student)}>
                             <Trash2 className="w-4 h-4 text-red-500" />
@@ -509,7 +560,7 @@ const StudentList = () => {
                       key={i + 1}
                       onClick={() => setCurrentPage(i + 1)}
                       className={`w-10 h-10 rounded-xl text-xs font-black transition-all border-2 ${currentPage === i + 1
-                        ? "bg-[#00315e] border-[#00315e] text-white cursor-pointer"
+                        ? "bg-[#1C7D5A] border-[#1C7D5A] text-white cursor-pointer"
                         : "bg-white border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-600 cursor-pointer"
                         }`}
                     >
@@ -795,7 +846,7 @@ const EditModal = ({ student, classes, sections: allSections, feeTypes, onClose,
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-                        <Home className="w-4 h-4 text-[#00315e]" />
+                        <Home className="w-4 h-4 text-[#1C7D5A]" />
                       </div>
                       <span className="font-bold text-sm text-slate-700">{type?.name}</span>
                     </div>
@@ -814,7 +865,7 @@ const EditModal = ({ student, classes, sections: allSections, feeTypes, onClose,
                           handleFieldChange("fees", currentFees);
                         }}
                       />
-                      <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#00315e]"></div>
+                      <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1C7D5A]"></div>
                     </label>
                   </div>
 
@@ -830,7 +881,7 @@ const EditModal = ({ student, classes, sections: allSections, feeTypes, onClose,
                           handleFieldChange("fees", currentFees);
                         }}
                         placeholder="0.00"
-                        className="w-full pl-7 pr-3 py-2 bg-[#f8fafc] border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-[#00315e]"
+                        className="w-full pl-7 pr-3 py-2 bg-[#f8fafc] border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-[#1C7D5A]"
                       />
                     </div>
                   )}
@@ -864,7 +915,7 @@ const EditModal = ({ student, classes, sections: allSections, feeTypes, onClose,
             <button
               onClick={handleUpdate}
               disabled={loading}
-              className="px-8 py-2.5 bg-[#00315e] text-white text-sm font-black rounded-xl shadow-lg shadow-blue-100 disabled:opacity-50 hover:bg-[#009b68] transition-all"
+              className="px-8 py-2.5 bg-[#1C7D5A] text-white text-sm font-black rounded-xl shadow-lg shadow-blue-100 disabled:opacity-50 hover:bg-[#123628] transition-all"
             >
               {loading ? "Saving..." : "Save Changes"}
             </button>
@@ -1005,7 +1056,7 @@ const IDCardModal = ({ student, onClose }) => (
         <div className="w-full mt-6">
           <button
             onClick={() => alert("Downloading ID Card...")}
-            className="w-full flex items-center justify-center gap-2 py-3 bg-[#00315e] text-white font-black rounded-xl shadow-lg shadow-blue-100 hover:scale-[1.02] transition-all"
+            className="w-full flex items-center justify-center gap-2 py-3 bg-[#1C7D5A] text-white font-black rounded-xl shadow-lg shadow-blue-100 hover:scale-[1.02] transition-all"
           >
             <Download className="w-4 h-4" />
             Download PDF
