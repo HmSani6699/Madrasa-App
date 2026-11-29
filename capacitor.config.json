@@ -1,0 +1,19 @@
+{
+  "appId": "com.madrasasheba.app",
+  "appName": "Madrasa Sheba",
+  "webDir": "dist",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "launchAutoHide": true,
+      "backgroundColor": "#022c22",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#022c22"
+    }
+  }
+}
