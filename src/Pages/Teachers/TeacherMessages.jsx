@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import teacherService from "../../services/teacherService";
+import { TeacherHeroHeader } from "../../components/Teacher/TeacherHeader";
 
 const TeacherMessages = () => {
   const [searchParams] = useSearchParams();
@@ -123,18 +124,12 @@ const TeacherMessages = () => {
 
   return (
     <div className="space-y-5 pb-10 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="bg-surface border border-border rounded-2xl p-5 flex items-center gap-3.5 shadow-xs">
-        <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
-          <MessageSquare className="w-5 h-5" />
-        </div>
-        <div>
-          <h1 className="text-lg md:text-xl font-bold text-fg-main">অভিভাবক বার্তা ও যোগাযোগ</h1>
-          <p className="text-xs text-fg-muted">
-            অভিভাবকদের পাঠানো বার্তা দেখুন এবং সরাসরি উত্তর ও পরামর্শ পাঠান
-          </p>
-        </div>
-      </div>
+      {/* Figma Curved Hero Header */}
+      <TeacherHeroHeader
+        subtitle="স্বাগতম"
+        title="অভিভাবক বার্তা"
+        description="অভিভাবকদের পাঠানো বার্তা দেখুন এবং সরাসরি উত্তর ও পরামর্শ পাঠান"
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Guardian Directory */}

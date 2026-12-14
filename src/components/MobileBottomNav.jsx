@@ -15,6 +15,8 @@ import {
   FilePieChart,
   Building2,
   Settings,
+  MessageSquare,
+  UserCircle,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -33,9 +35,8 @@ const ROLE_TABS = {
   ],
   teacher: [
     { label: "হোম", path: "/teacher", icon: LayoutDashboard, exact: true },
-    { label: "রুটিন", path: "/teacher/academic/schedule", icon: CalendarDays },
-    { label: "হাজিরা", path: "/teacher/attendance/daily", icon: UserCheck },
-    { label: "হিফজ", path: "/teacher/hifz/daily-entry", icon: BookOpen },
+    { label: "বার্তা", path: "/teacher/message", icon: MessageSquare },
+    { label: "প্রোফাইল", path: "/teacher/profile", icon: UserCircle },
   ],
   guardian: [
     { label: "হোম", path: "/guardian/dashboard", icon: LayoutDashboard, exact: true },

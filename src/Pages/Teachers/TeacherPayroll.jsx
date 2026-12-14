@@ -14,6 +14,7 @@ import { toast } from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import teacherService from "../../services/teacherService";
 import PayslipPrintModal from "../../components/PayslipPrintModal";
+import { TeacherHeroHeader } from "../../components/Teacher/TeacherHeader";
 
 const MONTHS_BN = [
   "জানুয়ারি",
@@ -67,32 +68,25 @@ const TeacherPayroll = () => {
 
   return (
     <div className="space-y-5 pb-10 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
-            <Wallet className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg md:text-xl font-bold text-fg-main">আমার বেতন ও ভাতা</h1>
-            <p className="text-xs text-fg-muted">
-              মাসিক বেতন কাঠামো, পরিশোধের ইতিহাস ও পে-স্লিপ ডাউনলোড
-            </p>
-          </div>
-        </div>
-
-        <select
-          value={selectedYear}
-          onChange={(e) => setSelectedYear(e.target.value)}
-          className="px-4 py-2 rounded-xl border border-border bg-background text-xs font-bold text-fg-main outline-none focus:border-[#1C7D5A] w-fit"
-        >
-          {yearOptions.map((y) => (
-            <option key={y} value={y}>
-              {y} সাল
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Figma Curved Hero Header */}
+      <TeacherHeroHeader
+        subtitle="স্বাগতম"
+        title="বেতন, ভাতা ও পে-স্লিপ"
+        description="মাসিক বেতন কাঠামো, পরিশোধের ইতিহাস ও পে-স্লিপ ডাউনলোড"
+        rightSlot={
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+            className="px-3.5 py-2 rounded-xl border border-white/25 bg-white/15 text-xs font-bold text-white outline-none cursor-pointer"
+          >
+            {yearOptions.map((y) => (
+              <option key={y} value={y} className="text-[#123628]">
+                {y} সাল
+              </option>
+            ))}
+          </select>
+        }
+      />
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

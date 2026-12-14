@@ -24,10 +24,13 @@ import {
 } from "lucide-react";
 import RecentAdmissions from "../../components/RecentAdmissions";
 import ClassDistributionCard from "../../components/ClassDistributionCard";
+import AttendanceOverviewSection from "../../components/Dashboard/AttendanceOverviewSection";
 import { useAuth } from "../../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import portalService from "../../services/portalService";
+import axiosInstance from "../../api/axiosInstance";
+import endpoints from "../../api/endpoints";
 
 const AdminDashboard = () => {
   const { user, currentMadrasa } = useAuth();
@@ -38,6 +41,7 @@ const AdminDashboard = () => {
   const [dashboardData, setDashboardData] = useState({
     studentStats: null,
     financialOverview: null,
+    attendanceRecords: [],
   });
 
   const sub = currentMadrasa?.subscription || {};
@@ -69,13 +73,21 @@ const AdminDashboard = () => {
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
 
-      const [studentRes, financeRes] = await Promise.allSettled([
+      const todayISO = new Date().toISOString().split("T")[0];
+      const [studentRes, financeRes, attendanceRes] = await Promise.allSettled([
         portalService.getStudentStats(),
         portalService.getFinancialOverview(),
+        axiosInstance.get(endpoints.teacher.attendanceReport, {
+          params: { type: "Student", date: todayISO },
+        }),
       ]);
       setDashboardData({
         studentStats: studentRes.status === "fulfilled" ? studentRes.value?.data : null,
         financialOverview: financeRes.status === "fulfilled" ? financeRes.value?.data : null,
+        attendanceRecords:
+          attendanceRes.status === "fulfilled" && Array.isArray(attendanceRes.value?.data?.data)
+            ? attendanceRes.value.data.data
+            : [],
       });
     } catch (err) {
       console.error("Failed to fetch dashboard data", err);
@@ -423,6 +435,13 @@ const AdminDashboard = () => {
           );
         })}
       </section>
+
+      {/* 3.5. Student & Attendance Report Section (শিক্ষার্থী ও হাজিরা) */}
+      <AttendanceOverviewSection
+        studentStats={dashboardData.studentStats}
+        attendanceRecords={dashboardData.attendanceRecords}
+        loading={loading}
+      />
 
       {/* 4. Main Content Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">

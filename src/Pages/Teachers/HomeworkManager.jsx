@@ -16,6 +16,10 @@ import {
 import { toast } from "react-hot-toast";
 import axiosInstance from "../../api/axiosInstance";
 import teacherService from "../../services/teacherService";
+import {
+  TeacherHeroHeader,
+  TeacherSegmentedTabs,
+} from "../../components/Teacher/TeacherHeader";
 
 const EVAL_STATUSES = [
   { value: "Submitted", label: "জমা দিয়েছে", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -201,33 +205,43 @@ const HomeworkManager = () => {
 
   return (
     <div className="space-y-5 pb-10 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg md:text-xl font-bold text-fg-main">
-              {isEvaluationRoute ? "বাড়ির কাজ মূল্যায়ন" : "বাড়ির কাজ ব্যবস্থাপনা"}
-            </h1>
-            <p className="text-xs text-fg-muted">
-              {isEvaluationRoute
-                ? "শিক্ষার্থীদের বাড়ির কাজ জমা ও মূল্যায়নের অবস্থা হালনাগাদ করুন"
-                : "শ্রেণি ও বিষয়ভিত্তিক নতুন বাড়ির কাজ প্রদান ও মূল্যায়ন করুন"}
-            </p>
-          </div>
-        </div>
+      {/* Figma Curved Hero Header */}
+      <TeacherHeroHeader
+        subtitle="স্বাগতম"
+        title={isEvaluationRoute ? "বাড়ির কাজ মূল্যায়ন" : "বাড়ির কাজ"}
+        description={
+          isEvaluationRoute
+            ? "শিক্ষার্থীদের বাড়ির কাজ জমা ও মূল্যায়নের অবস্থা হালনাগাদ করুন"
+            : "শ্রেণি ও বিষয়ভিত্তিক নতুন বাড়ির কাজ প্রদান ও মূল্যায়ন করুন"
+        }
+        rightSlot={
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAB33C] hover:bg-[#d9a22e] text-[#123628] text-xs font-extrabold transition-colors cursor-pointer shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            <span>নতুন কাজ</span>
+          </button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={openAddModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          নতুন বাড়ির কাজ দিন
-        </button>
-      </div>
+      {/* Figma 3-Tab Switch: Homework | Create Homework | Review & Grade */}
+      <TeacherSegmentedTabs
+        activeTab={isEvaluationRoute ? "review" : "list"}
+        onChange={(tabId) => {
+          if (tabId === "create") {
+            openAddModal();
+          } else if (tabId === "review" && homeworks.length > 0) {
+            openEvaluationModal(homeworks[0]);
+          }
+        }}
+        tabs={[
+          { id: "list", label: "বাড়ির কাজ", icon: BookOpen, count: homeworks.length },
+          { id: "create", label: "নতুন কাজ তৈরি", icon: Plus },
+          { id: "review", label: "মূল্যায়ন ও গ্রেড", icon: ClipboardCheck },
+        ]}
+      />
 
       {/* Filters */}
       <div className="bg-surface border border-border rounded-2xl p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">

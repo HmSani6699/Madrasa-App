@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   UserCheck,
   Search,
@@ -17,6 +18,10 @@ import { toast } from "react-hot-toast";
 import teacherService from "../../services/teacherService";
 import portalService from "../../services/portalService";
 import axiosInstance from "../../api/axiosInstance";
+import {
+  TeacherHeroHeader,
+  TeacherSegmentedTabs,
+} from "../../components/Teacher/TeacherHeader";
 
 const STATUS_OPTIONS = [
   {
@@ -50,6 +55,7 @@ const STATUS_OPTIONS = [
 ];
 
 const MarkAttendance = () => {
+  const navigate = useNavigate();
   const [classes, setClasses] = useState([]);
   const [sections, setSections] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState("");
@@ -235,44 +241,49 @@ const MarkAttendance = () => {
 
   return (
     <div className="space-y-5 pb-12 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
-            <UserCheck className="w-5 h-5" />
+      {/* Figma Curved Hero Header */}
+      <TeacherHeroHeader
+        subtitle="স্বাগতম"
+        title="শ্রেণি ও দৈনিক হাজিরা"
+        description="শ্রেণি, শাখা ও তারিখ নির্বাচন করে হাজিরা গ্রহণ ও সংরক্ষণ করুন"
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-2">
+            {smsSettings?.attendance && (
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/15 border border-white/20 text-xs font-semibold text-white cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={sendAutoSms}
+                  onChange={(e) => setSendAutoSms(e.target.checked)}
+                  className="accent-[#EAB33C] w-3.5 h-3.5"
+                />
+                <MessageSquare className="w-3.5 h-3.5 text-[#EAB33C]" />
+                <span className="hidden sm:inline">অটো SMS</span>
+              </label>
+            )}
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={submitting || students.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAB33C] hover:bg-[#d9a22e] text-[#123628] text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50 shadow-sm"
+            >
+              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              <span>সংরক্ষণ করুন</span>
+            </button>
           </div>
-          <div>
-            <h1 className="text-lg md:text-xl font-bold text-fg-main">দৈনিক শিক্ষার্থী উপস্থিতি</h1>
-            <p className="text-xs text-fg-muted">
-              শ্রেণি, শাখা ও তারিখ নির্বাচন করে হাজিরা গ্রহণ ও সংরক্ষণ করুন
-            </p>
-          </div>
-        </div>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {smsSettings?.attendance && (
-            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-background border border-border text-xs font-semibold text-fg-main cursor-pointer">
-              <input
-                type="checkbox"
-                checked={sendAutoSms}
-                onChange={(e) => setSendAutoSms(e.target.checked)}
-                className="accent-[#1C7D5A] w-3.5 h-3.5"
-              />
-              <MessageSquare className="w-3.5 h-3.5 text-[#1C7D5A]" />
-              অভিভাবক অটো SMS
-            </label>
-          )}
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={submitting || students.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            হাজিরা সংরক্ষণ করুন
-          </button>
-        </div>
-      </div>
+      {/* Figma 2-Tab Switch: Students | Attendance */}
+      <TeacherSegmentedTabs
+        activeTab="attendance"
+        onChange={(tabId) => {
+          if (tabId === "students") navigate("/teacher/student/list");
+        }}
+        tabs={[
+          { id: "students", label: "শিক্ষার্থী", icon: Users },
+          { id: "attendance", label: "দৈনিক হাজিরা", icon: UserCheck, count: students.length },
+        ]}
+      />
 
       {/* Filters & Controls */}
       <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs space-y-4">

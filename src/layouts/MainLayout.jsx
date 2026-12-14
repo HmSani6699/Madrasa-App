@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Outlet } from "react-router";
-import { Menu, X, ShieldAlert, Lock, LogOut, Mail, PhoneCall } from "lucide-react";
+import { ShieldAlert, Lock, LogOut, Mail, PhoneCall } from "lucide-react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import MobileBottomNav from "../components/MobileBottomNav";
@@ -9,6 +9,51 @@ import { useAuth } from "../context/AuthContext";
 const MainLayout = () => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const { currentMadrasa, user, logout } = useAuth();
+  const edgeTouchStartRef = useRef(null);
+
+  // Lock body scroll on mobile when drawer is open & support Escape key
+  useEffect(() => {
+    if (!isMobileSidebarOpen) {
+      document.body.style.overflow = "";
+      return;
+    }
+    if (window.innerWidth < 768) {
+      document.body.style.overflow = "hidden";
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsMobileSidebarOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMobileSidebarOpen]);
+
+  // Left-edge swipe-right gesture to open drawer on mobile
+  const handleEdgeTouchStart = (e) => {
+    const touch = e.touches[0];
+    if (touch && touch.clientX <= 28) {
+      edgeTouchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    }
+  };
+
+  const handleEdgeTouchMove = (e) => {
+    if (!edgeTouchStartRef.current) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - edgeTouchStartRef.current.x;
+    const dy = Math.abs(touch.clientY - edgeTouchStartRef.current.y);
+    if (dx > 45 && dx > dy * 1.4) {
+      setIsMobileSidebarOpen(true);
+      edgeTouchStartRef.current = null;
+    }
+  };
+
+  const handleEdgeTouchEnd = () => {
+    edgeTouchStartRef.current = null;
+  };
 
   const status = (currentMadrasa?.status || "Active").toLowerCase();
   const isSuspendedOrBlocked = status === "suspended" || status === "blocked";
@@ -107,14 +152,22 @@ const MainLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex transition-colors duration-300">
-      {/* Mobile Sidebar Overlay */}
-      {isMobileSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-gray-900/60 z-40 md:hidden backdrop-blur-[2px] transition-all duration-300 animate-in fade-in"
-          onClick={() => setIsMobileSidebarOpen(false)}
-        />
-      )}
+    <div
+      className="min-h-screen bg-background flex transition-colors duration-300"
+      onTouchStart={handleEdgeTouchStart}
+      onTouchMove={handleEdgeTouchMove}
+      onTouchEnd={handleEdgeTouchEnd}
+    >
+      {/* Mobile Sidebar Scrim / Backdrop - always mounted for smooth enter & exit */}
+      <div
+        aria-hidden="true"
+        onClick={() => setIsMobileSidebarOpen(false)}
+        className={`fixed inset-0 bg-slate-950/60 backdrop-blur-[3px] z-40 md:hidden ${
+          isMobileSidebarOpen
+            ? "opacity-100 visible pointer-events-auto scrim-enter"
+            : "opacity-0 invisible pointer-events-none scrim-exit"
+        }`}
+      />
 
       {/* Sidebar - Passed mobile state */}
       <Sidebar
@@ -127,7 +180,7 @@ const MainLayout = () => {
         <Navbar onMenuClick={() => setIsMobileSidebarOpen(true)} />
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 md:p-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 bg-[#123628]/[0.02] dark:bg-[#123628]/[0.05] transition-colors duration-300">
+        <main className="flex-1 p-4 md:p-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 bg-[#F8FAF9] dark:bg-[#0f172a] transition-colors duration-300">
           <div className="max-w-7xl mx-auto">
             <Outlet />
           </div>
@@ -135,7 +188,7 @@ const MainLayout = () => {
 
         {/* Mobile Bottom Navigation */}
         <MobileBottomNav
-          onOpenMenu={() => setIsMobileSidebarOpen(true)}
+          onOpenMenu={() => setIsMobileSidebarOpen((prev) => !prev)}
           isMenuOpen={isMobileSidebarOpen}
         />
       </div>

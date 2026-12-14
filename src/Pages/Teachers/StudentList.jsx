@@ -14,6 +14,10 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import teacherService from "../../services/teacherService";
+import {
+  TeacherHeroHeader,
+  TeacherSegmentedTabs,
+} from "../../components/Teacher/TeacherHeader";
 
 const StudentList = () => {
   const navigate = useNavigate();
@@ -90,62 +94,69 @@ const StudentList = () => {
 
   return (
     <div className="space-y-5 pb-10 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg md:text-xl font-bold text-fg-main">শিক্ষার্থী তালিকা</h1>
-            <p className="text-xs text-fg-muted">
-              মোট {filteredStudents.length} জন সক্রিয় শিক্ষার্থী ও অভিভাবকের তথ্য
-            </p>
-          </div>
+      {/* Figma Curved Hero Header */}
+      <TeacherHeroHeader
+        subtitle="স্বাগতম"
+        title="শ্রেণি ব্যবস্থাপনা"
+        description={`মোট ${filteredStudents.length} জন সক্রিয় শিক্ষার্থী ও অভিভাবকের তথ্য`}
+      />
+
+      {/* Figma 2-Tab Switch: Students | Attendance */}
+      <TeacherSegmentedTabs
+        activeTab="students"
+        onChange={(tabId) => {
+          if (tabId === "attendance") navigate("/teacher/attendance/daily");
+        }}
+        tabs={[
+          { id: "students", label: "শিক্ষার্থী", icon: Users, count: filteredStudents.length },
+          { id: "attendance", label: "দৈনিক হাজিরা", icon: CalendarCheck },
+        ]}
+      />
+
+      {/* Search & Filter Bar */}
+      <div className="bg-surface border border-border rounded-3xl p-4 shadow-[0_4px_16px_rgba(18,54,40,0.04)] flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="শিক্ষার্থীর নাম, রোল বা অভিভাবক খুঁজুন..."
+            className="w-full pl-4 pr-11 py-2.5 rounded-2xl border border-border bg-[#F8FAF9] dark:bg-background text-xs font-medium text-fg-main outline-none focus:border-[#1C7D5A]"
+          />
+          <span className="absolute right-1.5 top-1.5 w-8 h-8 rounded-xl bg-[#1C7D5A] text-white flex items-center justify-center pointer-events-none">
+            <Search className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={selectedClass}
-            onChange={(e) => {
-              setSelectedClass(e.target.value);
-              setSelectedSection("all");
-            }}
-            className="px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
-          >
-            <option value="all">সকল শ্রেণি</option>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+        <select
+          value={selectedClass}
+          onChange={(e) => {
+            setSelectedClass(e.target.value);
+            setSelectedSection("all");
+          }}
+          className="px-3.5 py-2.5 rounded-2xl border border-border bg-[#F8FAF9] dark:bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A]"
+        >
+          <option value="all">সকল শ্রেণি</option>
+          {classes.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
 
-          <select
-            value={selectedSection}
-            onChange={(e) => setSelectedSection(e.target.value)}
-            disabled={selectedClass === "all"}
-            className="px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A] disabled:opacity-50"
-          >
-            <option value="all">সকল শাখা</option>
-            {filteredSections.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-
-          <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-fg-muted absolute left-3.5 top-2.5" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="নাম, রোল বা অভিভাবক..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-border bg-background text-xs font-medium text-fg-main outline-none focus:border-[#1C7D5A]"
-            />
-          </div>
-        </div>
+        <select
+          value={selectedSection}
+          onChange={(e) => setSelectedSection(e.target.value)}
+          disabled={selectedClass === "all"}
+          className="px-3.5 py-2.5 rounded-2xl border border-border bg-[#F8FAF9] dark:bg-background text-xs font-semibold text-fg-main outline-none focus:border-[#1C7D5A] disabled:opacity-50"
+        >
+          <option value="all">সকল শাখা</option>
+          {filteredSections.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Table */}

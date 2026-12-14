@@ -10,6 +10,7 @@ import {
 import { toast } from "react-hot-toast";
 import axiosInstance from "../../api/axiosInstance";
 import teacherService from "../../services/teacherService";
+import { TeacherHeroHeader } from "../../components/Teacher/TeacherHeader";
 
 const Gradebook = () => {
   const [exams, setExams] = useState([]);
@@ -177,30 +178,23 @@ const Gradebook = () => {
 
   return (
     <div className="space-y-5 pb-12 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] flex items-center justify-center shrink-0">
-            <GraduationCap className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg md:text-xl font-bold text-fg-main">পরীক্ষার নম্বর এন্ট্রি</h1>
-            <p className="text-xs text-fg-muted">
-              পরীক্ষা, শ্রেণি ও বিষয় নির্বাচন করে শিক্ষার্থীদের প্রাপ্ত নম্বর সংরক্ষণ করুন
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSaveMarks}
-          disabled={saving || rows.length === 0}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 self-start sm:self-auto"
-        >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          নম্বর সংরক্ষণ করুন
-        </button>
-      </div>
+      {/* Figma Curved Hero Header */}
+      <TeacherHeroHeader
+        subtitle="স্বাগতম"
+        title="পরীক্ষার ফলাফল ও নম্বর এন্ট্রি"
+        description="পরীক্ষা, শ্রেণি ও বিষয় নির্বাচন করে শিক্ষার্থীদের প্রাপ্ত নম্বর সংরক্ষণ করুন"
+        rightSlot={
+          <button
+            type="button"
+            onClick={handleSaveMarks}
+            disabled={saving || rows.length === 0}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAB33C] hover:bg-[#d9a22e] text-[#123628] text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50 shadow-sm"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            <span>নম্বর সংরক্ষণ</span>
+          </button>
+        }
+      />
 
       {/* Filters */}
       <div className="bg-surface border border-border rounded-2xl p-5 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

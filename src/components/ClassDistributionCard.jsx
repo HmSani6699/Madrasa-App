@@ -82,7 +82,7 @@ const CustomChartTooltip = ({ active, payload, total }) => {
 };
 
 const ClassDistributionCard = ({ data = [], totalStudents = 0, loading = false }) => {
-  const [viewMode, setViewMode] = useState("bar");
+  const [viewMode, setViewMode] = useState("donut");
   const [sortByCount, setSortByCount] = useState(false);
   const [activeId, setActiveId] = useState(null);
 
@@ -149,17 +149,14 @@ const ClassDistributionCard = ({ data = [], totalStudents = 0, loading = false }
     <div className="bg-surface rounded-3xl border border-border shadow-xs p-4 sm:p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
-            <BarChart3 className="w-5 h-5" />
+        <div className="flex items-center gap-3">
+          <div className=" text-primary flex items-center justify-center shrink-0">
+            <BarChart3 className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-800 leading-snug">
-              Class-wise Student Distribution
+            <h2 className="text-[16px] font-bold text-slate-800 leading-snug font-bangla">
+              শ্রেণিভিত্তিক শিক্ষার্থী বিন্যাস
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Interactive enrollment breakdown across all active classes
-            </p>
           </div>
         </div>
 
