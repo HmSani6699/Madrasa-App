@@ -208,7 +208,7 @@ const AdminDashboard = () => {
       icon: Wallet,
       color: "text-emerald-600 dark:text-emerald-400",
       bg: "bg-emerald-50 dark:bg-emerald-900/30",
-      link: "/admin/accounting/report/income-expense",
+      link: "/admin/accounting/report/income-expense?type=Income",
       hideOnMobileHero: true,
     },
     {
@@ -217,7 +217,7 @@ const AdminDashboard = () => {
       icon: TrendingDown,
       color: "text-rose-600 dark:text-rose-400",
       bg: "bg-rose-50 dark:bg-rose-900/30",
-      link: "/admin/accounting/report/income-expense",
+      link: "/admin/accounting/report/income-expense?type=Expense",
       hideOnMobileHero: true,
     },
     {
@@ -313,7 +313,7 @@ const AdminDashboard = () => {
 
           <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/15">
             <Link
-              to="/admin/accounting/report/income-expense"
+              to="/admin/accounting/report/income-expense?type=Income"
               className="rounded-xl bg-white/8 hover:bg-white/15 p-2.5 transition-colors active:scale-98"
             >
               <p className="text-[10px] text-emerald-200/80 font-bangla truncate">মোট আয়</p>
@@ -322,7 +322,7 @@ const AdminDashboard = () => {
               </p>
             </Link>
             <Link
-              to="/admin/accounting/report/income-expense"
+              to="/admin/accounting/report/income-expense?type=Expense"
               className="rounded-xl bg-white/8 hover:bg-white/15 p-2.5 transition-colors active:scale-98"
             >
               <p className="text-[10px] text-rose-200/90 font-bangla truncate">মোট ব্যয়</p>

@@ -124,13 +124,13 @@ const AccountingDashboard = () => {
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/15">
-            <Link to="/admin/accounting/report/income-expense" className="rounded-xl bg-white/8 p-2.5">
+            <Link to="/admin/accounting/report/income-expense?type=Income" className="rounded-xl bg-white/8 hover:bg-white/15 p-2.5 transition-colors">
               <p className="text-[10px] text-emerald-200/80 font-bangla truncate">মোট আয়</p>
               <p className="text-xs sm:text-sm font-bold text-white mt-0.5 truncate">
                 {loading ? "..." : formatMoney(totalAmount)}
               </p>
             </Link>
-            <Link to="/admin/accounting/report/income-expense" className="rounded-xl bg-white/8 p-2.5">
+            <Link to="/admin/accounting/report/income-expense?type=Expense" className="rounded-xl bg-white/8 hover:bg-white/15 p-2.5 transition-colors">
               <p className="text-[10px] text-rose-200/90 font-bangla truncate">মোট ব্যয়</p>
               <p className="text-xs sm:text-sm font-bold text-rose-100 mt-0.5 truncate">
                 {loading ? "..." : formatMoney(totalExpense)}

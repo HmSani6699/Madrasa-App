@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import {
   TrendingUp,
   TrendingDown,
@@ -32,6 +33,7 @@ import { toast } from "react-hot-toast";
 import accountantService from "../../services/accountantService";
 import { useAuth } from "../../context/AuthContext";
 import Voucher from "../../components/Voucher";
+import FocusedLedgerSummaryView from "../../components/Accounting/FocusedLedgerSummaryView";
 import {
   exportToCSV,
   printHtmlReport,
@@ -82,6 +84,11 @@ const AnalyticsTooltip = ({ active, payload }) => {
 const IncomeExpenseReport = () => {
   const { t } = useTranslation();
   const { currentMadrasa } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const urlType = searchParams.get("type");
+  const isFocusedMode = urlType === "Income" || urlType === "Expense";
+
   const [rows, setRows] = useState([]);
   const [categories, setCategories] = useState([]);
   const [accounts, setAccounts] = useState([]);
@@ -89,7 +96,9 @@ const IncomeExpenseReport = () => {
   const [refreshing, setRefreshing] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedType, setSelectedType] = useState("all");
+  const [selectedType, setSelectedType] = useState(
+    urlType === "Income" || urlType === "Expense" ? urlType : "all"
+  );
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedAccount, setSelectedAccount] = useState("all");
   const [selectedMonth, setSelectedMonth] = useState("all");
@@ -158,13 +167,18 @@ const IncomeExpenseReport = () => {
   );
 
   useEffect(() => {
+    setSelectedType(urlType === "Income" || urlType === "Expense" ? urlType : "all");
+  }, [urlType]);
+
+  useEffect(() => {
     fetchReport();
   }, [fetchReport]);
 
   const filteredRows = useMemo(() => {
+    const baseRows = isFocusedMode ? rows.filter((r) => r.type === urlType) : rows;
     const q = searchTerm.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter(
+    if (!q) return baseRows;
+    return baseRows.filter(
       (r) =>
         (r.title || "").toLowerCase().includes(q) ||
         (r.description || "").toLowerCase().includes(q) ||
@@ -173,7 +187,7 @@ const IncomeExpenseReport = () => {
         (r.account_name || "").toLowerCase().includes(q) ||
         getCategoryLabel(r.category).toLowerCase().includes(q)
     );
-  }, [rows, searchTerm, getCategoryLabel]);
+  }, [rows, searchTerm, getCategoryLabel, isFocusedMode, urlType]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -230,7 +244,12 @@ const IncomeExpenseReport = () => {
       const label = getCategoryLabel(r.category);
       const amt = Number(r.amount || 0);
       total += amt;
-      const existing = map.get(label) || { name: label, value: 0, count: 0 };
+      const existing = map.get(label) || {
+        name: label,
+        rawCategory: r.category,
+        value: 0,
+        count: 0,
+      };
       existing.value += amt;
       existing.count += 1;
       map.set(label, existing);
@@ -266,7 +285,7 @@ const IncomeExpenseReport = () => {
 
   const activeFilterCount = [
     searchTerm.trim() !== "",
-    selectedType !== "all",
+    !isFocusedMode && selectedType !== "all",
     selectedCategory !== "all",
     selectedAccount !== "all",
     selectedMonth !== "all",
@@ -278,7 +297,9 @@ const IncomeExpenseReport = () => {
 
   const resetFilters = () => {
     setSearchTerm("");
-    setSelectedType("all");
+    if (!isFocusedMode) {
+      setSelectedType("all");
+    }
     setSelectedCategory("all");
     setSelectedAccount("all");
     setSelectedMonth("all");
@@ -348,7 +369,12 @@ const IncomeExpenseReport = () => {
       "নিট ব্যালেন্স:",
       stats.balance,
     ];
-    exportToCSV({ filename: "income-expense-report", headers, rows: dataRows, totalRow });
+    const filename = isFocusedMode
+      ? urlType === "Income"
+        ? "total-income-report"
+        : "total-expense-report"
+      : "income-expense-report";
+    exportToCSV({ filename, headers, rows: dataRows, totalRow });
   };
 
   const handlePrint = () => {
@@ -356,19 +382,34 @@ const IncomeExpenseReport = () => {
       toast.error("প্রিন্ট করার মতো কোনো তথ্য নেই");
       return;
     }
+    const reportTitle = isFocusedMode
+      ? urlType === "Income"
+        ? "মোট আয় রিপোর্ট (Total Income Report)"
+        : "মোট ব্যয় রিপোর্ট (Total Expense Report)"
+      : "আয় ও ব্যয় রিপোর্ট (Income & Expense Report)";
+    const summaryItems = isFocusedMode
+      ? [
+          {
+            label: urlType === "Income" ? "মোট আয়" : "মোট ব্যয়",
+            value: formatBDT(urlType === "Income" ? stats.income : stats.expense),
+          },
+          { label: "মোট লেনদেন", value: `${stats.count} টি` },
+        ]
+      : [
+          { label: "মোট আয়", value: formatBDT(stats.income) },
+          { label: "মোট ব্যয়", value: formatBDT(stats.expense) },
+          {
+            label: stats.balance >= 0 ? "নিট উদ্বৃত্ত" : "নিট ঘাটতি",
+            value: formatBDT(Math.abs(stats.balance)),
+          },
+        ];
+
     printHtmlReport({
-      title: "আয় ও ব্যয় রিপোর্ট (Income & Expense Report)",
+      title: reportTitle,
       subtitle: `মোট লেনদেন: ${stats.count} টি`,
       madrasaName: currentMadrasa?.name || "মাদ্রাসা ব্যবস্থাপনা",
       madrasaAddress: currentMadrasa?.address || "",
-      summaryItems: [
-        { label: "মোট আয়", value: formatBDT(stats.income) },
-        { label: "মোট ব্যয়", value: formatBDT(stats.expense) },
-        {
-          label: stats.balance >= 0 ? "নিট উদ্বৃত্ত" : "নিট ঘাটতি",
-          value: formatBDT(Math.abs(stats.balance)),
-        },
-      ],
+      summaryItems,
       columns: [
         { label: "ক্রম", align: "center" },
         { label: "তারিখ" },
@@ -391,6 +432,63 @@ const IncomeExpenseReport = () => {
       ]),
     });
   };
+
+  if (isFocusedMode) {
+    const isExpMode = urlType === "Expense";
+    return (
+      <>
+        <FocusedLedgerSummaryView
+          mode={urlType}
+          onSwitchMode={(nextMode) => setSearchParams({ type: nextMode })}
+          onBack={() => navigate(-1)}
+          loading={loading}
+          refreshing={refreshing}
+          onRefresh={() => fetchReport(true)}
+          totalAmount={isExpMode ? stats.expense : stats.income}
+          totalCount={isExpMode ? stats.expenseCount : stats.incomeCount}
+          categoryBreakdown={categoryBreakdown}
+          rows={paginatedRows}
+          totalFilteredCount={filteredRows.length}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageNumbers={pageNumbers}
+          onPageChange={setCurrentPage}
+          itemsPerPage={ITEMS_PER_PAGE}
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+          selectedAccount={selectedAccount}
+          onAccountChange={setSelectedAccount}
+          selectedMonth={selectedMonth}
+          onMonthChange={setSelectedMonth}
+          startDate={startDate}
+          onStartDateChange={setStartDate}
+          endDate={endDate}
+          onEndDateChange={setEndDate}
+          categories={categories}
+          accounts={accounts}
+          getCategoryLabel={getCategoryLabel}
+          activeFilterCount={activeFilterCount}
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={resetFilters}
+          onOpenVoucher={openVoucher}
+          onExportCSV={handleExportCSV}
+          onPrint={handlePrint}
+          AnalyticsTooltip={AnalyticsTooltip}
+        />
+
+        {selectedVoucher && (
+          <Voucher
+            data={selectedVoucher}
+            onClose={() => setSelectedVoucher(null)}
+            madrasaName={currentMadrasa?.name}
+            address={currentMadrasa?.address}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="space-y-5 pb-16 animate-in fade-in duration-500 font-bangla">
