@@ -86,6 +86,10 @@ const accountantService = {
     const response = await axiosInstance.get(endpoints.common.classes);
     return response.data;
   },
+  getSections: async (params = {}) => {
+    const response = await axiosInstance.get('/v1/sections', { params });
+    return response.data;
+  },
 
   // Ledger Entries (Other Income / Expense)
   getLedgerEntries: async (mode) => {
