@@ -142,6 +142,7 @@ import AccountDeactivated from "../Pages/Auth/AccountDeactivated";
 import PaySalary from "../Pages/Accounting/PaySalary";
 import FreeCollectionReport from "../Pages/Accounting/FreeCollectionReport";
 import DueFeesReport from "../Pages/Accounting/DueFeesReport";
+import StudentDueDetails from "../Pages/Accounting/StudentDueDetails";
 import SalaryReport from "../Pages/Accounting/SalaryReport";
 import DonationReport from "../Pages/Accounting/DonationReport";
 import IncomeExpenseReport from "../Pages/Accounting/IncomeExpenseReport";
@@ -744,6 +745,10 @@ const router = createBrowserRouter([
               {
                 path: "/admin/student/profile/:id",
                 element: <StudentProfile />,
+              },
+              {
+                path: "/admin/accounting/report/due-fees/:studentId",
+                element: <StudentDueDetails />,
               },
               ...adminRoutes,
             ],

@@ -26,6 +26,7 @@ import {
   X
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import Voucher from '../../components/Voucher';
 import accountantService from '../../services/accountantService';
@@ -47,6 +48,7 @@ const ALL_MONTHS = [
 
 const FeeCollection = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const isBangla = t('fee_report.multiple_view') === 'মাল্টিপল ভিউ';
 
   // Search & Student State
@@ -115,6 +117,27 @@ const FeeCollection = () => {
     fetchAccounts();
     fetchSystemFeeTypes();
   }, []);
+
+  // Auto-select student when navigated with ?student=...
+  useEffect(() => {
+    const studentQuery = searchParams.get('student');
+    if (!studentQuery) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await accountantService.getStudents({ search: studentQuery, limit: 5 });
+        const students = res?.data || [];
+        if (!cancelled && students.length > 0) {
+          selectStudent(students[0]);
+        }
+      } catch (err) {
+        console.warn('Prefill student lookup failed:', err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams]);
 
   const fetchAccounts = async () => {
     try {
