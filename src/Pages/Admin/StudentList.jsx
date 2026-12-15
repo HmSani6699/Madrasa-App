@@ -115,7 +115,7 @@ const StudentList = () => {
         setFilterSections([]);
         setTempFilters(prev => ({ ...prev, section_id: "all" }));
       } else {
-        const filtered = sections.filter(s => 
+        const filtered = sections.filter(s =>
           (s.class_id?._id === tempFilters.class_id || s.class_id === tempFilters.class_id) ||
           (s.classId?._id === tempFilters.class_id || s.classId === tempFilters.class_id)
         );
@@ -204,7 +204,7 @@ const StudentList = () => {
           <Link to="/admin/admission/create" className="shrink-0">
             <button className="px-3.5 py-2 bg-[#1C7D5A] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform">
               <Plus className="w-4 h-4" />
-              <span>Add Student</span>
+              <span>Add</span>
             </button>
           </Link>
         </div>
@@ -374,11 +374,10 @@ const StudentList = () => {
                     </div>
 
                     <span
-                      className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
-                        student.status === "active"
+                      className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${student.status === "active"
                           ? "bg-emerald-50 text-emerald-700"
                           : "bg-rose-50 text-rose-700"
-                      }`}
+                        }`}
                     >
                       {student.status}
                     </span>
@@ -788,7 +787,7 @@ const EditModal = ({ student, classes, sections: allSections, feeTypes, onClose,
               >
                 <option value="">Select Section</option>
                 {allSections
-                  .filter(sec => 
+                  .filter(sec =>
                     (sec.class_id?._id === formData.class_id || sec.class_id === formData.class_id) ||
                     (sec.classId?._id === formData.class_id || sec.classId === formData.class_id)
                   )
