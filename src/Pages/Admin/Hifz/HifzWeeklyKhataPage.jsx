@@ -51,7 +51,8 @@ const HifzWeeklyKhataPage = ({ basePath = "/admin/hifz" }) => {
   });
   const [loadingInit, setLoadingInit] = useState(true);
   const [loadingKhata, setLoadingKhata] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [savingMode, setSavingMode] = useState(null);
+  const saving = savingMode !== null;
   const [printingMonth, setPrintingMonth] = useState(false);
   const inputRefs = useRef({});
 
@@ -216,6 +217,14 @@ const HifzWeeklyKhataPage = ({ basePath = "/admin/hifz" }) => {
     [students, selectedStudentId]
   );
 
+  const nextStudent = useMemo(
+    () =>
+      currentStudentIndex >= 0 && currentStudentIndex < students.length - 1
+        ? students[currentStudentIndex + 1]
+        : null,
+    [students, currentStudentIndex]
+  );
+
   const selectedClassName = useMemo(
     () => classes.find((c) => c._id === selectedClassId)?.name || "",
     [classes, selectedClassId]
@@ -248,7 +257,7 @@ const HifzWeeklyKhataPage = ({ basePath = "/admin/hifz" }) => {
   const saveKhata = async (advanceNext = false) => {
     if (!selectedStudentId) return;
     try {
-      setSaving(true);
+      setSavingMode(advanceNext ? "next" : "stay");
       const payload = {
         student_id: selectedStudentId,
         week_start: weekStart,
@@ -275,7 +284,7 @@ const HifzWeeklyKhataPage = ({ basePath = "/admin/hifz" }) => {
     } catch (err) {
       toast.error(err?.response?.data?.message || "সংরক্ষণ করতে সমস্যা হয়েছে");
     } finally {
-      setSaving(false);
+      setSavingMode(null);
     }
   };
 
@@ -830,64 +839,79 @@ const HifzWeeklyKhataPage = ({ basePath = "/admin/hifz" }) => {
         )}
 
         {/* Footer Actions */}
-        <div className="px-4 py-3.5 border-t border-border bg-slate-50/70 dark:bg-slate-900/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <p className="text-xs text-fg-muted flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 text-[#1C7D5A] shrink-0" />
+        <div className="px-4 sm:px-5 py-3.5 border-t border-border bg-slate-50/80 dark:bg-slate-900/40 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+          <div className="flex items-start sm:items-center gap-2 text-xs text-fg-muted leading-relaxed">
+            <span className="mt-0.5 sm:mt-0 w-5 h-5 rounded-full bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/25 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <Info className="w-3.5 h-3.5" />
+            </span>
             <span>
               ভুলের ঘরে শুধু সংখ্যা। খালি লাইন সংরক্ষণ হয় না; পুরা লাইন মুছে দিলে সেদিনের তথ্য মুছে যাবে।
             </span>
-          </p>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrintWeek}
-              disabled={!khata}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:border-[#1C7D5A] text-fg-main text-xs font-bold transition-colors cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5 text-[#1C7D5A]" />
-              এই সপ্তাহ প্রিন্ট
-            </button>
-            <button
-              type="button"
-              onClick={handlePrintMonth}
-              disabled={!selectedStudentId || printingMonth}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:border-[#1C7D5A] text-fg-main text-xs font-bold transition-colors cursor-pointer"
-            >
-              {printingMonth ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Printer className="w-3.5 h-3.5 text-[#1C7D5A]" />
-              )}
-              পুরো মাস প্রিন্ট
-            </button>
-            <button
-              type="button"
-              onClick={() => saveKhata(true)}
-              disabled={
-                saving ||
-                !selectedStudentId ||
-                currentStudentIndex < 0 ||
-                currentStudentIndex >= students.length - 1
-              }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#1C7D5A]/40 bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#123628] dark:text-emerald-100 hover:bg-[#d7eee4] disabled:opacity-50 text-xs font-bold transition-colors cursor-pointer"
-            >
-              <span>সংরক্ষণ করে পরের শিক্ষার্থী</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => saveKhata(false)}
-              disabled={saving || !selectedStudentId}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] disabled:opacity-60 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
-            >
-              {saving ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Save className="w-3.5 h-3.5" />
-              )}
-              <span>সংরক্ষণ করুন</span>
-            </button>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
+            {/* Print Segmented Group */}
+            <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl border border-border bg-surface shadow-xs">
+              <button
+                type="button"
+                onClick={handlePrintWeek}
+                disabled={!khata}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-fg-main hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-[#1C7D5A] dark:hover:text-emerald-300 disabled:opacity-45 disabled:cursor-not-allowed text-xs font-bold transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+              >
+                <Printer className="w-3.5 h-3.5 text-[#1C7D5A] dark:text-emerald-400 shrink-0" />
+                <span>এই সপ্তাহ প্রিন্ট</span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePrintMonth}
+                disabled={!selectedStudentId || printingMonth}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-fg-main hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-[#1C7D5A] dark:hover:text-emerald-300 disabled:opacity-45 disabled:cursor-not-allowed text-xs font-bold transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+              >
+                {printingMonth ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1C7D5A] dark:text-emerald-400 shrink-0" />
+                ) : (
+                  <Printer className="w-3.5 h-3.5 text-[#1C7D5A] dark:text-emerald-400 shrink-0" />
+                )}
+                <span>পুরো মাস প্রিন্ট</span>
+              </button>
+            </div>
+
+            <div className="hidden sm:block h-6 w-px bg-border" aria-hidden="true" />
+
+            {/* Save Actions */}
+            <div className="grid grid-cols-1 sm:flex sm:items-center gap-2">
+              <button
+                type="button"
+                onClick={() => saveKhata(true)}
+                disabled={saving || !selectedStudentId || !nextStudent}
+                title={
+                  nextStudent
+                    ? `সংরক্ষণ করে পরের শিক্ষার্থী: ${nextStudent.name}`
+                    : "এটিই তালিকার শেষ শিক্ষার্থী"
+                }
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#1C7D5A]/35 bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#123628] dark:text-emerald-100 hover:bg-[#d7eee4] dark:hover:bg-[#1C7D5A]/35 disabled:opacity-45 disabled:cursor-not-allowed text-xs font-bold transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+              >
+                <span>সংরক্ষণ করে পরের শিক্ষার্থী</span>
+                {savingMode === "next" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => saveKhata(false)}
+                disabled={saving || !selectedStudentId}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1C7D5A] hover:bg-[#166649] dark:hover:bg-[#22966d] disabled:opacity-55 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm shadow-[#1C7D5A]/20 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+              >
+                {savingMode === "stay" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <Save className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>সংরক্ষণ করুন</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

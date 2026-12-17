@@ -109,32 +109,32 @@ const HifzDailyEntryPage = ({ basePath = "/admin/hifz" }) => {
         fetchedRows.forEach((r) => {
           nextDrafts[r.student_id] = r.entry
             ? {
-                student_id: r.student_id,
-                attendance: r.entry.attendance || "উপস্থিত",
-                sabak: { para: r.entry.sabak?.para || "", page: r.entry.sabak?.page || "" },
-                sat_sabak: {
-                  para: r.entry.sat_sabak?.para || "",
-                  page: r.entry.sat_sabak?.page || "",
-                  amount: r.entry.sat_sabak?.amount || "",
-                  mistakes:
-                    r.entry.sat_sabak?.mistakes !== undefined &&
+              student_id: r.student_id,
+              attendance: r.entry.attendance || "উপস্থিত",
+              sabak: { para: r.entry.sabak?.para || "", page: r.entry.sabak?.page || "" },
+              sat_sabak: {
+                para: r.entry.sat_sabak?.para || "",
+                page: r.entry.sat_sabak?.page || "",
+                amount: r.entry.sat_sabak?.amount || "",
+                mistakes:
+                  r.entry.sat_sabak?.mistakes !== undefined &&
                     r.entry.sat_sabak?.mistakes !== null
-                      ? String(r.entry.sat_sabak.mistakes)
-                      : "",
-                },
-                amukhta: {
-                  para: r.entry.amukhta?.para || "",
-                  page: r.entry.amukhta?.page || "",
-                  amount: r.entry.amukhta?.amount || "",
-                  mistakes:
-                    r.entry.amukhta?.mistakes !== undefined &&
+                    ? String(r.entry.sat_sabak.mistakes)
+                    : "",
+              },
+              amukhta: {
+                para: r.entry.amukhta?.para || "",
+                page: r.entry.amukhta?.page || "",
+                amount: r.entry.amukhta?.amount || "",
+                mistakes:
+                  r.entry.amukhta?.mistakes !== undefined &&
                     r.entry.amukhta?.mistakes !== null
-                      ? String(r.entry.amukhta.mistakes)
-                      : "",
-                },
-                daily_tilawat: r.entry.daily_tilawat || "",
-                teacher_signature: r.entry.teacher_signature || "",
-              }
+                    ? String(r.entry.amukhta.mistakes)
+                    : "",
+              },
+              daily_tilawat: r.entry.daily_tilawat || "",
+              teacher_signature: r.entry.teacher_signature || "",
+            }
             : emptyRowDraft(r.student_id);
         });
         setDrafts(nextDrafts);
@@ -312,12 +312,12 @@ const HifzDailyEntryPage = ({ basePath = "/admin/hifz" }) => {
       <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
         {/* Helper Strip */}
         <div className="px-4 py-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/30">
-          <div className="flex items-center gap-2 text-xs text-fg-muted">
+          {/* <div className="flex items-center gap-2 text-xs text-fg-muted">
             <Lightbulb className="w-4 h-4 text-[#EAB33C] shrink-0" />
             <span>
               হালকা লেখা = আগের দিনের তথ্য (ঐচ্ছিক)। <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-border text-[10px]">Enter</kbd> বা ↑ ↓ চাপলে একই কলামে পরের শিক্ষার্থীতে যাবে।
             </span>
-          </div>
+          </div> */}
           <div className="flex items-center gap-3 shrink-0">
             {dirty && (
               <span className="text-[11px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-0.5 rounded-full border border-amber-200">
@@ -433,13 +433,12 @@ const HifzDailyEntryPage = ({ basePath = "/admin/hifz" }) => {
                           onChange={(e) =>
                             updateDraftField(row.student_id, null, "attendance", e.target.value)
                           }
-                          className={`w-full px-1.5 py-1.5 rounded-lg border text-xs font-semibold outline-none cursor-pointer ${
-                            d.attendance === "অনুপস্থিত"
+                          className={`w-full px-1.5 py-1.5 rounded-lg border text-xs font-semibold outline-none cursor-pointer ${d.attendance === "অনুপস্থিত"
                               ? "border-rose-300 bg-rose-50 text-rose-700"
                               : d.attendance === "ছুটি"
-                              ? "border-amber-300 bg-amber-50 text-amber-700"
-                              : "border-border bg-background text-fg-main"
-                          }`}
+                                ? "border-amber-300 bg-amber-50 text-amber-700"
+                                : "border-border bg-background text-fg-main"
+                            }`}
                         >
                           {ATTENDANCE_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -525,7 +524,7 @@ const HifzDailyEntryPage = ({ basePath = "/admin/hifz" }) => {
                           value={d.sat_sabak.mistakes}
                           placeholder={
                             prev?.sat_sabak?.mistakes !== "" &&
-                            prev?.sat_sabak?.mistakes !== undefined
+                              prev?.sat_sabak?.mistakes !== undefined
                               ? String(prev.sat_sabak.mistakes)
                               : ""
                           }
@@ -585,7 +584,7 @@ const HifzDailyEntryPage = ({ basePath = "/admin/hifz" }) => {
                           value={d.amukhta.mistakes}
                           placeholder={
                             prev?.amukhta?.mistakes !== "" &&
-                            prev?.amukhta?.mistakes !== undefined
+                              prev?.amukhta?.mistakes !== undefined
                               ? String(prev.amukhta.mistakes)
                               : ""
                           }

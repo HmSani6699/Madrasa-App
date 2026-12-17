@@ -797,9 +797,9 @@ const FeeCollection = () => {
           const isAnnual = payType === 'Annual' || payType === 'One-time';
           const annualPaidInfo = isAnnual
             ? annualPaidMap[headName] ||
-              Object.entries(annualPaidMap).find(
-                ([k]) => k.toLowerCase() === headName.toLowerCase()
-              )?.[1]
+            Object.entries(annualPaidMap).find(
+              ([k]) => k.toLowerCase() === headName.toLowerCase()
+            )?.[1]
             : null;
           const isAnnualAlreadyPaid = Boolean(annualPaidInfo);
 
@@ -1241,7 +1241,7 @@ const FeeCollection = () => {
       console.error('Failed to void transaction', err);
       toast.error(
         err.response?.data?.message ||
-          (isBangla ? 'ট্রানজেকশন বাতিল করা সম্ভব হয়নি' : 'Failed to void transaction')
+        (isBangla ? 'ট্রানজেকশন বাতিল করা সম্ভব হয়নি' : 'Failed to void transaction')
       );
     } finally {
       setIsVoiding(false);
@@ -1382,9 +1382,8 @@ const FeeCollection = () => {
 
   return (
     <div
-      className={`animate-in fade-in duration-300 max-w-5xl mx-auto font-bangla ${
-        selectedStudent && workspaceTab === 'collect' ? 'pb-28 md:pb-10' : 'pb-12'
-      }`}
+      className={`animate-in fade-in duration-300 max-w-5xl mx-auto font-bangla ${selectedStudent && workspaceTab === 'collect' ? 'pb-28 md:pb-10' : 'pb-12'
+        }`}
     >
       {/* Native App Top Header */}
       <header className="sticky top-0 z-20 -mx-4 px-4 py-2.5 mb-4 bg-[#F8FAF9]/90 dark:bg-[#0f172a]/90 backdrop-blur-lg border-b border-border/60 md:static md:mx-0 md:px-0 md:py-0 md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none md:border-none">
@@ -1456,11 +1455,10 @@ const FeeCollection = () => {
             <button
               type="button"
               onClick={() => setSelectionMode('search')}
-              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${
-                selectionMode === 'search'
+              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${selectionMode === 'search'
                   ? 'bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20'
                   : 'text-fg-muted hover:text-fg-main hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-              }`}
+                }`}
             >
               <Search className="w-4 h-4 shrink-0" />
               <span>{isBangla ? 'সার্চ করে খুঁজুন' : 'Search Student'}</span>
@@ -1469,11 +1467,10 @@ const FeeCollection = () => {
             <button
               type="button"
               onClick={() => setSelectionMode('class')}
-              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${
-                selectionMode === 'class'
+              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${selectionMode === 'class'
                   ? 'bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20'
                   : 'text-fg-muted hover:text-fg-main hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-              }`}
+                }`}
             >
               <GraduationCap className="w-4 h-4 shrink-0" />
               <span>{isBangla ? 'ক্লাস ওয়াইজ তালিকা' : 'Class-wise List'}</span>
@@ -1701,11 +1698,10 @@ const FeeCollection = () => {
                     <button
                       type="button"
                       onClick={() => setShowClassGrid((prev) => !prev)}
-                      className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 ${
-                        showClassGrid
+                      className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 ${showClassGrid
                           ? 'bg-[#1C7D5A] text-white border-[#1C7D5A]'
                           : 'bg-background border-border text-fg-muted hover:text-fg-main'
-                      }`}
+                        }`}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
                       <span>{isBangla ? 'সব ক্লাস' : 'Grid'}</span>
@@ -1729,11 +1725,10 @@ const FeeCollection = () => {
                     <button
                       type="button"
                       onClick={() => handleSelectClass('all')}
-                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer active:scale-95 flex items-center gap-2.5 ${
-                        selectedClassId === 'all'
+                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer active:scale-95 flex items-center gap-2.5 ${selectedClassId === 'all'
                           ? 'bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-md shadow-[#1C7D5A]/20'
                           : 'bg-background border-border text-fg-main hover:border-[#1C7D5A]/40'
-                      }`}
+                        }`}
                     >
                       <Users className="w-4 h-4 shrink-0" />
                       <span className="text-xs font-extrabold truncate">
@@ -1747,11 +1742,10 @@ const FeeCollection = () => {
                           key={cls._id}
                           type="button"
                           onClick={() => handleSelectClass(cls._id)}
-                          className={`p-3 rounded-2xl border text-left transition-all cursor-pointer active:scale-95 flex items-center gap-2.5 ${
-                            active
+                          className={`p-3 rounded-2xl border text-left transition-all cursor-pointer active:scale-95 flex items-center gap-2.5 ${active
                               ? 'bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-md shadow-[#1C7D5A]/20'
                               : 'bg-background border-border text-fg-main hover:border-[#1C7D5A]/40'
-                          }`}
+                            }`}
                         >
                           <GraduationCap className="w-4 h-4 shrink-0" />
                           <span className="text-xs font-extrabold truncate">{cls.name}</span>
@@ -1765,11 +1759,10 @@ const FeeCollection = () => {
                     <button
                       type="button"
                       onClick={() => handleSelectClass('all')}
-                      className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 border shrink-0 flex items-center gap-1.5 ${
-                        selectedClassId === 'all'
+                      className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 border shrink-0 flex items-center gap-1.5 ${selectedClassId === 'all'
                           ? 'bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-sm'
                           : 'bg-background text-fg-muted border-border hover:text-fg-main'
-                      }`}
+                        }`}
                     >
                       <Users className="w-3.5 h-3.5" />
                       <span>{isBangla ? 'সকল ক্লাস' : 'All Classes'}</span>
@@ -1782,11 +1775,10 @@ const FeeCollection = () => {
                           key={cls._id}
                           type="button"
                           onClick={() => handleSelectClass(cls._id)}
-                          className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 border shrink-0 ${
-                            active
+                          className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 border shrink-0 ${active
                               ? 'bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-sm'
                               : 'bg-background text-fg-muted border-border hover:text-fg-main'
-                          }`}
+                            }`}
                         >
                           {cls.name}
                         </button>
@@ -1804,11 +1796,10 @@ const FeeCollection = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedSectionId('all')}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
-                        selectedSectionId === 'all'
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${selectedSectionId === 'all'
                           ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100'
                           : 'bg-background text-fg-muted border-border'
-                      }`}
+                        }`}
                     >
                       {isBangla ? 'সকল শাখা' : 'All'}
                     </button>
@@ -1819,11 +1810,10 @@ const FeeCollection = () => {
                           key={sec._id}
                           type="button"
                           onClick={() => setSelectedSectionId(sec._id)}
-                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
-                            active
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${active
                               ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100'
                               : 'bg-background text-fg-muted border-border'
-                          }`}
+                            }`}
                         >
                           {sec.name}
                         </button>
@@ -1865,22 +1855,20 @@ const FeeCollection = () => {
                     <button
                       type="button"
                       onClick={() => setClassDueFilter('all')}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-                        classDueFilter === 'all'
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${classDueFilter === 'all'
                           ? 'bg-[#1C7D5A]/15 text-[#1C7D5A] dark:text-emerald-300 border border-[#1C7D5A]/30'
                           : 'bg-slate-100/70 dark:bg-slate-800 text-fg-muted border border-transparent'
-                      }`}
+                        }`}
                     >
                       {isBangla ? `সকল (${classDueStats.total})` : `All (${classDueStats.total})`}
                     </button>
                     <button
                       type="button"
                       onClick={() => setClassDueFilter('due')}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
-                        classDueFilter === 'due'
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${classDueFilter === 'due'
                           ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                           : 'bg-slate-100/70 dark:bg-slate-800 text-fg-muted border border-transparent'
-                      }`}
+                        }`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                       {isBangla
@@ -1890,11 +1878,10 @@ const FeeCollection = () => {
                     <button
                       type="button"
                       onClick={() => setClassDueFilter('clear')}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
-                        classDueFilter === 'clear'
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${classDueFilter === 'clear'
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                           : 'bg-slate-100/70 dark:bg-slate-800 text-fg-muted border border-transparent'
-                      }`}
+                        }`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       {isBangla
@@ -1903,12 +1890,7 @@ const FeeCollection = () => {
                     </button>
                   </div>
 
-                  {classDueStats.totalDueSum > 0 && (
-                    <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-xl tabular-nums">
-                      {isBangla ? 'মোট বকেয়া:' : 'Due:'} ৳
-                      {classDueStats.totalDueSum.toLocaleString()}
-                    </span>
-                  )}
+
                 </div>
               </div>
 
@@ -2086,9 +2068,8 @@ const FeeCollection = () => {
                   <div className="h-5 w-16 bg-white/20 rounded animate-pulse mt-1" />
                 ) : (
                   <span
-                    className={`text-base sm:text-lg font-extrabold tabular-nums mt-0.5 block ${
-                      previousDue > 0 ? 'text-[#FDE68A]' : 'text-white'
-                    }`}
+                    className={`text-base sm:text-lg font-extrabold tabular-nums mt-0.5 block ${previousDue > 0 ? 'text-[#FDE68A]' : 'text-white'
+                      }`}
                   >
                     ৳ {previousDue.toLocaleString()}
                   </span>
@@ -2111,11 +2092,10 @@ const FeeCollection = () => {
             <button
               type="button"
               onClick={() => setWorkspaceTab('collect')}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                workspaceTab === 'collect'
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${workspaceTab === 'collect'
                   ? 'bg-[#1C7D5A] text-white shadow-sm'
                   : 'text-fg-muted hover:text-fg-main'
-              }`}
+                }`}
             >
               <Wallet className="w-3.5 h-3.5" />
               <span>{isBangla ? 'ফি আদায় ও বিল' : 'Collect Fees'}</span>
@@ -2124,20 +2104,18 @@ const FeeCollection = () => {
             <button
               type="button"
               onClick={() => setWorkspaceTab('history')}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                workspaceTab === 'history'
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${workspaceTab === 'history'
                   ? 'bg-[#1C7D5A] text-white shadow-sm'
                   : 'text-fg-muted hover:text-fg-main'
-              }`}
+                }`}
             >
               <FileText className="w-3.5 h-3.5" />
               <span>{isBangla ? 'পেমেন্ট হিস্ট্রি' : 'History'}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold tabular-nums ${
-                  workspaceTab === 'history'
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold tabular-nums ${workspaceTab === 'history'
                     ? 'bg-white/20 text-white'
                     : 'bg-slate-200 dark:bg-slate-700 text-fg-main'
-                }`}
+                  }`}
               >
                 {studentHistory.length}
               </span>
@@ -2186,11 +2164,10 @@ const FeeCollection = () => {
                     <button
                       type="button"
                       onClick={() => handleQuickAdvancePreset(0)}
-                      className={`text-[11px] font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer shrink-0 ${
-                        selectedMonths.length <= 1
+                      className={`text-[11px] font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer shrink-0 ${selectedMonths.length <= 1
                           ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100'
                           : 'bg-background text-fg-muted border-border'
-                      }`}
+                        }`}
                     >
                       {isBangla ? '১ মাস' : '1 Month'}
                     </button>
@@ -2251,15 +2228,14 @@ const FeeCollection = () => {
                             {isBangla ? m.bn : m.short}
                           </span>
                           <span
-                            className={`text-[10px] mt-0.5 font-semibold ${
-                              isSelected
+                            className={`text-[10px] mt-0.5 font-semibold ${isSelected
                                 ? 'text-white/85'
                                 : isPaid
                                   ? 'text-emerald-600 dark:text-emerald-400'
                                   : isPartial
                                     ? 'text-amber-700 dark:text-amber-300'
                                     : 'text-fg-muted/70'
-                            }`}
+                              }`}
                           >
                             {isPaid
                               ? isBangla
@@ -2285,7 +2261,7 @@ const FeeCollection = () => {
                           <strong>
                             {isBangla
                               ? ALL_MONTHS.find((m) => m.name === selectedBaseMonth)?.bn ||
-                                selectedBaseMonth
+                              selectedBaseMonth
                               : selectedBaseMonth}
                           </strong>{' '}
                           {isBangla ? 'পরিশোধিত' : 'already paid'}
@@ -2330,7 +2306,7 @@ const FeeCollection = () => {
                           <strong>
                             {isBangla
                               ? ALL_MONTHS.find((m) => m.name === selectedBaseMonth)?.bn ||
-                                selectedBaseMonth
+                              selectedBaseMonth
                               : selectedBaseMonth}
                           </strong>{' '}
                           {isBangla ? 'আংশিক পরিশোধিত' : 'partially paid'} •{' '}
@@ -2366,13 +2342,12 @@ const FeeCollection = () => {
                       className="flex items-center gap-2.5 cursor-pointer"
                     >
                       <span
-                        className={`w-5 h-5 rounded-lg flex items-center justify-center border transition-colors ${
-                          (feeItems.length > 0 ? feeItems.every((f) => f.isSelected) : true) &&
-                          (previousDue > 0 ? includePreviousDue : true) &&
-                          (feeItems.length > 0 || previousDue > 0)
+                        className={`w-5 h-5 rounded-lg flex items-center justify-center border transition-colors ${(feeItems.length > 0 ? feeItems.every((f) => f.isSelected) : true) &&
+                            (previousDue > 0 ? includePreviousDue : true) &&
+                            (feeItems.length > 0 || previousDue > 0)
                             ? 'bg-[#1C7D5A] border-[#1C7D5A] text-white'
                             : 'bg-background border-slate-300 dark:border-slate-600'
-                        }`}
+                          }`}
                       >
                         {(feeItems.length > 0 ? feeItems.every((f) => f.isSelected) : true) &&
                           (previousDue > 0 ? includePreviousDue : true) &&
@@ -2408,11 +2383,10 @@ const FeeCollection = () => {
                     {/* Previous Due Card */}
                     {previousDue > 0 && (
                       <div
-                        className={`rounded-2xl border p-3 transition-all flex items-center justify-between gap-3 ${
-                          includePreviousDue
+                        className={`rounded-2xl border p-3 transition-all flex items-center justify-between gap-3 ${includePreviousDue
                             ? 'bg-amber-500/10 border-amber-500/30'
                             : 'bg-background border-border opacity-55'
-                        }`}
+                          }`}
                       >
                         <button
                           type="button"
@@ -2420,11 +2394,10 @@ const FeeCollection = () => {
                           className="flex items-start gap-3 min-w-0 flex-1 text-left cursor-pointer"
                         >
                           <span
-                            className={`w-5 h-5 mt-0.5 rounded-lg flex items-center justify-center border shrink-0 transition-colors ${
-                              includePreviousDue
+                            className={`w-5 h-5 mt-0.5 rounded-lg flex items-center justify-center border shrink-0 transition-colors ${includePreviousDue
                                 ? 'bg-amber-600 border-amber-600 text-white'
                                 : 'bg-surface border-slate-300 dark:border-slate-600'
-                            }`}
+                              }`}
                           >
                             {includePreviousDue && <Check className="w-3.5 h-3.5" />}
                           </span>
@@ -2478,13 +2451,12 @@ const FeeCollection = () => {
                     {feeItems.map((fee) => (
                       <div
                         key={fee.id}
-                        className={`rounded-2xl border p-3 transition-all flex items-center justify-between gap-3 ${
-                          fee.isPaid
+                        className={`rounded-2xl border p-3 transition-all flex items-center justify-between gap-3 ${fee.isPaid
                             ? 'bg-emerald-500/8 border-emerald-500/25'
                             : fee.isSelected
                               ? 'bg-background border-border'
                               : 'bg-background border-border opacity-50'
-                        }`}
+                          }`}
                       >
                         <button
                           type="button"
@@ -2492,11 +2464,10 @@ const FeeCollection = () => {
                           className="flex items-start gap-3 min-w-0 flex-1 text-left cursor-pointer"
                         >
                           <span
-                            className={`w-5 h-5 mt-0.5 rounded-lg flex items-center justify-center border shrink-0 transition-colors ${
-                              fee.isSelected
+                            className={`w-5 h-5 mt-0.5 rounded-lg flex items-center justify-center border shrink-0 transition-colors ${fee.isSelected
                                 ? 'bg-[#1C7D5A] border-[#1C7D5A] text-white'
                                 : 'bg-surface border-slate-300 dark:border-slate-600'
-                            }`}
+                              }`}
                           >
                             {fee.isSelected && <Check className="w-3.5 h-3.5" />}
                           </span>
@@ -2546,9 +2517,8 @@ const FeeCollection = () => {
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <div
-                            className={`inline-flex items-center gap-1 bg-surface border rounded-xl px-2.5 py-1.5 focus-within:border-[#1C7D5A] ${
-                              fee.isPaid ? 'border-emerald-500/35' : 'border-border'
-                            }`}
+                            className={`inline-flex items-center gap-1 bg-surface border rounded-xl px-2.5 py-1.5 focus-within:border-[#1C7D5A] ${fee.isPaid ? 'border-emerald-500/35' : 'border-border'
+                              }`}
                           >
                             <span className="text-fg-muted text-xs font-bold">৳</span>
                             <input
@@ -2607,11 +2577,10 @@ const FeeCollection = () => {
                           {isBangla ? 'পূর্বের বকেয়া' : 'Previous Due'}
                         </span>
                         <span
-                          className={`font-extrabold text-sm tabular-nums ${
-                            includePreviousDue
+                          className={`font-extrabold text-sm tabular-nums ${includePreviousDue
                               ? 'text-amber-600 dark:text-amber-400'
                               : 'text-fg-muted/50 line-through'
-                          }`}
+                            }`}
                         >
                           ৳ {effectivePreviousDue.toLocaleString()}
                         </span>
@@ -2683,22 +2652,20 @@ const FeeCollection = () => {
                         <input
                           type="number"
                           min="0"
-                          className={`w-full h-12 pl-8 pr-3 bg-background border rounded-2xl font-extrabold text-lg tabular-nums focus:outline-none transition-colors ${
-                            paidVal < grandTotal && paidVal > 0
+                          className={`w-full h-12 pl-8 pr-3 bg-background border rounded-2xl font-extrabold text-lg tabular-nums focus:outline-none transition-colors ${paidVal < grandTotal && paidVal > 0
                               ? 'border-amber-400 text-amber-700 dark:text-amber-300 focus:border-amber-500'
                               : 'border-border text-fg-main focus:border-[#1C7D5A]'
-                          }`}
+                            }`}
                           value={paidAmount}
                           onChange={(e) => setPaidAmount(e.target.value)}
                         />
                       </div>
                       {grandTotal > 0 && (
                         <div
-                          className={`mt-2 px-3 py-2 rounded-xl text-[11px] font-bold flex items-center justify-between ${
-                            dueVal > 0
+                          className={`mt-2 px-3 py-2 rounded-xl text-[11px] font-bold flex items-center justify-between ${dueVal > 0
                               ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
                               : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                          }`}
+                            }`}
                         >
                           <span>
                             {dueVal > 0
@@ -2730,11 +2697,10 @@ const FeeCollection = () => {
                               key={pm.value}
                               type="button"
                               onClick={() => setPaymentMethod(pm.value)}
-                              className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
-                                active
+                              className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${active
                                   ? 'bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-xs'
                                   : 'bg-background text-fg-muted border-border hover:text-fg-main'
-                              }`}
+                                }`}
                             >
                               <Icon className="w-3 h-3 shrink-0" />
                               <span className="truncate">
@@ -2812,8 +2778,8 @@ const FeeCollection = () => {
                         <Printer className="w-4 h-4" />
                       )}
                       {selectedFees.length === 0 &&
-                      effectivePreviousDue <= 0 &&
-                      currentBaseMonthStatus.status === 'Paid'
+                        effectivePreviousDue <= 0 &&
+                        currentBaseMonthStatus.status === 'Paid'
                         ? isBangla
                           ? 'সকল ফি পরিশোধিত'
                           : 'All Fees Paid'
@@ -2867,21 +2833,19 @@ const FeeCollection = () => {
                     return (
                       <div
                         key={tx._id}
-                        className={`rounded-2xl border p-3.5 transition-colors flex flex-col justify-between gap-3 ${
-                          isTxVoided
+                        className={`rounded-2xl border p-3.5 transition-colors flex flex-col justify-between gap-3 ${isTxVoided
                             ? 'bg-rose-500/5 border-rose-500/25 opacity-70'
                             : 'bg-background border-border'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span
-                                className={`font-mono text-xs font-extrabold ${
-                                  isTxVoided
+                                className={`font-mono text-xs font-extrabold ${isTxVoided
                                     ? 'text-fg-muted line-through'
                                     : 'text-[#1C7D5A] dark:text-emerald-300'
-                                }`}
+                                  }`}
                               >
                                 {tx.receipt_no || `#${(tx._id || '').slice(-6)}`}
                               </span>
@@ -2900,11 +2864,10 @@ const FeeCollection = () => {
 
                           <div className="text-right shrink-0">
                             <div
-                              className={`text-sm font-extrabold tabular-nums ${
-                                isTxVoided
+                              className={`text-sm font-extrabold tabular-nums ${isTxVoided
                                   ? 'line-through text-fg-muted'
                                   : 'text-emerald-600 dark:text-emerald-400'
-                              }`}
+                                }`}
                             >
                               ৳ {Number(tx.amount || 0).toLocaleString()}
                             </div>
@@ -2919,9 +2882,8 @@ const FeeCollection = () => {
                         <div className="text-xs flex items-center justify-between gap-2 pt-2.5 border-t border-border">
                           <div className="min-w-0 flex-1">
                             <p
-                              className={`truncate font-semibold ${
-                                isTxVoided ? 'line-through text-fg-muted' : 'text-fg-main'
-                              }`}
+                              className={`truncate font-semibold ${isTxVoided ? 'line-through text-fg-muted' : 'text-fg-main'
+                                }`}
                             >
                               {tx.months && tx.months.length > 0
                                 ? tx.months.join(', ')

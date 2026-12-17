@@ -82,17 +82,17 @@ const HifzPageHeader = ({ basePath = "/admin/hifz", rightActions = null }) => {
   const quickShortcut =
     activeTab.key === "daily-entry"
       ? {
-          label: "সাপ্তাহিক খাতা",
-          shortLabel: "খাতা",
-          path: `${basePath}/weekly-khata`,
-          icon: CalendarRange,
-        }
+        label: "সাপ্তাহিক খাতা",
+        shortLabel: "খাতা",
+        path: `${basePath}/weekly-khata`,
+        icon: CalendarRange,
+      }
       : {
-          label: "আজকের এন্ট্রি",
-          shortLabel: "এন্ট্রি",
-          path: `${basePath}/daily-entry`,
-          icon: ClipboardEdit,
-        };
+        label: "আজকের এন্ট্রি",
+        shortLabel: "এন্ট্রি",
+        path: `${basePath}/daily-entry`,
+        icon: ClipboardEdit,
+      };
 
   const QuickIcon = quickShortcut.icon;
 
@@ -143,56 +143,7 @@ const HifzPageHeader = ({ basePath = "/admin/hifz", rightActions = null }) => {
       </header>
 
       {/* 2. Emerald Glass Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] text-white p-4 sm:p-5 lg:p-6 shadow-xl shadow-emerald-950/15 border border-white/10">
-        {/* Ambient Decorative Glows */}
-        <div className="absolute -right-14 -top-14 w-48 h-48 rounded-full bg-[#EAB33C]/15 blur-2xl pointer-events-none" />
-        <div className="absolute -left-12 -bottom-16 w-44 h-44 rounded-full bg-emerald-300/10 blur-2xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4">
-          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 text-[#EAB33C] shadow-inner">
-              <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
-            </div>
-
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAB33C]/20 border border-[#EAB33C]/35 text-[10px] font-black text-[#FDE68A]">
-                  <Sparkles className="w-2.5 h-2.5 shrink-0" />
-                  ডিজিটাল রেজিস্টার
-                </span>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/12 border border-white/15 text-[10px] font-bold text-emerald-100">
-                  {todayMeta.monthNameBn} • {todayMeta.ordinalBn} সপ্তাহ
-                </span>
-              </div>
-
-              <h2 className="text-base sm:text-xl font-black tracking-tight text-white leading-snug truncate">
-                {activeTab.label} — কাওমী হিফজ খাতা
-              </h2>
-
-              <p className="text-[11px] sm:text-xs text-emerald-100/80 leading-relaxed">
-                সবক, সাত সবক, আমুখতা, দৈনিক তিলাওয়াত ও সাপ্তাহিক পরীক্ষার সহজ ডিজিটাল হিসাব
-              </p>
-            </div>
-          </div>
-
-          {/* Today's Date Glass Pill */}
-          <div className="flex items-center justify-between md:justify-end gap-3 pt-2.5 md:pt-0 border-t md:border-t-0 border-white/12 shrink-0">
-            <div className="inline-flex items-center gap-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-2">
-              <div className="w-8 h-8 rounded-xl bg-[#EAB33C]/20 border border-[#EAB33C]/30 flex items-center justify-center text-[#FDE68A] shrink-0">
-                <Calendar className="w-4 h-4" />
-              </div>
-              <div className="leading-tight">
-                <p className="text-[10px] font-semibold text-emerald-100/75">
-                  আজকের তারিখ
-                </p>
-                <p className="text-xs sm:text-sm font-extrabold text-white tabular-nums">
-                  {todayMeta.fullDateBn}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 3. Native App Segmented Navigation Dock */}
       <nav
@@ -208,16 +159,14 @@ const HifzPageHeader = ({ basePath = "/admin/hifz", rightActions = null }) => {
                 key={tab.path}
                 to={tab.path}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs md:text-sm font-bold transition-all active:scale-95 min-w-0 ${
-                  active
-                    ? "bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20"
-                    : "text-fg-muted hover:text-[#1C7D5A] dark:hover:text-emerald-300 hover:bg-[#1C7D5A]/8"
-                }`}
+                className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs md:text-sm font-bold transition-all active:scale-95 min-w-0 ${active
+                  ? "bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20"
+                  : "text-fg-muted hover:text-[#1C7D5A] dark:hover:text-emerald-300 hover:bg-[#1C7D5A]/8"
+                  }`}
               >
                 <IconComp
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? "text-[#EAB33C]" : ""
-                  }`}
+                  className={`w-4 h-4 shrink-0 ${active ? "text-[#EAB33C]" : ""
+                    }`}
                 />
                 <span className="sm:hidden truncate max-w-full text-center leading-tight">
                   {tab.shortLabel}
