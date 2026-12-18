@@ -13,6 +13,7 @@ import {
   Fingerprint,
   ChevronLeft,
   ChevronRight,
+  ArrowLeft,
   Save,
   Info,
   MessageSquare,
@@ -22,7 +23,6 @@ import {
   X,
   UserCheck,
   AlertTriangle,
-  Sparkles,
   Check,
   ExternalLink,
   Download,
@@ -81,13 +81,14 @@ const STATUS_OPTIONS = [
     shortLabel: "উপস্থিত",
     icon: CheckCircle2,
     activeCls:
-      "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/25",
+      "bg-emerald-600 text-white shadow-xs",
     idleCls:
-      "bg-background text-fg-muted border-border hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400",
-    cardCls:
-      "bg-surface border-border border-l-4 border-l-emerald-500",
-    badgeCls:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+      "text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white/70 dark:hover:bg-slate-700/60",
+    rowCls:
+      "bg-white dark:bg-slate-900 hover:bg-slate-50/70 dark:hover:bg-slate-800/30",
+    dotCls: "bg-emerald-500",
+    countCls: "text-emerald-700 dark:text-emerald-400",
+    activeFilterCls: "bg-emerald-50/90 dark:bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/30",
   },
   {
     key: "absent",
@@ -95,13 +96,14 @@ const STATUS_OPTIONS = [
     shortLabel: "অনুপস্থিত",
     icon: XCircle,
     activeCls:
-      "bg-rose-600 text-white border-rose-600 shadow-sm shadow-rose-600/25",
+      "bg-rose-600 text-white shadow-xs",
     idleCls:
-      "bg-background text-fg-muted border-border hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400",
-    cardCls:
-      "bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/50 border-l-4 border-l-rose-500",
-    badgeCls:
-      "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+      "text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-white/70 dark:hover:bg-slate-700/60",
+    rowCls:
+      "bg-rose-50/35 dark:bg-rose-950/15 hover:bg-rose-50/55 dark:hover:bg-rose-950/25",
+    dotCls: "bg-rose-500",
+    countCls: "text-rose-600 dark:text-rose-400",
+    activeFilterCls: "bg-rose-50/90 dark:bg-rose-500/15 ring-1 ring-inset ring-rose-500/30",
   },
   {
     key: "late",
@@ -109,13 +111,14 @@ const STATUS_OPTIONS = [
     shortLabel: "বিলম্বিত",
     icon: Clock,
     activeCls:
-      "bg-amber-500 text-white border-amber-500 shadow-sm shadow-amber-500/25",
+      "bg-amber-500 text-white shadow-xs",
     idleCls:
-      "bg-background text-fg-muted border-border hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400",
-    cardCls:
-      "bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/50 border-l-4 border-l-amber-500",
-    badgeCls:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
+      "text-slate-600 dark:text-slate-300 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-white/70 dark:hover:bg-slate-700/60",
+    rowCls:
+      "bg-amber-50/35 dark:bg-amber-950/15 hover:bg-amber-50/55 dark:hover:bg-amber-950/25",
+    dotCls: "bg-amber-500",
+    countCls: "text-amber-600 dark:text-amber-400",
+    activeFilterCls: "bg-amber-50/90 dark:bg-amber-500/15 ring-1 ring-inset ring-amber-500/30",
   },
   {
     key: "leave",
@@ -123,13 +126,14 @@ const STATUS_OPTIONS = [
     shortLabel: "ছুটি",
     icon: FileCheck,
     activeCls:
-      "bg-sky-600 text-white border-sky-600 shadow-sm shadow-sky-600/25",
+      "bg-sky-600 text-white shadow-xs",
     idleCls:
-      "bg-background text-fg-muted border-border hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400",
-    cardCls:
-      "bg-sky-50/60 dark:bg-sky-950/20 border-sky-200 dark:border-sky-800/50 border-l-4 border-l-sky-500",
-    badgeCls:
-      "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
+      "text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-white/70 dark:hover:bg-slate-700/60",
+    rowCls:
+      "bg-sky-50/35 dark:bg-sky-950/15 hover:bg-sky-50/55 dark:hover:bg-sky-950/25",
+    dotCls: "bg-sky-500",
+    countCls: "text-sky-600 dark:text-sky-400",
+    activeFilterCls: "bg-sky-50/90 dark:bg-sky-500/15 ring-1 ring-inset ring-sky-500/30",
   },
 ];
 
@@ -140,7 +144,7 @@ const StudentAvatar = ({ src, name }) => {
 
   if (!src || failed) {
     return (
-      <div className="w-11 h-11 rounded-2xl bg-[#1C7D5A]/12 dark:bg-[#1C7D5A]/25 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center font-extrabold text-sm shrink-0 select-none">
+      <div className="w-10 h-10 rounded-full bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/25 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0 select-none">
         {getStudentInitials(name)}
       </div>
     );
@@ -151,7 +155,7 @@ const StudentAvatar = ({ src, name }) => {
       src={src}
       alt={name}
       onError={() => setFailed(true)}
-      className="w-11 h-11 rounded-2xl object-cover bg-slate-100 dark:bg-slate-800 shrink-0 border border-border"
+      className="w-10 h-10 rounded-full object-cover bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200/80 dark:border-slate-700"
     />
   );
 };
@@ -642,111 +646,119 @@ const StudentAttendance = () => {
     [classes, selectedClassId]
   );
 
-  const selectedSectionName = useMemo(
-    () => sections.find((s) => String(s._id) === String(selectedSectionId))?.name || "",
-    [sections, selectedSectionId]
-  );
-
   const isToday = selectedDate === todayISO;
   const isFutureDate = selectedDate > todayISO;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4 sm:space-y-5 pb-40 md:pb-28 animate-in fade-in duration-300 font-bangla">
-      {/* 1. Native App Top Bar */}
-      <header className="flex items-center justify-between gap-2 pt-0.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            aria-label="পেছনে যান"
-            className="w-10 h-10 rounded-2xl bg-surface border border-border flex items-center justify-center text-fg-main hover:border-[#1C7D5A]/40 active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="text-base sm:text-xl font-black text-fg-main truncate leading-tight">
-              শিক্ষার্থী হাজিরা
-            </h1>
-            <p className="text-[11px] sm:text-xs font-medium text-fg-muted truncate">
-              {selectedClassId
-                ? `${selectedClassName}${selectedSectionName ? ` • ${selectedSectionName}` : ""}`
-                : "দৈনিক উপস্থিতি খাতা"}
-            </p>
+    <div className="max-w-5xl mx-auto bg-white dark:bg-slate-900 md:rounded-2xl md:border md:border-slate-200/80 md:dark:border-slate-800 md:shadow-xs min-h-[calc(100vh-5rem)] animate-in fade-in duration-300 font-bangla pb-28 md:pb-24">
+      {/* 1. Clean White App Header with Overlapping Brand Waves */}
+      <header className="sticky top-0 z-20 bg-white dark:bg-slate-900 md:rounded-t-2xl border-b border-slate-100 dark:border-slate-800/80 overflow-hidden">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 375 84"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        >
+          <path
+            d="M0,0 L375,0 L375,54 C320,30 265,30 205,58 C145,82 70,22 0,44 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/20"
+          />
+          <path
+            d="M0,0 L375,0 L375,44 C315,72 250,24 170,56 C95,84 40,28 0,58 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/15"
+          />
+        </svg>
+
+        <div className="relative z-10 px-4 sm:px-6 pt-7 pb-3.5 md:py-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="পেছনে যান"
+              className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#123628] dark:text-white hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+            </button>
+
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#123628] dark:text-white tracking-tight truncate leading-tight">
+                শিক্ষার্থী হাজিরা
+              </h1>
+
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            to="/admin/attendance/report/student"
-            className="inline-flex items-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-2xl bg-surface border border-border text-xs font-bold text-fg-main hover:border-[#1C7D5A]/40 hover:text-[#1C7D5A] active:scale-95 transition-all shadow-xs"
-          >
-            <BarChart3 className="w-4 h-4 text-[#1C7D5A]" />
-            <span className="hidden sm:inline">রিপোর্ট</span>
-          </Link>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Compact Mode Toggle */}
+            <div
+              role="tablist"
+              aria-label="হাজিরার মাধ্যম"
+              className="inline-flex items-center p-0.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={attendanceMode === "manual"}
+                onClick={() => setAttendanceMode("manual")}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${attendanceMode === "manual"
+                  ? "bg-[#1C7D5A] text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:text-[#123628] dark:hover:text-white"
+                  }`}
+              >
+                <UserCheck className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+                <span>ম্যানুয়াল</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={fetchStudentsAndAttendance}
-            disabled={loadingStudents || !selectedClassId}
-            aria-label="তথ্য রিফ্রেশ করুন"
-            className="w-10 h-10 rounded-2xl bg-surface border border-border flex items-center justify-center text-fg-muted hover:text-[#1C7D5A] hover:border-[#1C7D5A]/40 active:scale-95 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
-          >
-            <RefreshCw className={`w-4 h-4 ${loadingStudents ? "animate-spin text-[#1C7D5A]" : ""}`} />
-          </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={attendanceMode === "biometric"}
+                onClick={() => setAttendanceMode("biometric")}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${attendanceMode === "biometric"
+                  ? "bg-[#1C7D5A] text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:text-[#123628] dark:hover:text-white"
+                  }`}
+              >
+                <Fingerprint className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+                <span>বায়োমেট্রিক</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={fetchStudentsAndAttendance}
+              disabled={loadingStudents || !selectedClassId}
+              aria-label="তথ্য রিফ্রেশ করুন"
+              title="তথ্য রিফ্রেশ করুন"
+              className="hidden sm:flex w-9 h-9 rounded-full items-center justify-center text-[#123628]/80 dark:text-slate-200 hover:text-[#1C7D5A] hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${loadingStudents ? "animate-spin text-[#1C7D5A]" : ""}`}
+              />
+            </button>
+
+            <Link
+              to="/admin/attendance/report/student"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs sm:text-sm font-bold text-[#123628] dark:text-slate-100 hover:border-[#1C7D5A]/40 hover:text-[#1C7D5A] active:scale-95 transition-all"
+            >
+              <BarChart3 className="w-4 h-4 text-[#1C7D5A]" />
+              <span>রিপোর্ট</span>
+            </Link>
+          </div>
         </div>
       </header>
 
-
-      {/* Mode Switcher */}
-      <div className="bg-surface border border-border rounded-2xl p-1.5 shadow-xs grid grid-cols-2 gap-1.5">
-        <button
-          type="button"
-          onClick={() => setAttendanceMode("manual")}
-          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
-            attendanceMode === "manual"
-              ? "bg-[#1C7D5A] text-white shadow-sm shadow-[#1C7D5A]/20"
-              : "text-fg-muted hover:text-[#1C7D5A] hover:bg-[#1C7D5A]/5"
-          }`}
-        >
-          <UserCheck
-            className={`w-4 h-4 shrink-0 ${
-              attendanceMode === "manual" ? "text-[#EAB33C]" : ""
-            }`}
-          />
-          <span>ম্যানুয়াল</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setAttendanceMode("biometric")}
-          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
-            attendanceMode === "biometric"
-              ? "bg-[#1C7D5A] text-white shadow-sm shadow-[#1C7D5A]/20"
-              : "text-fg-muted hover:text-[#1C7D5A] hover:bg-[#1C7D5A]/5"
-          }`}
-        >
-          <Fingerprint
-            className={`w-4 h-4 shrink-0 ${
-              attendanceMode === "biometric" ? "text-[#EAB33C]" : ""
-            }`}
-          />
-          <span>বায়োমেট্রিক / CSV</span>
-        </button>
-      </div>
-
-      {/* 2. Emerald Hero Command Card */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] text-white p-4 sm:p-6 shadow-xl shadow-emerald-950/15 overflow-hidden">
-        <div className="absolute -right-14 -top-14 w-48 h-48 rounded-full bg-[#EAB33C]/15 blur-2xl pointer-events-none" />
-        <div className="absolute -left-12 -bottom-16 w-44 h-44 rounded-full bg-emerald-300/10 blur-2xl pointer-events-none" />
-
-        {/* Date Stepper Bar */}
-        <div className="relative z-10 flex items-center justify-between gap-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-1.5 sm:p-2 mb-4">
+      {/* 2. Date Stepper & Clean KPI Summary */}
+      <section className="px-4 sm:px-6 pt-4 pb-3 space-y-3">
+        {/* Flat Date Stepper */}
+        <div className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl p-1">
           <button
             type="button"
             onClick={() => setSelectedDate((prev) => shiftLocalDate(prev, -1))}
             aria-label="আগের দিন"
-            className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
 
           <div className="flex-1 flex items-center justify-center gap-2 min-w-0">
@@ -759,14 +771,14 @@ const StudentAttendance = () => {
                   dateInputRef.current?.click();
                 }
               }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer min-w-0"
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer min-w-0"
             >
-              <Calendar className="w-4 h-4 text-[#EAB33C] shrink-0" />
-              <span className="text-xs sm:text-sm font-extrabold truncate">
+              <Calendar className="w-4 h-4 text-[#1C7D5A] shrink-0" />
+              <span className="text-xs sm:text-sm font-bold text-[#123628] dark:text-white truncate">
                 {formatBanglaDate(selectedDate)}
               </span>
               {isToday && (
-                <span className="px-2 py-0.5 rounded-full bg-[#EAB33C] text-[#123628] text-[10px] font-black shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-[#1C7D5A]/12 text-[#1C7D5A] dark:text-emerald-300 text-[10px] font-bold shrink-0">
                   আজ
                 </span>
               )}
@@ -788,7 +800,7 @@ const StudentAttendance = () => {
               <button
                 type="button"
                 onClick={() => setSelectedDate(todayISO)}
-                className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold text-[#FDE68A] transition-colors cursor-pointer shrink-0"
+                className="px-2.5 py-1 rounded-lg bg-[#1C7D5A]/10 hover:bg-[#1C7D5A]/20 text-[10px] font-bold text-[#1C7D5A] dark:text-emerald-300 transition-colors cursor-pointer shrink-0"
               >
                 আজকে যান
               </button>
@@ -800,119 +812,70 @@ const StudentAttendance = () => {
             disabled={selectedDate >= todayISO}
             onClick={() => setSelectedDate((prev) => shiftLocalDate(prev, 1))}
             aria-label="পরের দিন"
-            className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 disabled:opacity-35 disabled:cursor-not-allowed"
+            className="w-9 h-9 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 disabled:opacity-35 disabled:cursor-not-allowed"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        {/* 4 Interactive Glass KPI Pills */}
-        <div className="relative z-10 grid grid-cols-4 gap-2 sm:gap-3">
-          {[
-            {
-              key: "present",
-              label: "উপস্থিত",
-              value: stats.present,
-              dot: "bg-emerald-300",
-              textCls: "text-emerald-200",
-            },
-            {
-              key: "absent",
-              label: "অনুপস্থিত",
-              value: stats.absent,
-              dot: "bg-rose-400",
-              textCls: "text-rose-200",
-            },
-            {
-              key: "late",
-              label: "বিলম্বিত",
-              value: stats.late,
-              dot: "bg-amber-300",
-              textCls: "text-amber-200",
-            },
-            {
-              key: "leave",
-              label: "ছুটি",
-              value: stats.leave,
-              dot: "bg-sky-300",
-              textCls: "text-sky-200",
-            },
-          ].map((item) => {
-            const isActiveFilter = statusFilter === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() =>
-                  setStatusFilter((prev) => (prev === item.key ? "all" : item.key))
-                }
-                className={`rounded-2xl p-2.5 sm:p-3 text-left transition-all cursor-pointer active:scale-95 border ${isActiveFilter
-                  ? "bg-white/25 border-white/50 ring-2 ring-[#EAB33C]/70"
-                  : "bg-white/10 hover:bg-white/15 border-white/10"
-                  }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${item.dot} shrink-0`} />
-                  <span className="text-[10px] sm:text-xs font-semibold text-emerald-50/90 truncate">
-                    {item.label}
-                  </span>
-                </div>
-                <p className={`text-lg sm:text-2xl font-black mt-0.5 tabular-nums ${item.textCls}`}>
-                  {item.value}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live Attendance Rate Progress Strip */}
-        {students.length > 0 && (
-          <div className="relative z-10 mt-3.5 pt-3 border-t border-white/12 flex items-center gap-3">
-            <div className="flex-1 h-2 rounded-full bg-white/15 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-[#EAB33C] transition-all duration-500"
-                style={{ width: `${stats.rate}%` }}
-              />
-            </div>
-            <span className="text-[11px] font-bold text-emerald-100 shrink-0 tabular-nums">
-              মোট {stats.total} জন • উপস্থিতি {stats.rate}%
-            </span>
+        {/* Clean Divided KPI Strip */}
+        <div className=" overflow-hidden">
+          <div className="grid grid-cols-4 gap-2  divide-slate-200/80 dark:divide-slate-800">
+            {STATUS_OPTIONS.map((item) => {
+              const isActiveFilter = statusFilter === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() =>
+                    setStatusFilter((prev) => (prev === item.key ? "all" : item.key))
+                  }
+                  className={` shadow-sm rounded-[4px] px-2 py-2.5 sm:px-3.5 sm:py-3 text-left transition-colors cursor-pointer ${isActiveFilter
+                    ? item.activeFilterCls
+                    : "hover:bg-white/80 dark:hover:bg-slate-800/70"
+                    }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className={`w-1.5 h-1.5 rounded-full ${item.dotCls} shrink-0`} />
+                    <span className="text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                      {item.label}
+                    </span>
+                  </div>
+                  <p className={`text-lg sm:text-xl font-extrabold mt-0.5 tabular-nums ${item.countCls}`}>
+                    {stats[item.key]}
+                  </p>
+                </button>
+              );
+            })}
           </div>
-        )}
+
+
+        </div>
       </section>
 
-      {/* 3. Class & Section Quick Selector Strip */}
-      <section className="bg-surface border border-border rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-extrabold text-fg-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5 text-[#1C7D5A]" />
-            শ্রেণি নির্বাচন করুন
-          </span>
-          {classes.length > 0 && (
-            <span className="text-[11px] font-semibold text-fg-muted">
-              {classes.length}টি শ্রেণি
-            </span>
-          )}
-        </div>
-
+      {/* 4. Lightweight Class & Section Pill Strip */}
+      <section className="px-4 sm:px-6 pb-3.5 space-y-2 mt-3 border-b border-slate-100 dark:border-slate-800/80">
         {initialLoading ? (
           <div className="flex gap-2 overflow-hidden">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-9 w-24 rounded-xl bg-slate-200 dark:bg-slate-800 animate-pulse shrink-0" />
+              <div
+                key={i}
+                className="h-8 w-20 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse shrink-0"
+              />
             ))}
           </div>
         ) : classes.length === 0 ? (
-          <div className="text-xs text-fg-muted py-2">
+          <p className="text-xs text-slate-500 dark:text-slate-400 py-1">
             কোনো শ্রেণি পাওয়া যায়নি। আগে একাডেমিক সেটআপ থেকে শ্রেণি যোগ করুন।
-          </div>
+          </p>
         ) : (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => handleSelectClass("all")}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 border ${selectedClassId === "all"
-                ? "bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-sm shadow-[#1C7D5A]/20"
-                : "bg-background text-fg-main border-border hover:border-[#1C7D5A]/40"
+              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 ${selectedClassId === "all"
+                ? "bg-[#1C7D5A] text-white"
+                : "bg-slate-100/90 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700"
                 }`}
             >
               সব শ্রেণি
@@ -924,9 +887,9 @@ const StudentAttendance = () => {
                   key={c._id}
                   type="button"
                   onClick={() => handleSelectClass(c._id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 border ${active
-                    ? "bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-sm shadow-[#1C7D5A]/20"
-                    : "bg-background text-fg-main border-border hover:border-[#1C7D5A]/40"
+                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 ${active
+                    ? "bg-[#1C7D5A] text-white"
+                    : "bg-slate-100/90 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700"
                     }`}
                 >
                   {c.name}
@@ -936,16 +899,17 @@ const StudentAttendance = () => {
           </div>
         )}
 
-        {/* Section Pills (only shown if class has sections) */}
         {filteredSections.length > 0 && (
-          <div className="pt-2.5 border-t border-border flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <span className="text-[11px] font-bold text-fg-muted shrink-0 mr-1">শাখা:</span>
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+            <span className="text-[11px] font-semibold text-slate-400 shrink-0 mr-1">
+              শাখা:
+            </span>
             <button
               type="button"
               onClick={() => setSelectedSectionId("")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 border ${selectedSectionId === ""
-                ? "bg-[#123628] text-white border-[#123628] dark:bg-emerald-500/25 dark:text-emerald-200 dark:border-emerald-500/40"
-                : "bg-background text-fg-muted border-border hover:text-fg-main"
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 border ${selectedSectionId === ""
+                ? "bg-[#123628] text-white border-[#123628] dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/40"
+                : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
                 }`}
             >
               সব শাখা
@@ -957,9 +921,9 @@ const StudentAttendance = () => {
                   key={s._id}
                   type="button"
                   onClick={() => setSelectedSectionId(s._id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 border ${active
-                    ? "bg-[#123628] text-white border-[#123628] dark:bg-emerald-500/25 dark:text-emerald-200 dark:border-emerald-500/40"
-                    : "bg-background text-fg-muted border-border hover:text-fg-main"
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer active:scale-95 shrink-0 border ${active
+                    ? "bg-[#123628] text-white border-[#123628] dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/40"
+                    : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
                     }`}
                 >
                   {s.name}
@@ -972,109 +936,26 @@ const StudentAttendance = () => {
 
       {attendanceMode === "manual" ? (
         <>
-          {/* 4. Clean Search, Quick Actions & SMS Control */}
+          {/* 5. Clean Search, Bulk Action & SMS Control */}
           {students.length > 0 && (
-            <section className="space-y-2.5">
-              <div className="bg-surface border border-border rounded-2xl p-2 sm:p-2.5 shadow-xs flex items-center gap-2">
-                <div className="relative flex-1 min-w-0">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-muted pointer-events-none" />
-                  <input
-                    type="text"
-                    placeholder="নাম, রোল বা আইডি খুঁজুন..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full h-10 pl-9 pr-8 bg-background/70 border border-transparent focus:border-[#1C7D5A]/40 focus:bg-background rounded-xl text-xs sm:text-sm font-semibold text-fg-main placeholder:text-fg-muted/70 outline-none transition-all"
-                  />
-                  {searchTerm && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchTerm("")}
-                      aria-label="অনুসন্ধান মুছুন"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-700 flex items-center justify-center text-fg-muted cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
+            <section className="px-4 sm:px-6 pt-3.5 pb-3 space-y-2.5">
 
-                <button
-                  type="button"
-                  onClick={() => markAllAs("present")}
-                  className="h-10 px-3 sm:px-3.5 rounded-xl bg-[#1C7D5A]/10 hover:bg-[#1C7D5A] text-[#1C7D5A] dark:text-emerald-300 hover:text-white text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 shrink-0"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>সবাই উপস্থিত</span>
-                </button>
 
-                <div className="relative shrink-0" ref={actionsMenuRef}>
-                  <button
-                    type="button"
-                    onClick={() => setShowActionsMenu((prev) => !prev)}
-                    aria-label="আরও অপশন"
-                    className="w-10 h-10 rounded-xl bg-background border border-border hover:border-[#1C7D5A]/40 flex items-center justify-center text-fg-muted hover:text-fg-main active:scale-95 transition-all cursor-pointer"
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </button>
-
-                  {showActionsMenu && (
-                    <div className="absolute right-0 top-full mt-2 w-52 bg-surface border border-border rounded-2xl shadow-xl p-1.5 z-30 animate-in fade-in zoom-in-95 duration-150">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          markAllAs("absent");
-                          setShowActionsMenu(false);
-                        }}
-                        className="w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2.5 cursor-pointer transition-colors"
-                      >
-                        <XCircle className="w-4 h-4 shrink-0" />
-                        <span>সবাই অনুপস্থিত করুন</span>
-                      </button>
-
-                      {hasUnsavedChanges && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            resetChanges();
-                            setShowActionsMenu(false);
-                          }}
-                          className="w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold text-fg-main hover:bg-background flex items-center gap-2.5 cursor-pointer transition-colors"
-                        >
-                          <RotateCcw className="w-4 h-4 text-[#1C7D5A] shrink-0" />
-                          <span>পরিবর্তন রিসেট করুন</span>
-                        </button>
-                      )}
-
-                      {smsSettings && !smsSettings.attendance && (
-                        <Link
-                          to="/admin/sms-portal"
-                          onClick={() => setShowActionsMenu(false)}
-                          className="w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold text-fg-muted hover:text-[#1C7D5A] hover:bg-background flex items-center gap-2.5 transition-colors"
-                        >
-                          <MessageSquare className="w-4 h-4 shrink-0" />
-                          <span>অটো SMS চালু করুন</span>
-                        </Link>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Minimal Native Auto-SMS Row (only when enabled) + Active KPI Filter Chip */}
               {(smsSettings?.attendance || statusFilter !== "all") && (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   {statusFilter !== "all" ? (
                     <button
                       type="button"
                       onClick={() => setStatusFilter("all")}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1C7D5A]/12 text-[#1C7D5A] dark:text-emerald-300 text-xs font-bold cursor-pointer hover:bg-[#1C7D5A]/20 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 text-[11px] font-bold cursor-pointer hover:bg-[#1C7D5A]/20 transition-colors"
                     >
                       <span>
                         ফিল্টার: {STATUS_MAP[statusFilter]?.label} ({stats[statusFilter] ?? 0})
                       </span>
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3 h-3" />
                     </button>
                   ) : (
-                    <span className="text-[11px] font-semibold text-fg-muted">
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                       মোট {filteredStudents.length} জন শিক্ষার্থী
                     </span>
                   )}
@@ -1096,24 +977,22 @@ const StudentAttendance = () => {
                         role="switch"
                         aria-checked={sendAutoSms}
                         onClick={() => setSendAutoSms((prev) => !prev)}
-                        className="inline-flex items-center gap-2.5 cursor-pointer select-none group"
+                        className="inline-flex items-center gap-2 cursor-pointer select-none group"
                       >
-                        <span className="text-[11px] font-semibold text-fg-muted group-hover:text-fg-main transition-colors">
+                        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 group-hover:text-fg-main transition-colors">
                           অটো SMS
                           {sendAutoSms && estimatedSmsCount > 0 ? ` (${estimatedSmsCount}টি)` : ""} •{" "}
-                          <span className="font-bold text-fg-main tabular-nums">
+                          <span className="font-bold text-[#123628] dark:text-slate-200 tabular-nums">
                             ৳{smsBalance.toFixed(0)}
                           </span>
                         </span>
                         <span
-                          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                            sendAutoSms ? "bg-[#1C7D5A]" : "bg-slate-300 dark:bg-slate-700"
-                          }`}
+                          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${sendAutoSms ? "bg-[#1C7D5A]" : "bg-slate-300 dark:bg-slate-700"
+                            }`}
                         >
                           <span
-                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
-                              sendAutoSms ? "translate-x-4.5" : "translate-x-1"
-                            }`}
+                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${sendAutoSms ? "translate-x-4.5" : "translate-x-1"
+                              }`}
                           />
                         </span>
                       </button>
@@ -1124,54 +1003,49 @@ const StudentAttendance = () => {
             </section>
           )}
 
-          {/* 5. Student Attendance Roster */}
+          {/* 6. Clean Divided Student Attendance List */}
           {loadingStudents ? (
-            <div className="space-y-2.5">
-              {[1, 2, 3, 4, 5].map((i) => (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/80 border-t border-slate-100 dark:border-slate-800/80">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="bg-surface border border-border rounded-2xl p-4 flex items-center justify-between gap-4 animate-pulse"
+                  className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 animate-pulse"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-slate-200 dark:bg-slate-800" />
-                    <div className="space-y-2">
-                      <div className="h-3.5 w-36 rounded bg-slate-200 dark:bg-slate-800" />
-                      <div className="h-2.5 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+                    <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800" />
+                    <div className="space-y-1.5">
+                      <div className="h-3.5 w-36 rounded bg-slate-100 dark:bg-slate-800" />
+                      <div className="h-2.5 w-24 rounded bg-slate-100 dark:bg-slate-800" />
                     </div>
                   </div>
-                  <div className="hidden sm:flex gap-2">
-                    {[1, 2, 3, 4].map((j) => (
-                      <div key={j} className="h-9 w-20 rounded-xl bg-slate-200 dark:bg-slate-800" />
-                    ))}
-                  </div>
+                  <div className="hidden sm:block h-9 w-[340px] rounded-xl bg-slate-100 dark:bg-slate-800" />
                 </div>
               ))}
             </div>
           ) : students.length === 0 ? (
-            <div className="bg-surface border border-border rounded-3xl py-14 px-6 text-center space-y-3 shadow-xs">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center">
+            <div className="py-16 px-6 text-center space-y-3 border-t border-slate-100 dark:border-slate-800/80">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center">
                 <Users className="w-7 h-7" />
               </div>
-              <h3 className="text-base font-bold text-fg-main">
+              <h3 className="text-base font-bold text-[#123628] dark:text-white">
                 এই শ্রেণিতে কোনো শিক্ষার্থী পাওয়া যায়নি
               </h3>
-              <p className="text-xs sm:text-sm text-fg-muted max-w-sm mx-auto">
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 উপরের তালিকা থেকে অন্য শ্রেণি বা শাখা নির্বাচন করুন অথবা নতুন শিক্ষার্থী ভর্তি করুন।
               </p>
               <div className="pt-1">
                 <Link
                   to="/admin/admission/create"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1C7D5A] text-white text-xs font-bold shadow-sm hover:bg-[#156347] transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1C7D5A] text-white text-xs sm:text-sm font-bold hover:bg-[#123628] transition-colors"
                 >
-                  <Sparkles className="w-4 h-4" />
                   নতুন ভর্তি করুন
                 </Link>
               </div>
             </div>
           ) : filteredStudents.length === 0 ? (
-            <div className="bg-surface border border-border rounded-3xl py-12 px-6 text-center space-y-2.5 shadow-xs">
-              <Search className="w-8 h-8 mx-auto text-fg-muted/60" />
-              <p className="text-sm font-bold text-fg-main">
+            <div className="py-14 px-6 text-center space-y-2.5 border-t border-slate-100 dark:border-slate-800/80">
+              <Search className="w-7 h-7 mx-auto text-slate-300 dark:text-slate-600" />
+              <p className="text-sm font-bold text-[#123628] dark:text-white">
                 খোঁজার সাথে মিলে এমন কোনো শিক্ষার্থী নেই
               </p>
               <button
@@ -1180,13 +1054,13 @@ const StudentAttendance = () => {
                   setSearchTerm("");
                   setStatusFilter("all");
                 }}
-                className="px-4 py-2 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] text-xs font-bold cursor-pointer hover:bg-[#1C7D5A]/20 transition-colors"
+                className="px-4 py-2 rounded-lg bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 text-xs font-bold cursor-pointer hover:bg-[#1C7D5A]/20 transition-colors"
               >
                 ফিল্টার রিসেট করুন
               </button>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/80 border-y border-slate-100 dark:border-slate-800/80">
               {filteredStudents.map((student) => {
                 const fullName = getStudentName(student);
                 const roll = getStudentRoll(student);
@@ -1197,7 +1071,7 @@ const StudentAttendance = () => {
                 return (
                   <div
                     key={student._id}
-                    className={`rounded-2xl border p-3.5 sm:p-4 shadow-xs transition-all duration-200 ${statusMeta.cardCls}`}
+                    className={`px-4 sm:px-6 py-3.5 transition-colors duration-150 ${statusMeta.rowCls}`}
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                       {/* Student Identity */}
@@ -1207,26 +1081,27 @@ const StudentAttendance = () => {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 min-w-0">
                             {roll !== "" && (
-                              <span className="px-2 py-0.5 rounded-lg bg-[#1C7D5A]/12 dark:bg-[#1C7D5A]/25 text-[#1C7D5A] dark:text-emerald-300 text-[11px] font-black tabular-nums shrink-0">
-                                রোল {roll}
+                              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] sm:text-[11px] font-bold tabular-nums shrink-0">
+                                #{roll}
                               </span>
                             )}
-                            <h3 className="text-sm sm:text-base font-extrabold text-fg-main truncate">
+                            <h3 className="text-sm sm:text-[15px] font-bold text-[#123628] dark:text-white truncate">
                               {fullName}
                             </h3>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5 text-[11px] font-medium text-fg-muted">
-                            {code && <span className="tabular-nums">আইডি: {code}</span>}
-                            {(selectedClassId === "all" && (student.classInfo?.name || student.class_id?.name)) && (
-                              <span>• {student.classInfo?.name || student.class_id?.name}</span>
-                            )}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                            {code && <span className="tabular-nums">ID: {code}</span>}
+                            {selectedClassId === "all" &&
+                              (student.classInfo?.name || student.class_id?.name) && (
+                                <span>• {student.classInfo?.name || student.class_id?.name}</span>
+                              )}
                             {(student.sectionInfo?.name || student.section_id?.name) && (
                               <span>• {student.sectionInfo?.name || student.section_id?.name}</span>
                             )}
                             <Link
                               to={`/admin/student/profile/${student._id}`}
-                              className="inline-flex items-center gap-0.5 text-[#1C7D5A] dark:text-emerald-400 font-bold hover:underline"
+                              className="inline-flex items-center gap-0.5 text-[#1C7D5A] dark:text-emerald-400 font-semibold hover:underline"
                             >
                               <span>প্রোফাইল</span>
                               <ExternalLink className="w-2.5 h-2.5" />
@@ -1235,8 +1110,8 @@ const StudentAttendance = () => {
                         </div>
                       </div>
 
-                      {/* 4 Thumb-Friendly Segmented Status Buttons */}
-                      <div className="grid grid-cols-4 gap-1.5 sm:gap-2 lg:w-[400px] shrink-0">
+                      {/* Clean Segmented Status Control */}
+                      <div className="grid grid-cols-4 gap-0.5 p-1 rounded-[4px] bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 lg:w-[368px] shrink-0">
                         {STATUS_OPTIONS.map((opt) => {
                           const Icon = opt.icon;
                           const isSelected = currentStatus === opt.key;
@@ -1246,7 +1121,7 @@ const StudentAttendance = () => {
                               type="button"
                               onClick={() => handleStatusChange(student._id, opt.key)}
                               aria-pressed={isSelected}
-                              className={`min-h-[42px] px-1.5 sm:px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer select-none ${isSelected ? opt.activeCls : opt.idleCls
+                              className={`min-h-[36px] px-1.5 sm:px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer select-none ${isSelected ? opt.activeCls : opt.idleCls
                                 }`}
                             >
                               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1262,30 +1137,32 @@ const StudentAttendance = () => {
             </div>
           )}
 
-          {/* 6. Sticky App Save Bar (Positioned safely above MobileBottomNav) */}
+          {/* 7. Clean Sticky Save Bar */}
           {students.length > 0 && (
-            <div className="fixed left-3 right-3 md:left-[calc(18rem+2rem)] md:right-8 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] md:bottom-5 z-25 pointer-events-none">
-              <div className="max-w-5xl mx-auto pointer-events-auto rounded-2xl bg-surface/95 backdrop-blur-lg border border-border shadow-2xl shadow-slate-950/15 px-3.5 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-3">
+            <div className="fixed left-0 right-0 md:left-[calc(18rem+2rem)] md:right-8 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-4 z-25 pointer-events-none">
+              <div className="max-w-5xl mx-auto pointer-events-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t md:border border-slate-200/90 dark:border-slate-800 md:rounded-2xl md:shadow-lg md:shadow-slate-900/10 px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-fg-main">
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 tabular-nums">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#123628] dark:text-white">
+                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                       {stats.present}
                     </span>
-                    <span className="text-fg-muted/40">•</span>
                     <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 tabular-nums">
-                      <XCircle className="w-4 h-4 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                       {stats.absent}
                     </span>
-                    <span className="text-fg-muted/40 hidden sm:inline">•</span>
                     <span className="items-center gap-1 text-amber-600 dark:text-amber-400 tabular-nums hidden sm:inline-flex">
-                      <Clock className="w-4 h-4 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                       {stats.late}
                     </span>
+                    <span className="items-center gap-1 text-sky-600 dark:text-sky-400 tabular-nums hidden sm:inline-flex">
+                      <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
+                      {stats.leave}
+                    </span>
                   </div>
-                  <p className="text-[10px] sm:text-xs font-medium text-fg-muted truncate mt-0.5">
+                  <p className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
                     {hasUnsavedChanges
-                      ? "হাজিরায় পরিবর্তন করা হয়েছে — সেভ করুন"
+                      ? "হাজিরায় পরিবর্তন হয়েছে — সেভ করুন"
                       : hasExistingRecord
                         ? "আজকের হাজিরা সংরক্ষিত রয়েছে"
                         : "সংরক্ষণ করতে বাটনে চাপ দিন"}
@@ -1296,9 +1173,9 @@ const StudentAttendance = () => {
                   type="button"
                   onClick={handleSave}
                   disabled={saving || loadingStudents}
-                  className={`px-4 sm:px-6 h-11 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50 shrink-0 ${hasUnsavedChanges || !hasExistingRecord
-                    ? "bg-[#1C7D5A] hover:bg-[#156347] text-white shadow-[#1C7D5A]/25"
-                    : "bg-[#123628] hover:bg-[#0b241a] text-white shadow-slate-900/20"
+                  className={`px-4 sm:px-5 h-10 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-50 shrink-0 ${hasUnsavedChanges || !hasExistingRecord
+                    ? "bg-[#1C7D5A] hover:bg-[#123628] text-white"
+                    : "bg-[#123628] hover:bg-[#0b241a] text-white"
                     }`}
                 >
                   {saving ? (
@@ -1323,23 +1200,23 @@ const StudentAttendance = () => {
           )}
         </>
       ) : (
-        /* Biometric & CSV Import View */
-        <section className="bg-surface border border-border rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-xs">
-          <div className="w-20 h-20 mx-auto bg-[#1C7D5A]/12 dark:bg-[#1C7D5A]/25 rounded-3xl flex items-center justify-center">
-            <Fingerprint className="w-10 h-10 text-[#1C7D5A] dark:text-emerald-400" />
+        /* Clean Biometric & CSV Import View */
+        <section className="px-4 sm:px-6 py-10 sm:py-14 text-center space-y-6">
+          <div className="w-16 h-16 mx-auto bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20 rounded-2xl flex items-center justify-center">
+            <Fingerprint className="w-8 h-8 text-[#1C7D5A] dark:text-emerald-400" />
           </div>
 
           <div className="max-w-md mx-auto space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/20 text-[11px] font-bold">
               <Info className="w-3.5 h-3.5" />
               অফলাইন বায়োমেট্রিক CSV ইমপোর্ট চালু আছে
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-fg-main">
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#123628] dark:text-white">
               বায়োমেট্রিক ও CSV হাজিরা সিঙ্ক
             </h2>
-            <p className="text-xs sm:text-sm text-fg-muted leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
               আপনার মাদ্রাসার ফিঙ্গারপ্রিন্ট বা ফেস মেশিন থেকে ডাউনলোড করা CSV ফাইল এখানে আপলোড করলে স্বয়ংক্রিয়ভাবে{" "}
-              <span className="font-bold text-fg-main">{selectedClassName}</span>-এর শিক্ষার্থীদের হাজিরা বসে যাবে।
+              <span className="font-bold text-[#123628] dark:text-white">{selectedClassName}</span>-এর শিক্ষার্থীদের হাজিরা বসে যাবে।
             </p>
           </div>
 
@@ -1351,37 +1228,47 @@ const StudentAttendance = () => {
             className="hidden"
           />
 
-          <div className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+          <div className="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto">
             <button
               type="button"
               onClick={() => csvInputRef.current?.click()}
-              className="flex-1 px-5 py-3.5 rounded-2xl bg-[#1C7D5A] hover:bg-[#156347] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2.5 shadow-lg shadow-[#1C7D5A]/20 active:scale-95 transition-all cursor-pointer"
+              className="flex-1 h-11 px-5 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
             >
               <Upload className="w-4 h-4" />
-              <span>CSV ফাইল আপলোড করুন</span>
+              <span>CSV ফাইল আপলোড</span>
             </button>
 
             <button
               type="button"
               onClick={handleDownloadSampleCsv}
-              className="flex-1 px-5 py-3.5 rounded-2xl bg-background border border-border hover:border-[#1C7D5A]/40 text-fg-main text-xs sm:text-sm font-bold flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer"
+              className="flex-1 h-11 px-5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#1C7D5A]/40 text-[#123628] dark:text-slate-100 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
             >
               <Download className="w-4 h-4 text-[#1C7D5A]" />
               <span>নমুনা CSV ডাউনলোড</span>
             </button>
           </div>
 
-          <div className="max-w-lg mx-auto rounded-2xl bg-background border border-border p-4 text-left space-y-1.5">
-            <p className="text-xs font-extrabold text-fg-main">CSV ফরম্যাট নির্দেশিকা:</p>
-            <p className="text-[11px] text-fg-muted leading-relaxed">
-              প্রতি লাইনে <code className="px-1.5 py-0.5 rounded bg-surface border border-border font-mono">student_id,status</code> অথবা{" "}
-              <code className="px-1.5 py-0.5 rounded bg-surface border border-border font-mono">roll,status</code> ব্যবহার করুন। গ্রহণযোগ্য স্ট্যাটাস:{" "}
-              <span className="font-semibold text-fg-main">present (p), absent (a), late (l), leave</span>।
+          <div className="max-w-md mx-auto rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 p-4 text-left space-y-1.5">
+            <p className="text-xs font-bold text-[#123628] dark:text-white">CSV ফরম্যাট নির্দেশিকা:</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              প্রতি লাইনে{" "}
+              <code className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+                student_id,status
+              </code>{" "}
+              অথবা{" "}
+              <code className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+                roll,status
+              </code>{" "}
+              ব্যবহার করুন। গ্রহণযোগ্য স্ট্যাটাস:{" "}
+              <span className="font-semibold text-[#123628] dark:text-slate-200">
+                present (p), absent (a), late (l), leave
+              </span>
+              ।
             </p>
           </div>
 
           {isFutureDate && (
-            <p className="text-xs font-bold text-amber-600">
+            <p className="text-xs font-bold text-amber-600 dark:text-amber-400">
               সতর্কতা: ভবিষ্যতের তারিখে হাজিরা সংরক্ষণ করা উচিত নয়।
             </p>
           )}
