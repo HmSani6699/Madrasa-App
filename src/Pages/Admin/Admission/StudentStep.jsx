@@ -28,7 +28,7 @@ const BrandSwitch = ({ checked, onChange, ariaLabel }) => (
       checked={Boolean(checked)}
       onChange={(e) => onChange(e.target.checked)}
     />
-    <div className="w-10 h-5.5 bg-slate-300/90 dark:bg-slate-700 rounded-full peer peer-checked:bg-[#123628] dark:peer-checked:bg-[#1C7D5A] transition-colors after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-4 after:h-4 after:bg-white after:rounded-full after:shadow-xs after:transition-transform peer-checked:after:translate-x-[18px]" />
+    <div className="w-10 h-5.5 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-[#1C7D5A] transition-colors after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-4 after:h-4 after:bg-white after:rounded-full after:shadow-xs after:transition-transform peer-checked:after:translate-x-[18px]" />
   </label>
 );
 
@@ -60,7 +60,6 @@ const StudentStep = ({
     (sum, val) => sum + (Number(val) || 0),
     0
   );
-  const isFemale = currentStudent.gender === "Female";
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
@@ -114,76 +113,106 @@ const StudentStep = ({
         </div>
       )}
 
-      {/* Centered Circular Photo Upload (matching template) */}
-      <div className="flex flex-col items-center justify-center pt-1 pb-1 relative">
+      {/* Profile Picture Row (matching clean template) */}
+      <div className="flex items-center justify-between gap-3 pt-1 pb-2">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="relative shrink-0">
+            <label className="block cursor-pointer group">
+              {currentStudent.photo ? (
+                <img
+                  src={currentStudent.photo}
+                  alt="Student"
+                  className="w-20 h-20 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-[#1C7D5A] transition-colors">
+                  <Camera className="w-7 h-7 stroke-[1.75]" />
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) =>
+                  onImageUpload(
+                    e.target.files?.[0],
+                    "student",
+                    "photo",
+                    activeStudentIdx
+                  )
+                }
+              />
+            </label>
+
+            {currentStudent.photo && (
+              <button
+                type="button"
+                onClick={() => onStudentChange(activeStudentIdx, "photo", "")}
+                aria-label="Remove photo"
+                className="absolute -top-0.5 -right-0.5 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm cursor-pointer hover:bg-rose-600"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-1.5 min-w-0">
+            <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold shadow-xs cursor-pointer active:scale-95 transition-all">
+              <span>
+                {currentStudent.photo
+                  ? isBangla
+                    ? "ছবি পরিবর্তন করুন"
+                    : "Change Picture"
+                  : isBangla
+                    ? "ছবি আপলোড করুন"
+                    : "Upload Photo"}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) =>
+                  onImageUpload(
+                    e.target.files?.[0],
+                    "student",
+                    "photo",
+                    activeStudentIdx
+                  )
+                }
+              />
+            </label>
+            <div className="flex items-center gap-2 pl-1">
+              <span className="text-[10px] font-mono font-bold text-[#1C7D5A] dark:text-emerald-300">
+                ID: {currentStudent.student_id || "NEW"}
+              </span>
+              {students.length > 1 && (
+                <span className="text-[11px] font-semibold text-slate-500">
+                  • {isBangla
+                    ? `শিক্ষার্থী ${activeStudentIdx + 1}/${students.length}`
+                    : `Student ${activeStudentIdx + 1}/${students.length}`}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
         {students.length > 1 && !isEdit && (
           <button
             type="button"
             onClick={() => onRemoveStudent(activeStudentIdx)}
             title={isBangla ? "এই শিক্ষার্থী বাদ দিন" : "Remove student"}
-            className="absolute right-0 top-1 px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>{isBangla ? "বাদ দিন" : "Remove"}</span>
+            <span className="hidden sm:inline">
+              {isBangla ? "বাদ দিন" : "Remove"}
+            </span>
           </button>
         )}
-
-        <div className="relative">
-          <label className="block cursor-pointer group">
-            {currentStudent.photo ? (
-              <img
-                src={currentStudent.photo}
-                alt="Student"
-                className="w-22 h-22 sm:w-24 sm:h-24 rounded-full object-cover border-3 border-white dark:border-slate-700 shadow-md ring-2 ring-[#1C7D5A]/25"
-              />
-            ) : (
-              <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-full bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-[0_4px_14px_rgba(18,54,40,0.06)] flex flex-col items-center justify-center text-slate-400 group-hover:text-[#1C7D5A] group-hover:border-[#1C7D5A]/40 transition-all">
-                <Camera className="w-7 h-7 stroke-[1.75]" />
-              </div>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) =>
-                onImageUpload(
-                  e.target.files?.[0],
-                  "student",
-                  "photo",
-                  activeStudentIdx
-                )
-              }
-            />
-          </label>
-
-          {currentStudent.photo && (
-            <button
-              type="button"
-              onClick={() => onStudentChange(activeStudentIdx, "photo", "")}
-              aria-label="Remove photo"
-              className="absolute -top-0.5 -right-0.5 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm cursor-pointer hover:bg-rose-600"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        <div className="mt-2 flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300">
-            ID: {currentStudent.student_id || "NEW"}
-          </span>
-          {students.length > 1 && (
-            <span className="text-[11px] font-bold text-fg-muted">
-              {isBangla
-                ? `শিক্ষার্থী ${activeStudentIdx + 1}/${students.length}`
-                : `Student ${activeStudentIdx + 1}/${students.length}`}
-            </span>
-          )}
-        </div>
       </div>
 
       {/* Primary Student Fields */}
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         {/* Full Name */}
         <div>
           <label className={FIELD_LABEL_CLASS}>
@@ -203,73 +232,68 @@ const StudentStep = ({
           />
         </div>
 
-        {/* DOB + Gender Switch Row */}
-        <div className="grid grid-cols-2 gap-3 items-end">
-          <div>
-            <label className={FIELD_LABEL_CLASS}>
-              {isBangla ? "জন্ম তারিখ" : "Date of Birth"}{" "}
-              <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="date"
-              value={currentStudent.dateOfBirth}
-              onChange={(e) =>
-                onStudentChange(activeStudentIdx, "dateOfBirth", e.target.value)
-              }
-              className={FIELD_INPUT_CLASS}
-            />
-          </div>
+        {/* Date of Birth */}
+        <div>
+          <label className={FIELD_LABEL_CLASS}>
+            {isBangla ? "জন্ম তারিখ" : "Date of Birth"}{" "}
+            <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="date"
+            value={currentStudent.dateOfBirth}
+            onChange={(e) =>
+              onStudentChange(activeStudentIdx, "dateOfBirth", e.target.value)
+            }
+            className={FIELD_INPUT_CLASS}
+          />
+        </div>
 
-          {/* ছাত্র / ছাত্রী Toggle Switch matching mockup */}
-          <div className="h-11 flex items-center justify-center sm:justify-start gap-2.5 px-2">
-            <button
-              type="button"
-              onClick={() => onStudentChange(activeStudentIdx, "gender", "Male")}
-              className={`text-xs font-extrabold transition-colors cursor-pointer ${
-                !isFemale
-                  ? "text-[#123628] dark:text-emerald-300"
-                  : "text-fg-muted"
-              }`}
-            >
-              {isBangla ? "ছাত্র" : "Boy"}
-            </button>
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isFemale}
-              aria-label={isBangla ? "লিঙ্গ পরিবর্তন করুন" : "Toggle gender"}
-              onClick={() =>
-                onStudentChange(
-                  activeStudentIdx,
-                  "gender",
-                  isFemale ? "Male" : "Female"
-                )
-              }
-              className={`relative w-12 h-6.5 rounded-full transition-colors cursor-pointer shrink-0 ${
-                isFemale ? "bg-[#EAB33C]" : "bg-[#123628] dark:bg-[#1C7D5A]"
-              }`}
-            >
-              <span
-                className={`absolute top-[3px] left-[3px] w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                  isFemale ? "translate-x-[22px]" : "translate-x-0"
-                }`}
-              />
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                onStudentChange(activeStudentIdx, "gender", "Female")
-              }
-              className={`text-xs font-extrabold transition-colors cursor-pointer ${
-                isFemale
-                  ? "text-[#c99327] dark:text-[#EAB33C]"
-                  : "text-fg-muted"
-              }`}
-            >
-              {isBangla ? "ছাত্রী" : "Girl"}
-            </button>
+        {/* Gender Radio Buttons (matching clean template with brand color) */}
+        <div>
+          <label className={FIELD_LABEL_CLASS}>
+            {isBangla ? "লিঙ্গ" : "Gender"}{" "}
+            <span className="text-rose-500">*</span>
+          </label>
+          <div className="flex items-center gap-6 py-1">
+            {[
+              { value: "Male", label: isBangla ? "ছাত্র (Male)" : "Male" },
+              { value: "Female", label: isBangla ? "ছাত্রী (Female)" : "Female" },
+            ].map((opt) => {
+              const selected = currentStudent.gender === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() =>
+                    onStudentChange(activeStudentIdx, "gender", opt.value)
+                  }
+                  className="inline-flex items-center gap-2 cursor-pointer group"
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${
+                      selected
+                        ? "border-[#1C7D5A]"
+                        : "border-slate-300 dark:border-slate-600 group-hover:border-[#1C7D5A]/60"
+                    }`}
+                  >
+                    {selected && (
+                      <span className="w-2 h-2 rounded-full bg-[#1C7D5A]" />
+                    )}
+                  </span>
+                  <span
+                    className={`text-sm font-semibold transition-colors ${
+                      selected
+                        ? "text-[#1C7D5A] dark:text-emerald-300"
+                        : "text-slate-600 dark:text-slate-300"
+                    }`}
+                  >
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -779,7 +803,7 @@ const StudentStep = ({
               ? "শিক্ষার্থী সম্পর্কে বিশেষ কোনো তথ্য থাকলে লিখুন..."
               : "Any special notes about the student..."
           }
-          className="w-full p-3.5 bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700 rounded-xl text-sm font-medium text-fg-main placeholder:text-fg-muted/45 shadow-[0_1px_2px_rgba(18,54,40,0.04)] outline-none focus:border-[#1C7D5A] focus:ring-2 focus:ring-[#1C7D5A]/12 resize-none transition-all"
+          className="w-full p-3.5 bg-white dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 rounded-[6px] text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 outline-none focus:border-[#1C7D5A] focus:ring-2 focus:ring-[#1C7D5A]/15 resize-none transition-all"
         />
       </div>
 
@@ -789,7 +813,7 @@ const StudentStep = ({
           <button
             type="button"
             onClick={onAddStudent}
-            className="px-4 py-2 rounded-full bg-[#123628] hover:bg-[#1C7D5A] text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+            className="px-4 py-2 rounded-full bg-[#1C7D5A]/10 hover:bg-[#1C7D5A] text-[#1C7D5A] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>

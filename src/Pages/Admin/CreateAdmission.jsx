@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Users,
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   RotateCcw,
@@ -429,17 +430,17 @@ const CreateAdmission = () => {
           ...stu,
           transport: checked
             ? {
-                ...DEFAULT_TRANSPORT,
-                required: true,
-                route_id: stu.transport?.route_id || firstRoute?._id || "",
-                route: stu.transport?.route || firstRoute?.route_name || "",
-                stoppage: stu.transport?.stoppage || firstStop?.stop_name || "",
-                monthly_fee:
-                  stu.transport?.monthly_fee ||
-                  firstStop?.monthly_fee ||
-                  firstRoute?.default_fee ||
-                  0,
-              }
+              ...DEFAULT_TRANSPORT,
+              required: true,
+              route_id: stu.transport?.route_id || firstRoute?._id || "",
+              route: stu.transport?.route || firstRoute?.route_name || "",
+              stoppage: stu.transport?.stoppage || firstStop?.stop_name || "",
+              monthly_fee:
+                stu.transport?.monthly_fee ||
+                firstStop?.monthly_fee ||
+                firstRoute?.default_fee ||
+                0,
+            }
             : { ...DEFAULT_TRANSPORT, required: false },
         };
       }),
@@ -455,15 +456,15 @@ const CreateAdmission = () => {
         idx !== activeStudentIdx
           ? stu
           : {
-              ...stu,
-              transport: {
-                ...stu.transport,
-                route_id: routeId,
-                route: r?.route_name || "",
-                stoppage: firstStop?.stop_name || "",
-                monthly_fee: firstStop?.monthly_fee ?? r?.default_fee ?? 0,
-              },
-            }
+            ...stu,
+            transport: {
+              ...stu.transport,
+              route_id: routeId,
+              route: r?.route_name || "",
+              stoppage: firstStop?.stop_name || "",
+              monthly_fee: firstStop?.monthly_fee ?? r?.default_fee ?? 0,
+            },
+          }
       ),
     }));
   };
@@ -476,14 +477,14 @@ const CreateAdmission = () => {
         idx !== activeStudentIdx
           ? stu
           : {
-              ...stu,
-              transport: {
-                ...stu.transport,
-                stoppage: stopName,
-                monthly_fee:
-                  st?.monthly_fee ?? matchedRoute.default_fee ?? 0,
-              },
-            }
+            ...stu,
+            transport: {
+              ...stu.transport,
+              stoppage: stopName,
+              monthly_fee:
+                st?.monthly_fee ?? matchedRoute.default_fee ?? 0,
+            },
+          }
       ),
     }));
   };
@@ -597,9 +598,9 @@ const CreateAdmission = () => {
     const g = formData.guardian;
     return Boolean(
       g.fatherName?.trim() &&
-        g.motherName?.trim() &&
-        g.contact?.trim() &&
-        g.address?.trim()
+      g.motherName?.trim() &&
+      g.contact?.trim() &&
+      g.address?.trim()
     );
   }, [formData.guardian]);
 
@@ -804,10 +805,10 @@ const CreateAdmission = () => {
       } else {
         toast.error(
           err.response?.data?.message ||
-            err.response?.data?.error ||
-            (isBangla
-              ? "ভর্তি প্রক্রিয়া সম্পন্ন করা যায়নি"
-              : "Failed to process admission")
+          err.response?.data?.error ||
+          (isBangla
+            ? "ভর্তি প্রক্রিয়া সম্পন্ন করা যায়নি"
+            : "Failed to process admission")
         );
       }
     } finally {
@@ -901,17 +902,12 @@ const CreateAdmission = () => {
       ? "ভর্তি তথ্য সম্পাদনা"
       : "Edit Admission"
     : currentMadrasa?.name ||
-      (isBangla ? "নতুন শিক্ষার্থী ভর্তি" : "New Admission");
+    (isBangla ? "নতুন শিক্ষার্থী ভর্তি" : "New Admission");
 
   return (
     <div
       ref={topRef}
-      className="animate-in fade-in duration-300 max-w-2xl mx-auto font-bangla pb-36 md:pb-12 min-h-[calc(100vh-5rem)] rounded-none md:rounded-3xl overflow-x-hidden bg-[#F2F5F3] dark:bg-[#0f172a]"
-      style={{
-        backgroundImage:
-          "radial-gradient(rgba(28, 125, 90, 0.11) 1.15px, transparent 1.15px)",
-        backgroundSize: "18px 18px",
-      }}
+      className="animate-in fade-in duration-300 max-w-2xl mx-auto font-bangla pb-36 md:pb-12 min-h-[calc(100vh-5rem)] rounded-none md:rounded-3xl overflow-x-hidden bg-white dark:bg-slate-900"
     >
       {/* ── Subscription Limit Exceeded Bottom-Sheet / Modal ── */}
       {subscriptionLimitError && (
@@ -985,60 +981,69 @@ const CreateAdmission = () => {
       )}
 
       {/* ================================================================
-          CLEAN APP HEADER WITH BRAND TOP WAVE (matching template)
+          CLEAN WHITE APP HEADER WITH OVERLAPPING BRAND WAVES
          ================================================================ */}
-      <header className="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 relative overflow-hidden">
-        {/* Subtle Brand-Tinted Decorative Top Curve */}
-        <div
+      <header className="sticky top-0 z-20 bg-white dark:bg-slate-900 overflow-hidden">
+        {/* Top Overlapping Brand Wave Design (2 translucent layers of brand primary) */}
+        <svg
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#e8f5f0]/90 via-[#fef8eb]/80 to-[#e8f5f0]/70 dark:from-[#123628]/45 dark:via-[#1C7D5A]/15 dark:to-[#123628]/30"
-        />
+          viewBox="0 0 375 84"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        >
+          <path
+            d="M0,0 L375,0 L375,54 C320,30 265,30 205,58 C145,82 70,22 0,44 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/20"
+          />
+          <path
+            d="M0,0 L375,0 L375,44 C315,72 250,24 170,56 C95,84 40,28 0,58 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/15"
+          />
+        </svg>
 
-        <div className="relative z-10 px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="relative z-10 px-4 pt-7 pb-3.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() =>
                 activeStep > 1 ? goToStep(activeStep - 1) : navigate(-1)
               }
               aria-label={isBangla ? "পিছনে যান" : "Go back"}
-              className="w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-fg-main hover:text-[#1C7D5A] active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
+              className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#123628] dark:text-white hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
             </button>
 
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-extrabold text-[#123628] dark:text-white tracking-tight truncate leading-tight">
-                {headerTitle}
+              <h1 className="text-base sm:text-lg font-extrabold text-[#123628] dark:text-white tracking-tight truncate leading-tight">
+                ছাত্র / ছাত্রী ভর্তি
               </h1>
-              <p className="text-[11px] font-semibold text-fg-muted truncate">
-                {location.state?.preFill
-                  ? isBangla
+              {location.state?.preFill && (
+                <p className="text-[11px] font-semibold text-[#1C7D5A] dark:text-emerald-300 truncate">
+                  {isBangla
                     ? "অনলাইন আবেদন থেকে লোডকৃত"
-                    : "Pre-filled from online application"
-                  : isBangla
-                    ? "শিক্ষার্থী ভর্তি ফর্ম"
-                    : "Student Admission Form"}
-              </p>
+                    : "Pre-filled from online application"}
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {!isEdit && (
               <button
                 type="button"
                 onClick={() => resetFormState(true)}
                 title={isBangla ? "ফর্ম রিসেট করুন" : "Reset Form"}
-                className="w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-fg-muted hover:text-rose-500 active:scale-95 transition-all cursor-pointer shadow-xs"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-fg-muted hover:text-rose-500 hover:bg-rose-500/10 active:scale-95 transition-all cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
             )}
             <Link
               to="/admin/student/list"
-              className="h-9 px-2.5 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center gap-1.5 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300 hover:bg-[#e8f5f0] active:scale-95 transition-all shadow-xs"
+              className="h-8 px-2.5 rounded-full flex items-center justify-center gap-1.5 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300 hover:bg-[#1C7D5A]/10 active:scale-95 transition-all"
             >
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-4 h-4" />
               <span className="hidden sm:inline">
                 {isBangla ? "সকল শিক্ষার্থী" : "Students"}
               </span>
@@ -1061,13 +1066,12 @@ const CreateAdmission = () => {
                 key={step.num}
                 type="button"
                 onClick={() => goToStep(step.num)}
-                className={`text-xs sm:text-sm transition-colors cursor-pointer select-none py-0.5 ${
-                  isCurrent
-                    ? "font-extrabold text-[#123628] dark:text-emerald-300"
-                    : isPassed
-                      ? "font-bold text-[#1C7D5A] dark:text-emerald-400"
-                      : "font-semibold text-fg-muted"
-                }`}
+                className={`text-xs sm:text-sm transition-colors cursor-pointer select-none py-0.5 ${isCurrent
+                  ? "font-extrabold text-[#123628] dark:text-emerald-300"
+                  : isPassed
+                    ? "font-bold text-[#1C7D5A] dark:text-emerald-400"
+                    : "font-semibold text-fg-muted"
+                  }`}
               >
                 {step.title}
               </button>
@@ -1097,13 +1101,12 @@ const CreateAdmission = () => {
                     type="button"
                     onClick={() => goToStep(step.num)}
                     aria-label={step.title}
-                    className={`pointer-events-auto w-5 h-5 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs ${
-                      isCurrent
-                        ? "bg-[#1C7D5A] text-white ring-3 ring-[#EAB33C]/45 scale-110"
-                        : isDone
-                          ? "bg-[#123628] text-white"
-                          : "bg-white dark:bg-slate-700 border-2 border-slate-300 dark:border-slate-600 text-transparent"
-                    }`}
+                    className={`pointer-events-auto w-5 h-5 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs ${isCurrent
+                      ? "bg-[#1C7D5A] text-white ring-3 ring-[#EAB33C]/45 scale-110"
+                      : isDone
+                        ? "bg-[#123628] text-white"
+                        : "bg-white dark:bg-slate-700 border-2 border-slate-300 dark:border-slate-600 text-transparent"
+                      }`}
                   >
                     {highlighted && <Check className="w-3 h-3 stroke-[3]" />}
                   </button>
@@ -1188,68 +1191,66 @@ const CreateAdmission = () => {
           )}
 
           {/* ============================================================
-              DESKTOP ACTION BAR (matching template style)
+              DESKTOP ACTION BAR (clean full-width CTA matching template)
              ============================================================ */}
-          <div className="hidden md:flex items-center justify-between gap-3 pt-4 pb-2 border-t border-slate-200/70 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() =>
-                activeStep > 1 ? goToStep(activeStep - 1) : navigate(-1)
-              }
-              className="px-3.5 py-2.5 rounded-full text-xs font-extrabold text-[#123628] dark:text-emerald-300 hover:bg-[#1C7D5A]/10 flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>{isBangla ? "পূর্ববর্তী" : "Previous"}</span>
-            </button>
+          <div className="hidden md:flex items-center gap-3 pt-4 pb-2">
+            {activeStep > 1 && (
+              <button
+                type="button"
+                onClick={() => goToStep(activeStep - 1)}
+                className="h-12 px-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-[#123628] dark:text-emerald-300 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>{isBangla ? "পূর্ববর্তী" : "Previous"}</span>
+              </button>
+            )}
 
-            <div className="flex items-center gap-2.5">
-              {isEdit && activeStep < 3 && (
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="px-4 py-2.5 rounded-full bg-white dark:bg-slate-800 border border-[#1C7D5A]/40 text-[#1C7D5A] dark:text-emerald-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer hover:bg-[#e8f5f0]"
-                >
-                  {loading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  )}
-                  <span>{isBangla ? "সরাসরি আপডেট" : "Save Changes"}</span>
-                </button>
-              )}
+            {isEdit && activeStep < 3 && (
+              <button
+                type="submit"
+                disabled={loading}
+                className="h-12 px-5 rounded-xl bg-white dark:bg-slate-800 border border-[#1C7D5A]/40 text-[#1C7D5A] dark:text-emerald-300 text-sm font-bold flex items-center gap-1.5 cursor-pointer hover:bg-[#e8f5f0] shrink-0"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4" />
+                )}
+                <span>{isBangla ? "সরাসরি আপডেট" : "Save Changes"}</span>
+              </button>
+            )}
 
-              {activeStep < 3 ? (
-                <button
-                  type="button"
-                  onClick={handleNextStep}
-                  className="min-w-[190px] px-6 py-3 rounded-full bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#1C7D5A]/25 flex items-center justify-center gap-2 cursor-pointer hover:opacity-95 active:scale-95 transition-all"
-                >
-                  <span>{isBangla ? "পরবর্তী ধাপ" : "Next Step"}</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="min-w-[210px] px-6 py-3 rounded-full bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#1C7D5A]/25 flex items-center justify-center gap-2 cursor-pointer hover:opacity-95 active:scale-95 transition-all disabled:opacity-60"
-                >
-                  {loading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <FileCheck2 className="w-4 h-4 text-[#EAB33C]" />
-                  )}
-                  <span>
-                    {isEdit
-                      ? isBangla
-                        ? "আপডেট সম্পন্ন করুন"
-                        : "Update Admission"
-                      : isBangla
-                        ? "ভর্তি সম্পন্ন করুন"
-                        : "Complete Admission"}
-                  </span>
-                </button>
-              )}
-            </div>
+            {activeStep < 3 ? (
+              <button
+                type="button"
+                onClick={handleNextStep}
+                className="flex-1 h-12 px-6 rounded-[4px] bg-[#1C7D5A] hover:bg-[#123628] text-white text-sm font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition-all"
+              >
+                <span>{isBangla ? "পরবর্তী ধাপ" : "Next Step"}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 h-12 px-6 rounded-[4px] bg-[#1C7D5A] hover:bg-[#123628] text-white text-sm font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition-all disabled:opacity-60"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <FileCheck2 className="w-4 h-4 text-[#EAB33C]" />
+                )}
+                <span>
+                  {isEdit
+                    ? isBangla
+                      ? "আপডেট সম্পন্ন করুন"
+                      : "Update Admission"
+                    : isBangla
+                      ? "ভর্তি সম্পন্ন করুন"
+                      : "Complete Admission"}
+                </span>
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -1259,25 +1260,25 @@ const CreateAdmission = () => {
          ================================================================ */}
       {!initialLoading && (
         <div
-          className="md:hidden fixed left-0 right-0 z-20 px-4 py-2.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 shadow-[0_-6px_22px_rgba(18,54,40,0.08)] flex items-center justify-between gap-3"
+          className="md:hidden fixed left-0 right-0 z-20 px-4 py-2.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 flex items-center gap-2.5"
           style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}
         >
-          <button
-            type="button"
-            onClick={() =>
-              activeStep > 1 ? goToStep(activeStep - 1) : navigate(-1)
-            }
-            className="h-10 px-2.5 rounded-xl text-xs font-extrabold text-[#123628] dark:text-emerald-300 flex items-center gap-0.5 active:scale-95 transition-all cursor-pointer shrink-0"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>{isBangla ? "পূর্ববর্তী" : "Previous"}</span>
-          </button>
+          {activeStep > 1 && (
+            <button
+              type="button"
+              onClick={() => goToStep(activeStep - 1)}
+              className="h-11 px-3.5 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-[#123628] dark:text-emerald-300 flex items-center gap-1 active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>{isBangla ? "পূর্ববর্তী" : "Back"}</span>
+            </button>
+          )}
 
           {activeStep < 3 ? (
             <button
               type="button"
               onClick={handleNextStep}
-              className="flex-1 max-w-[240px] h-10 px-5 rounded-full bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white text-xs font-extrabold shadow-md shadow-[#1C7D5A]/25 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 h-11 px-5 rounded-[4px] bg-[#1C7D5A] hover:bg-[#123628] text-white text-sm font-bold shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>{isBangla ? "পরবর্তী ধাপ" : "Next Step"}</span>
               <ChevronRight className="w-4 h-4" />
@@ -1287,7 +1288,7 @@ const CreateAdmission = () => {
               type="button"
               onClick={() => handleSubmit()}
               disabled={loading}
-              className="flex-1 max-w-[240px] h-10 px-5 rounded-full bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white text-xs font-extrabold shadow-md shadow-[#1C7D5A]/25 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="flex-1 h-11 px-5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-sm font-bold shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

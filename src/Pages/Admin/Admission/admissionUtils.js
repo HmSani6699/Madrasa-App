@@ -104,7 +104,7 @@ export const getInitials = (name, fallback = "S") => {
 
 /** Shared clean white-card input classes aligned with Madrasa Sheba brand theme */
 export const FIELD_INPUT_CLASS =
-  "w-full h-11 px-3.5 bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700 rounded-xl text-sm font-semibold text-fg-main placeholder:text-fg-muted/45 shadow-[0_1px_2px_rgba(18,54,40,0.04)] outline-none focus:border-[#1C7D5A] focus:ring-2 focus:ring-[#1C7D5A]/12 transition-all";
+  "w-full h-11 px-3.5 bg-white dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 rounded-[6px] text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 outline-none focus:border-[#1C7D5A] focus:ring-2 focus:ring-[#1C7D5A]/15 transition-all";
 
 export const FIELD_LABEL_CLASS =
-  "block text-[11px] font-bold text-fg-main/85 dark:text-slate-300 mb-1.5 leading-tight";
+  "block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 leading-tight";

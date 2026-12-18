@@ -29,7 +29,7 @@ import {
   Upload,
   Home,
   Calculator,
-  MoveLeft,
+  ArrowLeft,
 } from "lucide-react";
 import SelectInputField from "../../components/SelectInputField";
 import axiosInstance from "../../api/axiosInstance";
@@ -191,24 +191,56 @@ const StudentList = () => {
   }, [searchTerm, classFilter, sectionFilter]);
 
   return (
-    <div className="animate-in fade-in duration-500 space-y-4 m-4">
-      {/* Mobile-First Header */}
-      <div className="flex flex-col gap-3 w-full">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg sm:text-xl font-black text-fg-main flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center shrink-0">
-              <MoveLeft className="w-5 h-5" />
-            </div>
-            <span className="truncate font-bangla">ছাত্র / ছাত্রী</span>
-          </h1>
+    <div className="animate-in fade-in duration-500 space-y-4 min-h-[calc(100vh-5rem)] bg-white dark:bg-slate-900 rounded-none md:rounded-3xl overflow-x-hidden px-4 pb-6">
+      {/* Clean White App Header with Overlapping Brand Waves */}
+      <header className="sticky top-0 z-20 -mx-4 bg-white dark:bg-slate-900 overflow-hidden">
+        {/* Top Overlapping Brand Wave Design (2 translucent layers of brand primary) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 375 84"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        >
+          <path
+            d="M0,0 L375,0 L375,54 C320,30 265,30 205,58 C145,82 70,22 0,44 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/20"
+          />
+          <path
+            d="M0,0 L375,0 L375,44 C315,72 250,24 170,56 C95,84 40,28 0,58 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/15"
+          />
+        </svg>
+
+        <div className="relative z-10 px-4 pt-7 pb-3.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="পিছনে যান"
+              className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#123628] dark:text-white hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+            </button>
+
+            <h1 className="text-base sm:text-lg font-extrabold text-[#123628] dark:text-white tracking-tight truncate leading-tight font-bangla">
+              ছাত্র / ছাত্রী
+            </h1>
+          </div>
 
           <Link to="/admin/admission/create" className="shrink-0">
-            <button className="px-3.5 py-2 bg-[#1C7D5A] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform">
+            <button
+              type="button"
+              className="px-3.5 py-2 bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold rounded-[4px] cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
+            >
               <Plus className="w-4 h-4" />
               <span>Add</span>
             </button>
           </Link>
         </div>
+      </header>
+
+      {/* Search & Filter */}
+      <div className="flex flex-col gap-3 w-full">
 
         <div className="flex items-center gap-2.5">
           <div className="relative flex-1">
@@ -218,14 +250,14 @@ const StudentList = () => {
               placeholder="নাম বা Student ID দিয়ে খুঁজুন..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border text-fg-main rounded-xl text-sm outline-none focus:border-[#1C7D5A] transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border text-fg-main rounded-full text-sm outline-none focus:border-[#1C7D5A] transition-all"
             />
           </div>
 
           <div className="relative shrink-0">
             <button
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className="px-3.5 py-2.5 bg-surface rounded-xl border border-border cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-fg-main active:scale-95"
+              className="px-3.5 py-2.5 bg-surface rounded-[4px] border border-border cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-fg-main active:scale-95"
             >
               <Filter className="h-4 w-4 text-[#1C7D5A]" />
               <span>Filter</span>
@@ -264,14 +296,14 @@ const StudentList = () => {
                 <div className="flex items-end justify-end gap-3 mt-2">
                   <button
                     onClick={resetFilters}
-                    className="px-4 py-2 bg-rose-50 rounded-xl cursor-pointer text-rose-600 text-xs font-bold"
+                    className="px-4 py-2 bg-rose-50 rounded-[4px] cursor-pointer text-rose-600 text-xs font-bold"
                   >
                     Reset
                   </button>
 
                   <button
                     onClick={applyFilters}
-                    className="px-4 py-2 bg-[#1C7D5A] text-white rounded-xl cursor-pointer text-xs font-bold"
+                    className="px-4 py-2 bg-[#1C7D5A] text-white rounded-[4px] cursor-pointer text-xs font-bold"
                   >
                     Apply
                   </button>
@@ -310,7 +342,7 @@ const StudentList = () => {
         ].map((stat, idx) => (
           <div
             key={idx}
-            className="bg-surface border border-border rounded-2xl p-3 sm:p-5 flex items-center justify-between shadow-xs"
+            className="bg-surface border border-border rounded-[4px] p-3 sm:p-5 flex items-center justify-between shadow-xs"
           >
             <div className="min-w-0">
               <p className="text-lg sm:text-2xl font-black text-fg-main">{stat.value}</p>
@@ -354,9 +386,9 @@ const StudentList = () => {
                       onClick={() => handleAction("View Profile", student)}
                       className="flex items-center gap-3 min-w-0 cursor-pointer"
                     >
-                      <div className="w-11 h-11 rounded-2xl overflow-hidden bg-[#1C7D5A]/10 flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-full overflow-hidden bg-[#1C7D5A]/10 flex items-center justify-center shrink-0">
                         {student.photo ? (
-                          <img src={student.photo} alt={student.firstName} className="w-full h-full object-cover" />
+                          <img src={student.photo} alt={student.firstName} className="w-full h-full object-cover rounded-full" />
                         ) : (
                           <User className="w-5 h-5 text-[#1C7D5A]" />
                         )}

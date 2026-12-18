@@ -52,7 +52,7 @@ const GuardianStep = ({
                   ? "নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..."
                   : "Search by name or phone..."
               }
-              className="w-full h-11 pl-10 pr-8 bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700 rounded-xl text-sm font-semibold text-fg-main placeholder:text-fg-muted/50 shadow-[0_1px_2px_rgba(18,54,40,0.04)] outline-none focus:border-[#1C7D5A] transition-all"
+              className="w-full h-11 pl-10 pr-8 bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700 rounded-full text-sm font-semibold text-fg-main placeholder:text-fg-muted/50 shadow-[0_1px_2px_rgba(18,54,40,0.04)] outline-none focus:border-[#1C7D5A] transition-all"
             />
             {guardianSearchTerm && (
               <button
@@ -72,7 +72,7 @@ const GuardianStep = ({
               if (guardianId) onClearGuardian();
               setGuardianMode("form");
             }}
-            className="h-11 px-3.5 rounded-xl bg-[#123628] hover:bg-[#1C7D5A] text-white text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0 active:scale-95 transition-all"
+            className="h-11 px-3.5 rounded-[4px] bg-[#123628] hover:bg-[#1C7D5A] text-white text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0 active:scale-95 transition-all"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>{isBangla ? "নতুন অভিভাবক" : "New Guardian"}</span>
@@ -114,21 +114,20 @@ const GuardianStep = ({
               return (
                 <div
                   key={g._id}
-                  className={`rounded-2xl bg-white dark:bg-slate-800/95 border p-2.5 sm:p-3 shadow-[0_1px_4px_rgba(18,54,40,0.05)] flex items-center justify-between gap-3 transition-all ${
-                    isSelected
-                      ? "border-[#1C7D5A] ring-2 ring-[#1C7D5A]/15"
-                      : "border-slate-200/80 dark:border-slate-700 hover:border-[#1C7D5A]/45"
-                  }`}
+                  className={`rounded-[4px] bg-white dark:bg-slate-800/95 border p-2.5 sm:p-3 shadow-[0_1px_4px_rgba(18,54,40,0.05)] flex items-center justify-between gap-3 transition-all ${isSelected
+                    ? "border-[#1C7D5A] ring-2 ring-[#1C7D5A]/15"
+                    : "border-slate-200/80 dark:border-slate-700 hover:border-[#1C7D5A]/45"
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     {avatar ? (
                       <img
                         src={avatar}
                         alt={g.fatherName || "Guardian"}
-                        className="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                        className="w-11 h-11 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-xl bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300 font-extrabold text-sm flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-full bg-[#e8f5f0] dark:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300 font-extrabold text-sm flex items-center justify-center shrink-0">
                         {getInitials(g.fatherName, "G")}
                       </div>
                     )}
@@ -155,11 +154,10 @@ const GuardianStep = ({
                   <button
                     type="button"
                     onClick={() => onSelectGuardian(g)}
-                    className={`px-3 py-2 rounded-xl text-[11px] font-extrabold whitespace-nowrap cursor-pointer shrink-0 active:scale-95 transition-all flex items-center gap-1 ${
-                      isSelected
-                        ? "bg-[#EAB33C] text-[#123628] shadow-xs"
-                        : "bg-[#1C7D5A] hover:bg-[#123628] text-white shadow-xs"
-                    }`}
+                    className={`px-3 py-2 rounded-[4px] text-[11px] font-extrabold whitespace-nowrap cursor-pointer shrink-0 active:scale-95 transition-all flex items-center gap-1 ${isSelected
+                      ? "bg-[#EAB33C] text-[#123628] shadow-xs"
+                      : "bg-[#1C7D5A] hover:bg-[#123628] text-white shadow-xs"
+                      }`}
                   >
                     {isSelected && <Check className="w-3.5 h-3.5" />}
                     <span>
@@ -247,7 +245,7 @@ const GuardianStep = ({
                 <button
                   type="button"
                   onClick={() => setGuardianMode("search")}
-                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#1C7D5A]/30 text-[#1C7D5A] dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer hover:bg-[#e8f5f0] transition-colors"
+                  className="px-3 py-2 rounded-[4px] bg-white dark:bg-slate-800 border border-[#1C7D5A]/30 text-[#1C7D5A] dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer hover:bg-[#e8f5f0] transition-colors"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>

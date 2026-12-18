@@ -19,9 +19,8 @@ const SelectInputField = ({
         required={required || false}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className={`w-full px-3.5 py-3 sm:py-2.5 text-base sm:text-sm ${
-          bgColor || "bg-white dark:bg-slate-800/80"
-        } border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-[#1C7D5A]/20 focus:border-[#1C7D5A] transition-all`}
+        className={`w-full px-3.5 py-2 text-base sm:text-sm ${bgColor || "bg-white dark:bg-slate-800/80"
+          } border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-[4px] outline-none focus:ring-2 focus:ring-[#1C7D5A]/20 focus:border-[#1C7D5A] transition-all`}
       >
         <option value="">--Select--</option>
 

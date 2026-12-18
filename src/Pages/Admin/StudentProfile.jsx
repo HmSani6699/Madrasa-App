@@ -10,7 +10,7 @@ import {
   Mail,
   MapPin,
   Calendar,
-  ChevronLeft,
+  ArrowLeft,
   Printer,
   Edit2,
   CheckCircle2,
@@ -320,26 +320,61 @@ const AvatarImage = ({ src, alt, fallbackText, className = "" }) => {
 };
 
 const ProfileSkeleton = () => (
-  <div className="space-y-5 animate-pulse">
-    <div className="flex items-center justify-between">
+  <div className="max-w-6xl mx-auto bg-white dark:bg-slate-900 md:rounded-2xl md:border md:border-slate-200/80 md:dark:border-slate-800 md:shadow-xs animate-pulse">
+    {/* Header skeleton */}
+    <div className="px-4 sm:px-6 pt-7 pb-4 md:py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800" />
+        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800" />
         <div className="space-y-2">
-          <div className="h-5 w-40 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          <div className="h-3 w-24 rounded-md bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-36 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-3 w-24 rounded bg-slate-100 dark:bg-slate-800/70" />
         </div>
       </div>
-      <div className="flex gap-2">
-        <div className="h-10 w-24 rounded-xl bg-slate-200 dark:bg-slate-800" />
-        <div className="h-10 w-24 rounded-xl bg-slate-200 dark:bg-slate-800" />
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800" />
+        <div className="h-9 w-20 rounded-lg bg-slate-200 dark:bg-slate-800" />
       </div>
     </div>
 
-    <div className="h-64 rounded-3xl bg-emerald-900/20 dark:bg-slate-800/80" />
-    <div className="h-12 rounded-2xl bg-slate-200 dark:bg-slate-800 w-full max-w-2xl" />
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div className="h-64 rounded-3xl bg-slate-200 dark:bg-slate-800" />
-      <div className="h-64 rounded-3xl bg-slate-200 dark:bg-slate-800" />
+    {/* Identity skeleton */}
+    <div className="px-4 sm:px-6 py-6 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-200 dark:bg-slate-800 shrink-0" />
+          <div className="space-y-2.5">
+            <div className="h-6 w-48 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-3.5 w-60 rounded bg-slate-100 dark:bg-slate-800/70" />
+            <div className="flex gap-2">
+              <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
+              <div className="h-5 w-20 rounded-full bg-slate-100 dark:bg-slate-800" />
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <div className="h-9 w-24 rounded-lg bg-slate-200 dark:bg-slate-800" />
+          <div className="h-9 w-24 rounded-lg bg-slate-100 dark:bg-slate-800" />
+        </div>
+      </div>
+
+      {/* KPI strip skeleton */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="h-20 rounded-xl bg-slate-100 dark:bg-slate-800/70" />
+        ))}
+      </div>
+    </div>
+
+    {/* Tabs skeleton */}
+    <div className="px-4 sm:px-6 border-b border-slate-200 dark:border-slate-800 flex gap-6 pb-3">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <div key={n} className="h-4 w-20 rounded bg-slate-200 dark:bg-slate-800" />
+      ))}
+    </div>
+
+    {/* Content skeleton */}
+    <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="lg:col-span-2 h-72 rounded-xl bg-slate-100 dark:bg-slate-800/60" />
+      <div className="h-72 rounded-xl bg-slate-100 dark:bg-slate-800/60" />
     </div>
   </div>
 );
@@ -470,30 +505,30 @@ const StudentProfile = () => {
 
   if (!student) {
     return (
-      <div className="bg-surface border border-border rounded-3xl p-8 sm:p-12 text-center max-w-lg mx-auto my-8 shadow-sm space-y-4">
-        <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
-          <AlertCircle className="w-8 h-8" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 sm:p-12 text-center max-w-lg mx-auto my-8 shadow-xs space-y-4 font-bangla">
+        <div className="w-14 h-14 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
+          <AlertCircle className="w-7 h-7" />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-xl font-black text-fg-main font-bangla">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#123628] dark:text-white">
             শিক্ষার্থীর প্রোফাইল পাওয়া যায়নি
           </h2>
-          <p className="text-xs sm:text-sm text-fg-muted font-bangla">
+          <p className="text-xs sm:text-sm text-fg-muted leading-relaxed">
             প্রদত্ত আইডি ({id}) অনুযায়ী কোনো শিক্ষার্থীর রেকর্ড পাওয়া যায়নি অথবা মুছে ফেলা হয়েছে।
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
           <button
             type="button"
             onClick={() => fetchStudentProfile(true)}
-            className="px-5 py-2.5 rounded-xl border border-border bg-background text-fg-main text-xs font-bold flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-fg-main text-xs font-bold flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700/70 active:scale-95 transition-all cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             পুনরায় চেষ্টা করুন
           </button>
           <Link
             to="/admin/student/list"
-            className="px-5 py-2.5 rounded-xl bg-[#1C7D5A] text-white text-xs font-bold shadow-sm hover:bg-[#166548] active:scale-95 transition-all"
+            className="px-4 py-2 rounded-lg bg-[#1C7D5A] text-white text-xs font-bold shadow-xs hover:bg-[#123628] active:scale-95 transition-all"
           >
             শিক্ষার্থী তালিকায় ফিরুন
           </Link>
@@ -527,158 +562,195 @@ const StudentProfile = () => {
   const ageLabel = calculateAgeLabel(student.dateOfBirth);
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-500 font-bangla">
-      {/* 1. App-Friendly Sticky Header Bar */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={() => navigate("/admin/student/list")}
-            aria-label="Back to Student List"
-            className="w-10 h-10 rounded-2xl bg-surface border border-border flex items-center justify-center text-fg-main hover:border-[#1C7D5A]/40 active:scale-95 transition-all shadow-xs shrink-0 cursor-pointer no-print"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-black text-fg-main tracking-tight truncate">
-              শিক্ষার্থীর প্রোফাইল
-            </h1>
+    <div className="max-w-6xl mx-auto bg-white dark:bg-slate-900 md:rounded-2xl md:border md:border-slate-200/80 md:dark:border-slate-800 md:shadow-xs min-h-[calc(100vh-5rem)] animate-in fade-in duration-300 font-bangla pb-8">
+      {/* 1. Clean White App Header with Overlapping Brand Waves */}
+      <header className="sticky top-0 z-20 bg-white dark:bg-slate-900 md:rounded-t-2xl border-b border-slate-100 dark:border-slate-800/80 overflow-hidden">
+        {/* Top Overlapping Brand Wave Design (2 translucent layers of brand primary) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 375 84"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        >
+          <path
+            d="M0,0 L375,0 L375,54 C320,30 265,30 205,58 C145,82 70,22 0,44 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/20"
+          />
+          <path
+            d="M0,0 L375,0 L375,44 C315,72 250,24 170,56 C95,84 40,28 0,58 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/15"
+          />
+        </svg>
+
+        <div className="relative z-10 px-4 sm:px-6 pt-7 pb-3.5 md:py-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => handleCopy(student.studentCode, "studentId", "Student ID")}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-fg-muted hover:text-[#1C7D5A] transition-colors cursor-pointer"
+              onClick={() => navigate("/admin/student/list")}
+              aria-label="Back to Student List"
+              className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#123628] dark:text-white hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer shrink-0 no-print"
             >
-              <span>ID: {student.studentCode}</span>
-              {copiedKey === "studentId" ? (
-                <Check className="w-3 h-3 text-emerald-500" />
-              ) : (
-                <Copy className="w-3 h-3 opacity-70" />
-              )}
+              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+            </button>
+
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#123628] dark:text-white tracking-tight truncate leading-tight">
+                শিক্ষার্থীর প্রোফাইল
+              </h1>
+              <button
+                type="button"
+                onClick={() => handleCopy(student.studentCode, "studentId", "Student ID")}
+                title="Student ID কপি করুন"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1C7D5A] dark:text-emerald-300 hover:opacity-80 active:scale-95 transition-all cursor-pointer mt-0.5 max-w-full"
+              >
+                <span className="truncate">ID: {student.studentCode}</span>
+                {copiedKey === "studentId" ? (
+                  <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                ) : (
+                  <Copy className="w-3 h-3 opacity-75 shrink-0" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0 no-print">
+            <button
+              type="button"
+              onClick={() => fetchStudentProfile(true)}
+              aria-label="Refresh profile"
+              title="তথ্য রিফ্রেশ করুন"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#123628]/80 dark:text-slate-200 hover:text-[#1C7D5A] hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-[#1C7D5A]" : ""}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label="Print profile"
+              title="প্রিন্ট করুন"
+              className="hidden sm:flex w-9 h-9 rounded-full items-center justify-center text-[#123628]/80 dark:text-slate-200 hover:text-[#1C7D5A] hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowEditModal(true)}
+              aria-label="Edit profile"
+              title="তথ্য সম্পাদনা করুন"
+              className="flex items-center gap-1.5 h-8 sm:h-9 px-3 sm:px-3.5 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+              <span>এডিট</span>
             </button>
           </div>
         </div>
+      </header>
 
-        <div className="flex items-center gap-2 shrink-0 no-print">
-          <button
-            type="button"
-            onClick={() => fetchStudentProfile(true)}
-            aria-label="Refresh profile"
-            title="তথ্য রিফ্রেশ করুন"
-            className="w-10 h-10 rounded-2xl bg-surface border border-border flex items-center justify-center text-fg-muted hover:text-[#1C7D5A] active:scale-95 transition-all cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-[#1C7D5A]" : ""}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            aria-label="Print profile"
-            title="প্রিন্ট করুন"
-            className="hidden sm:flex w-10 h-10 rounded-2xl bg-surface border border-border items-center justify-center text-fg-muted hover:text-[#1C7D5A] active:scale-95 transition-all cursor-pointer"
-          >
-            <Printer className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowEditModal(true)}
-            className="flex items-center gap-1.5 px-3.5 sm:px-4 h-10 rounded-2xl bg-[#1C7D5A] hover:bg-[#156347] text-white text-xs sm:text-sm font-bold shadow-sm active:scale-95 transition-all cursor-pointer"
-          >
-            <Edit2 className="w-3.5 h-3.5" />
-
-          </button>
-        </div>
-      </div>
-
-      {/* 2. Native Emerald Hero Card */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] text-white p-5 sm:p-7 shadow-xl shadow-emerald-950/15 overflow-hidden">
-        {/* Decorative ambient glows */}
-        <div className="absolute -right-14 -top-14 w-48 h-48 rounded-full bg-[#EAB33C]/15 blur-2xl pointer-events-none" />
-        <div className="absolute -left-12 -bottom-16 w-44 h-44 rounded-full bg-emerald-300/10 blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      {/* 2. Clean Identity Summary Section */}
+      <section className="px-4 sm:px-6 pt-5 pb-5 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Avatar + Primary Identity */}
-          <div className="flex flex-col sm:flex-row items-center sm:items-start lg:items-center gap-4 sm:gap-5 text-center sm:text-left">
+          <div className="flex items-center gap-4 min-w-0">
             <div className="relative shrink-0">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-white/25 bg-white/10 shadow-2xl overflow-hidden backdrop-blur-sm">
+              <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full border-2 border-[#1C7D5A]/20 bg-[#1C7D5A]/5 overflow-hidden">
                 <AvatarImage
                   src={student.photo}
                   alt={student.fullName}
                   fallbackText={getInitials(student.fullName)}
-                  className="w-full h-full text-2xl sm:text-3xl text-[#EAB33C] bg-white/10"
+                  className="w-full h-full text-xl sm:text-2xl text-[#1C7D5A] bg-[#1C7D5A]/8"
                 />
               </div>
               <span
                 title={isActive ? "সক্রিয় শিক্ষার্থী" : "নিষ্ক্রিয় শিক্ষার্থী"}
-                className={`absolute -bottom-1 -right-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 border-[#0f3d2e] shadow-md ${isActive ? "bg-emerald-400 text-[#022c22]" : "bg-rose-500 text-white"
+                className={`absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full border-2 border-white dark:border-slate-900 ${isActive ? "bg-emerald-500" : "bg-rose-500"
                   }`}
-              >
-                {isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}
-              </span>
+              />
             </div>
 
-            <div className="space-y-2 min-w-0">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/15 text-[11px] font-bold text-emerald-100">
-                  শিক্ষাবর্ষ {student.academicYear}
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#123628] dark:text-white tracking-tight leading-tight truncate">
+                  {student.fullName}
+                </h2>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive
+                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                    : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+                    }`}
+                >
+                  {isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}
                 </span>
-                {student.bloodGroup && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-300/30 text-[11px] font-bold text-rose-100">
-                    <Droplets className="w-3 h-3" />
-                    {student.bloodGroup}
-                  </span>
-                )}
-                {isBoarding && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAB33C]/20 border border-[#EAB33C]/40 text-[11px] font-bold text-[#FDE68A]">
-                    <Utensils className="w-3 h-3" />
-                    {student.boarding?.residential_type === "Lillah" ? "লিল্লাহ বোর্ডিং" : "আবাসিক"}
-                  </span>
-                )}
-                {isTransport && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/30 text-[11px] font-bold text-sky-100">
-                    <Bus className="w-3 h-3" />
-                    ট্রান্সপোর্ট
-                  </span>
-                )}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-                {student.fullName}
-              </h2>
-
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs sm:text-sm font-semibold text-emerald-100/90">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
-                  <GraduationCap className="w-4 h-4 text-[#EAB33C]" />
+                  <GraduationCap className="w-4 h-4 text-[#1C7D5A] shrink-0" />
                   {student.className}
                   {student.sectionName ? ` (${student.sectionName})` : ""}
                 </span>
-                <span className="opacity-40 hidden sm:inline">•</span>
-                <span>রোল নং: {student.rollNo}</span>
+                <span className="text-slate-300 dark:text-slate-600">•</span>
+                <span>রোল {student.rollNo}</span>
+                <span className="text-slate-300 dark:text-slate-600">•</span>
+                <span>{student.academicYear}</span>
                 {ageLabel && (
                   <>
-                    <span className="opacity-40 hidden sm:inline">•</span>
-                    <span>বয়স: {ageLabel}</span>
+                    <span className="text-slate-300 dark:text-slate-600">•</span>
+                    <span>{ageLabel}</span>
                   </>
                 )}
               </div>
+
+              {(student.bloodGroup || isBoarding || isTransport) && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {student.bloodGroup && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-300 text-[11px] font-semibold">
+                      <Droplets className="w-3 h-3" />
+                      {student.bloodGroup}
+                    </span>
+                  )}
+                  {isBoarding && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+                      <Utensils className="w-3 h-3" />
+                      {student.boarding?.residential_type === "Lillah" ? "লিল্লাহ বোর্ডিং" : "আবাসিক"}
+                    </span>
+                  )}
+                  {isTransport && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 text-[11px] font-semibold">
+                      <Bus className="w-3 h-3" />
+                      ট্রান্সপোর্ট
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* App-style Quick Action Cluster */}
-          <div className="grid grid-cols-4 sm:flex items-center gap-2 sm:gap-2.5 shrink-0 no-print">
+          {/* Clean Quick Actions */}
+          <div className="flex items-center gap-2 shrink-0 no-print">
+            <button
+              type="button"
+              onClick={() => navigate("/admin/accounting/fees/collect")}
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold transition-colors active:scale-95 cursor-pointer"
+            >
+              <Wallet className="w-4 h-4" />
+              <span>ফি আদায়</span>
+            </button>
+
             {primaryPhone ? (
               <a
                 href={`tel:${primaryPhone}`}
-                className="flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-[11px] sm:text-xs font-bold active:scale-95 transition-all"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1C7D5A]/40 hover:text-[#1C7D5A] text-[#123628] dark:text-slate-100 text-xs sm:text-sm font-bold transition-colors active:scale-95"
               >
-                <Phone className="w-4 h-4 text-[#EAB33C]" />
+                <Phone className="w-4 h-4 text-[#1C7D5A]" />
                 <span>কল</span>
               </a>
             ) : (
               <button
                 type="button"
                 disabled
-                className="flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-white/40 text-[11px] sm:text-xs font-bold cursor-not-allowed"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-400 text-xs sm:text-sm font-bold cursor-not-allowed"
               >
                 <Phone className="w-4 h-4" />
                 <span>কল</span>
@@ -687,168 +759,167 @@ const StudentProfile = () => {
 
             <button
               type="button"
-              onClick={() => navigate("/admin/accounting/fees/collect")}
-              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl bg-[#EAB33C] hover:bg-[#d9a22e] text-[#123628] text-[11px] sm:text-xs font-extrabold shadow-md active:scale-95 transition-all cursor-pointer"
-            >
-              <Wallet className="w-4 h-4" />
-              <span>ফি আদায়</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setShowIdCardModal(true)}
-              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-[11px] sm:text-xs font-bold active:scale-95 transition-all cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1C7D5A]/40 hover:text-[#1C7D5A] text-[#123628] dark:text-slate-100 text-xs sm:text-sm font-bold transition-colors active:scale-95 cursor-pointer"
             >
-              <CreditCard className="w-4 h-4 text-emerald-200" />
-              <span>কার্ড</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowEditModal(true)}
-              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-[11px] sm:text-xs font-bold active:scale-95 transition-all cursor-pointer"
-            >
-              <Edit2 className="w-4 h-4 text-emerald-200" />
-              <span>আপডেট</span>
+              <CreditCard className="w-4 h-4 text-[#1C7D5A]" />
+              <span>আইডি কার্ড</span>
             </button>
           </div>
         </div>
 
-        {/* 4 Glass KPI Summary Strip */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5 pt-5 border-t border-white/15">
-          <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 p-3 sm:p-3.5">
-            <p className="text-[11px] font-medium text-emerald-100/80">উপস্থিতি হার</p>
-            <div className="flex items-baseline justify-between mt-1">
-              <p className="text-lg sm:text-xl font-black text-white">
+        {/* Clean 4-Metric Hairline Summary Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 overflow-hidden">
+          <div className="p-3.5 sm:p-4 border-b border-r sm:border-b-0 border-slate-200/80 dark:border-slate-800">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              উপস্থিতি হার
+            </p>
+            <div className="flex items-baseline gap-2 mt-1">
+              <p className="text-lg sm:text-xl font-extrabold text-[#123628] dark:text-white">
                 {student.academic.attendance}%
               </p>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">
+              <span
+                className={`text-[10px] font-bold ${student.academic.attendance >= 80
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-amber-600 dark:text-amber-400"
+                  }`}
+              >
                 {student.academic.attendance >= 80 ? "ভালো" : "নজর দিন"}
               </span>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 p-3 sm:p-3.5">
-            <p className="text-[11px] font-medium text-emerald-100/80">একাডেমিক মান</p>
-            <div className="flex items-baseline justify-between mt-1">
-              <p className="text-lg sm:text-xl font-black text-white">
+          <div className="p-3.5 sm:p-4 border-b sm:border-b-0 sm:border-r border-slate-200/80 dark:border-slate-800">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              একাডেমিক মান
+            </p>
+            <div className="flex items-baseline gap-2 mt-1">
+              <p className="text-lg sm:text-xl font-extrabold text-[#123628] dark:text-white">
                 {student.academic.avgGrade}
               </p>
-              <span className="text-[10px] font-bold text-[#FDE68A]">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 GPA {student.academic.lastGPA}
               </span>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 p-3 sm:p-3.5">
-            <p className="text-[11px] font-medium text-emerald-100/80">মোট পরিশোধিত</p>
-            <p className="text-lg sm:text-xl font-black text-emerald-200 mt-1">
+          <div className="p-3.5 sm:p-4 border-r border-slate-200/80 dark:border-slate-800">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              মোট পরিশোধিত
+            </p>
+            <p className="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">
               {formatBDT(student.financial.paidFees)}
             </p>
           </div>
 
-          <div
+          <button
+            type="button"
             onClick={() => setActiveTab("financial")}
-            className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 p-3 sm:p-3.5 cursor-pointer transition-colors"
+            className="p-3.5 sm:p-4 text-left hover:bg-white dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
           >
-            <p className="text-[11px] font-medium text-emerald-100/80">বর্তমান বকেয়া</p>
-            <div className="flex items-baseline justify-between mt-1">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              বর্তমান বকেয়া
+            </p>
+            <div className="flex items-baseline gap-2 mt-1">
               <p
-                className={`text-lg sm:text-xl font-black ${student.financial.pendingFees > 0 ? "text-rose-200" : "text-emerald-200"
+                className={`text-lg sm:text-xl font-extrabold ${student.financial.pendingFees > 0
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-emerald-700 dark:text-emerald-400"
                   }`}
               >
                 {formatBDT(student.financial.pendingFees)}
               </p>
-              <span className="text-[10px] font-bold text-white/75">
-                {student.financial.pendingFees > 0 ? "বকেয়া" : "পরিশোধিত"}
+              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                {student.financial.pendingFees > 0 ? "বকেয়া" : "ক্লিয়ার"}
               </span>
             </div>
-          </div>
+          </button>
         </div>
       </section>
 
-      {/* 3. Smooth Horizontal-Scrollable Pill Tabs */}
-      <div className="sticky top-2 md:top-[78px] z-20 no-print">
-        <div className="bg-surface/90 backdrop-blur-md border border-border rounded-2xl p-1.5 shadow-sm overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-1.5 min-w-max sm:justify-center">
-            {tabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${active
-                    ? "bg-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20"
-                    : "text-fg-muted hover:text-fg-main hover:bg-slate-100 dark:hover:bg-slate-800/70"
-                    }`}
-                >
-                  <tab.icon className="w-4 h-4 shrink-0" />
-                  <span>{tab.label}</span>
-                  {tab.badge && (
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black ${active
-                        ? "bg-white/20 text-white"
-                        : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                        }`}
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
-                  {typeof tab.count === "number" && (
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${active
-                        ? "bg-white/20 text-white"
-                        : "bg-slate-200/70 dark:bg-slate-700 text-fg-muted"
-                        }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+      {/* 3. Clean Underline Tabs */}
+      <nav
+        aria-label="Profile sections"
+        className="border-y border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-6 overflow-x-auto no-scrollbar no-print"
+      >
+        <div className="flex items-center gap-1 sm:gap-2 min-w-max">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex items-center gap-2 px-3 py-3 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px ${active
+                  ? "border-[#1C7D5A] text-[#1C7D5A] dark:text-emerald-400"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#123628] dark:hover:text-white"
+                  }`}
+              >
+                <tab.icon className="w-4 h-4 shrink-0" />
+                <span>{tab.label}</span>
+                {tab.badge && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${active
+                      ? "bg-rose-50 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300"
+                      : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
+                      }`}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
+                {typeof tab.count === "number" && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${active
+                      ? "bg-[#1C7D5A]/10 text-[#1C7D5A] dark:bg-emerald-500/20 dark:text-emerald-300"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                      }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </nav>
 
       {/* 4. Tab Content Panels */}
-      <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <div className="p-4 sm:p-6 animate-in fade-in duration-200">
         {/* TAB: OVERVIEW (এক নজরে) */}
         {activeTab === "overview" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div className="lg:col-span-2 space-y-5">
               {/* Quick Highlights */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-surface border border-border rounded-3xl p-5 shadow-xs flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/12 text-[#1C7D5A] dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <TrendingUp className="w-6 h-6" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-lg bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <TrendingUp className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold text-fg-muted uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                       সর্বশেষ পরীক্ষা
                     </p>
-                    <p className="text-base font-black text-fg-main truncate">
+                    <p className="text-sm sm:text-base font-bold text-[#123628] dark:text-white truncate">
                       {student.academic.lastExam}
                     </p>
-                    <p className="text-xs font-semibold text-[#1C7D5A] dark:text-emerald-400">
+                    <p className="text-xs font-medium text-[#1C7D5A] dark:text-emerald-400">
                       GPA {student.academic.lastGPA} • গ্রেড {student.academic.avgGrade}
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-surface border border-border rounded-3xl p-5 shadow-xs flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                    <Calendar className="w-6 h-6" />
+                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <Calendar className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold text-fg-muted uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                       ভর্তির তারিখ
                     </p>
-                    <p className="text-base font-black text-fg-main truncate">
+                    <p className="text-sm sm:text-base font-bold text-[#123628] dark:text-white truncate">
                       {formatDisplayDate(student.admissionDate)}
                     </p>
-                    <p className="text-xs font-semibold text-fg-muted">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       শিক্ষাবর্ষ: {student.academicYear}
                     </p>
                   </div>
@@ -856,143 +927,165 @@ const StudentProfile = () => {
               </div>
 
               {/* Marks Distribution */}
-              <div className="bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-xs">
-                <div className="flex items-center justify-between mb-5">
-                  <h3 className="text-base sm:text-lg font-black text-fg-main flex items-center gap-2">
-                    <Award className="w-5 h-5 text-[#1C7D5A]" />
+              <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white flex items-center gap-2">
+                    <Award className="w-4 h-4 text-[#1C7D5A]" />
                     বিষয়ভিত্তিক নম্বর ও প্রগতি
                   </h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab("academic")}
-                    className="text-xs font-bold text-[#1C7D5A] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#1C7D5A] dark:text-emerald-400 hover:underline cursor-pointer"
                   >
-                    বিস্তারিত দেখুন
+                    বিস্তারিত
                   </button>
                 </div>
 
-                {student.academic.marks.length > 0 ? (
-                  <div className="space-y-4">
-                    {student.academic.marks.map((m, i) => {
-                      const score = Math.min(100, Math.max(0, Number(m.marks) || 0));
-                      return (
-                        <div key={i} className="space-y-1.5">
-                          <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
-                            <span className="text-fg-main">{m.subject}</span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[#1C7D5A] dark:text-emerald-400">
-                                {score}/100
+                <div className="p-4 sm:p-5">
+                  {student.academic.marks.length > 0 ? (
+                    <div className="space-y-4">
+                      {student.academic.marks.map((m, i) => {
+                        const score = Math.min(100, Math.max(0, Number(m.marks) || 0));
+                        return (
+                          <div key={i} className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs sm:text-sm">
+                              <span className="font-semibold text-[#123628] dark:text-slate-100">
+                                {m.subject}
                               </span>
-                              {m.grade && (
-                                <span className="px-2 py-0.5 rounded-md bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 text-[10px] font-black">
-                                  {m.grade}
+                              <div className="flex items-center gap-2">
+                                <span className="font-semibold text-slate-600 dark:text-slate-300">
+                                  {score}/100
                                 </span>
-                              )}
+                                {m.grade && (
+                                  <span className="px-2 py-0.5 rounded bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 text-[10px] font-bold">
+                                    {m.grade}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-[#1C7D5A] rounded-full transition-all duration-700"
+                                style={{ width: `${score}%` }}
+                              />
                             </div>
                           </div>
-                          <div className="h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-gradient-to-r from-emerald-400 to-[#1C7D5A] rounded-full transition-all duration-700"
-                              style={{ width: `${score}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="py-8 text-center rounded-2xl bg-background border border-dashed border-border">
-                    <BookOpen className="w-8 h-8 text-fg-muted/40 mx-auto mb-2" />
-                    <p className="text-xs sm:text-sm font-bold text-fg-muted">
-                      এখনো কোনো পরীক্ষার নম্বর যুক্ত হয়নি
-                    </p>
-                  </div>
-                )}
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="py-8 text-center rounded-lg bg-slate-50/70 dark:bg-slate-800/30 border border-dashed border-slate-200 dark:border-slate-700">
+                      <BookOpen className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                      <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                        এখনো কোনো পরীক্ষার নম্বর যুক্ত হয়নি
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Boarding, Transport & Internal Note */}
               {(isBoarding || isTransport || student.note) && (
-                <div className="bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
-                  <h3 className="text-base font-black text-fg-main flex items-center gap-2">
-                    <Building2 className="w-5 h-5 text-[#1C7D5A]" />
-                    সুবিধা ও প্রশাসনিক নোট
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {isBoarding && (
-                      <div className="p-4 rounded-2xl bg-amber-500/8 border border-amber-500/20 space-y-1">
-                        <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-xs">
-                          <Utensils className="w-4 h-4" />
-                          <span>আবাসিক / বোর্ডিং</span>
-                        </div>
-                        <p className="text-sm font-black text-fg-main">
-                          {student.boarding?.residential_type || "আবাসিক"}
-                          {student.boarding?.monthly_fee
-                            ? ` • ${formatBDT(student.boarding.monthly_fee)}/মাস`
-                            : ""}
-                        </p>
+                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+                  <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+                    <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-[#1C7D5A]" />
+                      সুবিধা ও প্রশাসনিক নোট
+                    </h3>
+                  </div>
+                  <div className="p-4 sm:p-5 space-y-3">
+                    {(isBoarding || isTransport) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {isBoarding && (
+                          <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+                            <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-semibold text-xs">
+                              <Utensils className="w-3.5 h-3.5" />
+                              <span>আবাসিক / বোর্ডিং</span>
+                            </div>
+                            <p className="text-sm font-bold text-[#123628] dark:text-white">
+                              {student.boarding?.residential_type || "আবাসিক"}
+                              {student.boarding?.monthly_fee
+                                ? ` • ${formatBDT(student.boarding.monthly_fee)}/মাস`
+                                : ""}
+                            </p>
+                          </div>
+                        )}
+                        {isTransport && (
+                          <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+                            <div className="flex items-center gap-1.5 text-sky-700 dark:text-sky-300 font-semibold text-xs">
+                              <Bus className="w-3.5 h-3.5" />
+                              <span>যাতায়াত (ট্রান্সপোর্ট)</span>
+                            </div>
+                            <p className="text-sm font-bold text-[#123628] dark:text-white">
+                              {student.transport?.route || "রুট নির্ধারিত"}
+                              {student.transport?.stoppage ? ` (${student.transport.stoppage})` : ""}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     )}
-                    {isTransport && (
-                      <div className="p-4 rounded-2xl bg-sky-500/8 border border-sky-500/20 space-y-1">
-                        <div className="flex items-center gap-2 text-sky-700 dark:text-sky-300 font-bold text-xs">
-                          <Bus className="w-4 h-4" />
-                          <span>যাতায়াত (ট্রান্সপোর্ট)</span>
-                        </div>
-                        <p className="text-sm font-black text-fg-main">
-                          {student.transport?.route || "রুট নির্ধারিত"}
-                          {student.transport?.stoppage ? ` (${student.transport.stoppage})` : ""}
-                        </p>
+                    {student.note && (
+                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <span className="font-bold text-[#123628] dark:text-white block mb-1">
+                          অভ্যন্তরীণ নোট
+                        </span>
+                        {student.note}
                       </div>
                     )}
                   </div>
-                  {student.note && (
-                    <div className="p-4 rounded-2xl bg-background border border-border text-xs sm:text-sm text-fg-muted leading-relaxed">
-                      <span className="font-black text-fg-main block mb-1">অভ্যন্তরীণ নোট:</span>
-                      {student.note}
-                    </div>
-                  )}
                 </div>
               )}
             </div>
 
             {/* Right Sidebar Column */}
             <div className="space-y-5">
-              {/* Financial Pulse Dark Card */}
-              <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-[#0f2920] to-[#123628] p-6 text-white relative overflow-hidden shadow-lg">
-                <div className="absolute bottom-0 right-0 w-32 h-32 bg-white/5 rounded-full -mb-14 -mr-14 pointer-events-none" />
-                <div className="flex items-center justify-between mb-5">
-                  <h3 className="text-base font-black flex items-center gap-2">
-                    <Wallet className="w-5 h-5 text-[#EAB33C]" />
+              {/* Clean Financial Summary Card */}
+              <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-[#123628] dark:text-white flex items-center gap-2">
+                    <Wallet className="w-4 h-4 text-[#1C7D5A]" />
                     আর্থিক সারসংক্ষেপ
                   </h3>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${student.financial.pendingFees > 0
-                      ? "bg-rose-500/20 text-rose-200 border border-rose-400/30"
-                      : "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${student.financial.pendingFees > 0
+                      ? "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
+                      : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                       }`}
                   >
                     {student.financial.pendingFees > 0 ? "বকেয়া রয়েছে" : "ক্লিয়ার"}
                   </span>
                 </div>
 
-                <div className="space-y-4 relative z-10">
+                <div className="p-4 sm:p-5 space-y-4">
                   <div>
-                    <p className="text-[11px] font-bold text-emerald-100/70">বকেয়া ফি</p>
-                    <p className="text-3xl font-black text-[#EAB33C]">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      বর্তমান বকেয়া ফি
+                    </p>
+                    <p
+                      className={`text-2xl font-extrabold mt-0.5 ${student.financial.pendingFees > 0
+                        ? "text-rose-600 dark:text-rose-400"
+                        : "text-emerald-700 dark:text-emerald-400"
+                        }`}
+                    >
                       {formatBDT(student.financial.pendingFees)}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/10">
+                  <div className="grid grid-cols-2 gap-3 pt-3.5 border-t border-slate-100 dark:border-slate-800">
                     <div>
-                      <p className="text-[10px] font-bold text-slate-300">পরিশোধিত</p>
-                      <p className="text-base font-black text-white">
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        পরিশোধিত
+                      </p>
+                      <p className="text-sm font-bold text-[#123628] dark:text-white mt-0.5">
                         {formatBDT(student.financial.paidFees)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-slate-300">মোট রশিদ</p>
-                      <p className="text-base font-black text-white">
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        মোট রশিদ
+                      </p>
+                      <p className="text-sm font-bold text-[#123628] dark:text-white mt-0.5">
                         {student.financial.history.length} টি
                       </p>
                     </div>
@@ -1001,97 +1094,107 @@ const StudentProfile = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab("financial")}
-                    className="w-full py-2.5 bg-white/12 hover:bg-white/20 text-white text-xs font-bold rounded-xl transition-all border border-white/10 cursor-pointer active:scale-95"
+                    className="w-full py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-[#1C7D5A]/40 hover:text-[#1C7D5A] text-[#123628] dark:text-slate-100 text-xs font-bold transition-colors cursor-pointer active:scale-95"
                   >
                     সকল লেনদেন দেখুন
                   </button>
                 </div>
               </div>
 
-              {/* Quick Contacts */}
-              <div className="bg-surface border border-border rounded-3xl p-5 shadow-xs space-y-3">
-                <h3 className="text-xs font-black text-fg-muted uppercase tracking-wider px-1">
-                  দ্রুত যোগাযোগ
-                </h3>
+              {/* Clean Quick Contacts */}
+              <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+                  <h3 className="text-sm font-bold text-[#123628] dark:text-white">
+                    দ্রুত যোগাযোগ
+                  </h3>
+                </div>
 
-                {student.guardian.father.phone && (
-                  <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-emerald-500/8 border border-emerald-500/15">
-                    <a
-                      href={`tel:${student.guardian.father.phone}`}
-                      className="flex items-center gap-3 min-w-0 flex-1 group"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center shrink-0">
-                        <Phone className="w-4 h-4 text-[#1C7D5A]" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-bold text-fg-muted">পিতার মোবাইল</p>
-                        <p className="text-sm font-black text-fg-main group-hover:text-[#1C7D5A] truncate">
-                          {student.guardian.father.phone}
-                        </p>
-                      </div>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopy(student.guardian.father.phone, "fatherPhone", "ফোন নম্বর")
-                      }
-                      aria-label="Copy phone"
-                      className="p-2 rounded-xl hover:bg-surface text-fg-muted cursor-pointer"
-                    >
-                      {copiedKey === "fatherPhone" ? (
-                        <Check className="w-4 h-4 text-emerald-500" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                )}
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {student.guardian.father.phone && (
+                    <div className="px-4 sm:px-5 py-3 flex items-center justify-between gap-2">
+                      <a
+                        href={`tel:${student.guardian.father.phone}`}
+                        className="flex items-center gap-3 min-w-0 flex-1 group"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-[#1C7D5A]/10 flex items-center justify-center shrink-0">
+                          <Phone className="w-3.5 h-3.5 text-[#1C7D5A]" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                            পিতার মোবাইল
+                          </p>
+                          <p className="text-xs sm:text-sm font-bold text-[#123628] dark:text-white group-hover:text-[#1C7D5A] truncate">
+                            {student.guardian.father.phone}
+                          </p>
+                        </div>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopy(student.guardian.father.phone, "fatherPhone", "ফোন নম্বর")
+                        }
+                        aria-label="Copy phone"
+                        className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-[#1C7D5A] cursor-pointer transition-colors"
+                      >
+                        {copiedKey === "fatherPhone" ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  )}
 
-                {student.guardian.mother.phone && (
-                  <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-background border border-border">
+                  {student.guardian.mother.phone && (
                     <a
                       href={`tel:${student.guardian.mother.phone}`}
-                      className="flex items-center gap-3 min-w-0 flex-1 group"
+                      className="px-4 sm:px-5 py-3 flex items-center gap-3 group hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center shrink-0">
-                        <Phone className="w-4 h-4 text-[#1C7D5A]" />
+                      <div className="w-8 h-8 rounded-full bg-[#1C7D5A]/10 flex items-center justify-center shrink-0">
+                        <Phone className="w-3.5 h-3.5 text-[#1C7D5A]" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold text-fg-muted">মাতার মোবাইল</p>
-                        <p className="text-sm font-black text-fg-main group-hover:text-[#1C7D5A] truncate">
+                        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          মাতার মোবাইল
+                        </p>
+                        <p className="text-xs sm:text-sm font-bold text-[#123628] dark:text-white group-hover:text-[#1C7D5A] truncate">
                           {student.guardian.mother.phone}
                         </p>
                       </div>
                     </a>
-                  </div>
-                )}
+                  )}
 
-                {student.email && (
-                  <a
-                    href={`mailto:${student.email}`}
-                    className="flex items-center gap-3 p-3 rounded-2xl bg-background border border-border hover:border-[#1C7D5A]/30 transition-all group"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center shrink-0">
-                      <Mail className="w-4 h-4 text-[#1C7D5A]" />
+                  {student.email && (
+                    <a
+                      href={`mailto:${student.email}`}
+                      className="px-4 sm:px-5 py-3 flex items-center gap-3 group hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-[#1C7D5A]/10 flex items-center justify-center shrink-0">
+                        <Mail className="w-3.5 h-3.5 text-[#1C7D5A]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          ইমেইল
+                        </p>
+                        <p className="text-xs sm:text-sm font-semibold text-[#123628] dark:text-white group-hover:text-[#1C7D5A] truncate">
+                          {student.email}
+                        </p>
+                      </div>
+                    </a>
+                  )}
+
+                  <div className="px-4 sm:px-5 py-3 flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#1C7D5A]/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#1C7D5A]" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-fg-muted">ইমেইল</p>
-                      <p className="text-sm font-bold text-fg-main group-hover:text-[#1C7D5A] truncate">
-                        {student.email}
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        ঠিকানা
+                      </p>
+                      <p className="text-xs sm:text-sm font-medium text-[#123628] dark:text-slate-200 leading-relaxed">
+                        {student.address}
                       </p>
                     </div>
-                  </a>
-                )}
-
-                <div className="flex items-start gap-3 p-3 rounded-2xl bg-background border border-border">
-                  <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center shrink-0">
-                    <MapPin className="w-4 h-4 text-[#1C7D5A]" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold text-fg-muted">ঠিকানা</p>
-                    <p className="text-xs sm:text-sm font-bold text-fg-main leading-relaxed">
-                      {student.address}
-                    </p>
                   </div>
                 </div>
               </div>
@@ -1103,24 +1206,33 @@ const StudentProfile = () => {
         {activeTab === "personal" && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Personal Bio Card */}
-            <div className="bg-surface border border-border p-5 sm:p-7 rounded-3xl shadow-xs space-y-5">
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <h3 className="text-base sm:text-lg font-black text-fg-main flex items-center gap-2">
-                  <User className="w-5 h-5 text-[#1C7D5A]" />
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white flex items-center gap-2">
+                  <User className="w-4 h-4 text-[#1C7D5A]" />
                   ব্যক্তিগত তথ্য
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowEditModal(true)}
-                  className="text-xs font-bold text-[#1C7D5A] hover:underline cursor-pointer no-print"
+                  className="text-xs font-bold text-[#1C7D5A] dark:text-emerald-400 hover:underline cursor-pointer no-print"
                 >
                   তথ্য পরিবর্তন
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 sm:gap-5">
+              <div className="p-4 sm:p-5 grid grid-cols-2 gap-x-4 gap-y-5">
                 <InfoField label="পূর্ণ নাম" value={student.fullName} />
-                <InfoField label="লিঙ্গ" value={student.gender === "Female" ? "ছাত্রী (Female)" : student.gender === "Other" ? "অন্যান্য" : "ছাত্র (Male)"} />
+                <InfoField
+                  label="লিঙ্গ"
+                  value={
+                    student.gender === "Female"
+                      ? "ছাত্রী (Female)"
+                      : student.gender === "Other"
+                        ? "অন্যান্য"
+                        : "ছাত্র (Male)"
+                  }
+                />
                 <InfoField
                   label="জন্ম তারিখ"
                   value={formatDisplayDate(student.dateOfBirth)}
@@ -1138,37 +1250,39 @@ const StudentProfile = () => {
                   value={`${student.className}${student.sectionName ? ` (${student.sectionName})` : ""}`}
                 />
                 <InfoField label="রোল নম্বর" value={student.rollNo} />
-                <div className="col-span-2 pt-2 border-t border-border/60">
+                <div className="col-span-2 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <InfoField label="স্থায়ী / বর্তমান ঠিকানা" value={student.address} />
                 </div>
               </div>
             </div>
 
             {/* Guardian Info Card */}
-            <div className="bg-surface border border-border p-5 sm:p-7 rounded-3xl shadow-xs space-y-5">
-              <h3 className="text-base sm:text-lg font-black text-fg-main flex items-center gap-2 border-b border-border pb-4">
-                <Users className="w-5 h-5 text-[#1C7D5A]" />
-                অভিভাবকের তথ্য
-              </h3>
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+                <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white flex items-center gap-2">
+                  <Users className="w-4 h-4 text-[#1C7D5A]" />
+                  অভিভাবকের তথ্য
+                </h3>
+              </div>
 
-              <div className="space-y-4">
-                {/* Father Card */}
-                <div className="flex items-center justify-between gap-4 bg-background p-4 rounded-2xl border border-border">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {/* Father Row */}
+                <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <AvatarImage
                       src={student.guardian.father.photo}
                       alt={student.guardian.father.name}
                       fallbackText={getInitials(student.guardian.father.name)}
-                      className="w-14 h-14 rounded-2xl border border-border bg-emerald-500/10 text-[#1C7D5A] shrink-0"
+                      className="w-12 h-12 rounded-full border border-slate-200 dark:border-slate-700 bg-[#1C7D5A]/10 text-[#1C7D5A] shrink-0"
                     />
                     <div className="min-w-0">
-                      <span className="text-[10px] font-black text-[#1C7D5A] uppercase tracking-wider">
-                        পিতার তথ্য
+                      <span className="text-[11px] font-semibold text-[#1C7D5A] dark:text-emerald-400">
+                        পিতা
                       </span>
-                      <p className="font-black text-fg-main text-sm sm:text-base truncate">
+                      <p className="font-bold text-[#123628] dark:text-white text-sm sm:text-base truncate">
                         {student.guardian.father.name}
                       </p>
-                      <p className="text-xs font-semibold text-fg-muted truncate">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                         {student.guardian.father.occupation}
                         {student.guardian.father.phone
                           ? ` • ${student.guardian.father.phone}`
@@ -1180,30 +1294,30 @@ const StudentProfile = () => {
                     <a
                       href={`tel:${student.guardian.father.phone}`}
                       aria-label="Call father"
-                      className="w-10 h-10 rounded-xl bg-[#1C7D5A] text-white flex items-center justify-center shrink-0 shadow-xs active:scale-95 transition-transform"
+                      className="w-9 h-9 rounded-full bg-[#1C7D5A]/10 hover:bg-[#1C7D5A] text-[#1C7D5A] hover:text-white flex items-center justify-center shrink-0 transition-colors active:scale-95"
                     >
                       <Phone className="w-4 h-4" />
                     </a>
                   )}
                 </div>
 
-                {/* Mother Card */}
-                <div className="flex items-center justify-between gap-4 bg-background p-4 rounded-2xl border border-border">
+                {/* Mother Row */}
+                <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <AvatarImage
                       src={student.guardian.mother.photo}
                       alt={student.guardian.mother.name}
                       fallbackText={getInitials(student.guardian.mother.name)}
-                      className="w-14 h-14 rounded-2xl border border-border bg-amber-500/10 text-amber-600 shrink-0"
+                      className="w-12 h-12 rounded-full border border-slate-200 dark:border-slate-700 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0"
                     />
                     <div className="min-w-0">
-                      <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-                        মাতার তথ্য
+                      <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                        মাতা
                       </span>
-                      <p className="font-black text-fg-main text-sm sm:text-base truncate">
+                      <p className="font-bold text-[#123628] dark:text-white text-sm sm:text-base truncate">
                         {student.guardian.mother.name}
                       </p>
-                      <p className="text-xs font-semibold text-fg-muted truncate">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                         {student.guardian.mother.occupation}
                         {student.guardian.mother.phone
                           ? ` • ${student.guardian.mother.phone}`
@@ -1215,7 +1329,7 @@ const StudentProfile = () => {
                     <a
                       href={`tel:${student.guardian.mother.phone}`}
                       aria-label="Call mother"
-                      className="w-10 h-10 rounded-xl bg-[#1C7D5A] text-white flex items-center justify-center shrink-0 shadow-xs active:scale-95 transition-transform"
+                      className="w-9 h-9 rounded-full bg-[#1C7D5A]/10 hover:bg-[#1C7D5A] text-[#1C7D5A] hover:text-white flex items-center justify-center shrink-0 transition-colors active:scale-95"
                     >
                       <Phone className="w-4 h-4" />
                     </a>
@@ -1225,17 +1339,20 @@ const StudentProfile = () => {
 
               {/* Fee Package Configuration Summary */}
               {student.feePackageEntries.length > 0 && (
-                <div className="pt-3 border-t border-border space-y-2.5">
-                  <p className="text-xs font-black text-fg-muted uppercase tracking-wider">
+                <div className="px-4 sm:px-5 py-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5 bg-slate-50/50 dark:bg-slate-800/20 rounded-b-xl">
+                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                     নির্ধারিত মাসিক / ভর্তি ফি কাঠামো
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {student.feePackageEntries.map(([name, val]) => (
                       <span
                         key={name}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300"
+                        className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-[#123628] dark:text-slate-200"
                       >
-                        {name}: {formatBDT(val)}
+                        {name}:{" "}
+                        <span className="text-[#1C7D5A] dark:text-emerald-400 font-bold">
+                          {formatBDT(val)}
+                        </span>
                       </span>
                     ))}
                   </div>
@@ -1249,104 +1366,105 @@ const StudentProfile = () => {
         {activeTab === "academic" && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Exam Reports */}
-            <div className="bg-surface border border-border p-5 sm:p-7 rounded-3xl shadow-xs space-y-5">
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <h3 className="text-base sm:text-lg font-black text-fg-main flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-[#1C7D5A]" />
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#1C7D5A]" />
                   পরীক্ষার ফলাফল ও নম্বরপত্র
                 </h3>
                 <button
                   type="button"
                   onClick={() => window.print()}
                   title="মার্কশিট প্রিন্ট করুন"
-                  className="p-2 border border-border rounded-xl hover:bg-background transition-all text-fg-muted hover:text-[#1C7D5A] cursor-pointer no-print"
+                  className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-[#1C7D5A] transition-colors cursor-pointer no-print"
                 >
                   <Printer className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-4 sm:p-5 bg-emerald-500/10 rounded-2xl flex items-center justify-between border border-emerald-500/20">
-                <div>
-                  <p className="text-sm sm:text-base font-black text-emerald-800 dark:text-emerald-200">
-                    {student.academic.lastExam}
-                  </p>
-                  <p className="text-xs font-bold text-emerald-700/80 dark:text-emerald-300/80">
-                    সাম্প্রতিক একাডেমিক মূল্যায়ন
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg sm:text-xl font-black text-emerald-900 dark:text-emerald-100">
-                    GPA {student.academic.lastGPA}
-                  </p>
-                  <span className="inline-block text-[10px] font-black text-white bg-[#1C7D5A] px-2.5 py-0.5 rounded-full uppercase">
-                    গ্রেড: {student.academic.avgGrade}
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-black text-fg-muted uppercase tracking-wider px-1">
-                  বিষয়ভিত্তিক নম্বর বিবরণী
-                </p>
-                {student.academic.marks.length > 0 ? (
-                  <div className="space-y-2.5">
-                    {student.academic.marks.map((m, i) => {
-                      const score = Math.min(100, Math.max(0, Number(m.marks) || 0));
-                      return (
-                        <div
-                          key={i}
-                          className="bg-background p-3.5 rounded-2xl border border-border space-y-2"
-                        >
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm font-bold text-fg-main">
-                              {m.subject}
-                            </span>
-                            <div className="flex gap-3 items-center">
-                              <span className="text-xs font-bold text-fg-muted">
-                                {score}/100
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-lg bg-[#1C7D5A]/10 text-xs font-black text-[#1C7D5A] dark:text-emerald-300">
-                                {m.grade || "—"}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="h-1.5 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-[#1C7D5A] rounded-full"
-                              style={{ width: `${score}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="py-10 text-center rounded-2xl bg-background border border-dashed border-border">
-                    <BookOpen className="w-8 h-8 text-fg-muted/40 mx-auto mb-2" />
-                    <p className="text-xs sm:text-sm font-bold text-fg-muted">
-                      কোনো পরীক্ষার নম্বর এখনো পাওয়া যায়নি
+              <div className="p-4 sm:p-5 space-y-5">
+                <div className="p-4 bg-[#1C7D5A]/[0.06] dark:bg-[#1C7D5A]/15 rounded-xl flex items-center justify-between border border-[#1C7D5A]/15">
+                  <div>
+                    <p className="text-sm sm:text-base font-bold text-[#123628] dark:text-emerald-100">
+                      {student.academic.lastExam}
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-emerald-200/75 mt-0.5">
+                      সাম্প্রতিক একাডেমিক মূল্যায়ন
                     </p>
                   </div>
-                )}
+                  <div className="text-right">
+                    <p className="text-lg sm:text-xl font-extrabold text-[#123628] dark:text-white">
+                      GPA {student.academic.lastGPA}
+                    </p>
+                    <span className="inline-block text-[10px] font-bold text-white bg-[#1C7D5A] px-2 py-0.5 rounded-full mt-0.5">
+                      গ্রেড: {student.academic.avgGrade}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    বিষয়ভিত্তিক নম্বর বিবরণী
+                  </p>
+                  {student.academic.marks.length > 0 ? (
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/70 dark:border-slate-800 rounded-xl overflow-hidden">
+                      {student.academic.marks.map((m, i) => {
+                        const score = Math.min(100, Math.max(0, Number(m.marks) || 0));
+                        return (
+                          <div key={i} className="p-3.5 space-y-2 bg-white dark:bg-slate-900">
+                            <div className="flex justify-between items-center text-xs sm:text-sm">
+                              <span className="font-semibold text-[#123628] dark:text-slate-100">
+                                {m.subject}
+                              </span>
+                              <div className="flex gap-2.5 items-center">
+                                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                  {score}/100
+                                </span>
+                                <span className="px-2 py-0.5 rounded bg-[#1C7D5A]/10 text-[11px] font-bold text-[#1C7D5A] dark:text-emerald-300">
+                                  {m.grade || "—"}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-[#1C7D5A] rounded-full"
+                                style={{ width: `${score}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="py-10 text-center rounded-lg bg-slate-50/70 dark:bg-slate-800/30 border border-dashed border-slate-200 dark:border-slate-700">
+                      <BookOpen className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                      <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                        কোনো পরীক্ষার নম্বর এখনো পাওয়া যায়নি
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
             {/* Attendance Pulse */}
-            <div className="bg-surface border border-border p-5 sm:p-7 rounded-3xl shadow-xs space-y-6">
-              <h3 className="text-base sm:text-lg font-black text-fg-main flex items-center gap-2 border-b border-border pb-4">
-                <Clock className="w-5 h-5 text-[#1C7D5A]" />
-                উপস্থিতির পরিসংখ্যান
-              </h3>
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+                <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#1C7D5A]" />
+                  উপস্থিতির পরিসংখ্যান
+                </h3>
+              </div>
 
-              <div className="py-6 flex flex-col items-center justify-center">
-                <div className="relative w-44 h-44 sm:w-48 sm:h-48 mb-6">
+              <div className="p-4 sm:p-6 flex flex-col items-center justify-center">
+                <div className="relative w-40 h-40 sm:w-44 sm:h-44 my-4">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 192 192">
                     <circle
                       cx="96"
                       cy="96"
                       r="80"
                       stroke="currentColor"
-                      strokeWidth="12"
+                      strokeWidth="10"
                       fill="transparent"
                       className="text-slate-100 dark:text-slate-800"
                     />
@@ -1355,7 +1473,7 @@ const StudentProfile = () => {
                       cy="96"
                       r="80"
                       stroke="currentColor"
-                      strokeWidth="12"
+                      strokeWidth="10"
                       strokeLinecap="round"
                       fill="transparent"
                       strokeDasharray={2 * Math.PI * 80}
@@ -1366,33 +1484,39 @@ const StudentProfile = () => {
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <p className="text-4xl font-black text-fg-main">
+                    <p className="text-3xl sm:text-4xl font-extrabold text-[#123628] dark:text-white">
                       {student.academic.attendance}%
                     </p>
-                    <p className="text-[11px] font-bold text-fg-muted uppercase tracking-wider mt-1">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
                       মোট উপস্থিতি
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 w-full">
-                  <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                    <p className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400">
+                <div className="grid grid-cols-3 gap-2.5 w-full mt-2">
+                  <div className="p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/50 dark:border-emerald-500/20 text-center">
+                    <p className="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400">
                       {student.academic.presentDays ?? "—"}
                     </p>
-                    <p className="text-[11px] font-bold text-fg-muted">উপস্থিত</p>
+                    <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                      উপস্থিত
+                    </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-center">
-                    <p className="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400">
+                  <div className="p-3 rounded-lg bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/50 dark:border-rose-500/20 text-center">
+                    <p className="text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400">
                       {student.academic.absentDays ?? "—"}
                     </p>
-                    <p className="text-[11px] font-bold text-fg-muted">অনুপস্থিত</p>
+                    <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                      অনুপস্থিত
+                    </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center">
-                    <p className="text-lg sm:text-xl font-black text-amber-600 dark:text-amber-400">
+                  <div className="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/50 dark:border-amber-500/20 text-center">
+                    <p className="text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400">
                       {student.academic.leaveDays ?? "—"}
                     </p>
-                    <p className="text-[11px] font-bold text-fg-muted">ছুটি</p>
+                    <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                      ছুটি
+                    </p>
                   </div>
                 </div>
               </div>
@@ -1404,61 +1528,65 @@ const StudentProfile = () => {
         {activeTab === "financial" && (
           <div className="space-y-5">
             {/* 3 Financial KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               {[
                 {
                   label: "মোট নির্ধারিত ফি",
                   value: formatBDT(student.financial.totalFees),
                   icon: Wallet,
                   color: "text-sky-600 dark:text-sky-400",
-                  bg: "bg-sky-500/12",
+                  bg: "bg-sky-50 dark:bg-sky-500/10",
                 },
                 {
                   label: "মোট পরিশোধিত",
                   value: formatBDT(student.financial.paidFees),
                   icon: CheckCircle2,
                   color: "text-emerald-600 dark:text-emerald-400",
-                  bg: "bg-emerald-500/12",
+                  bg: "bg-emerald-50 dark:bg-emerald-500/10",
                 },
                 {
                   label: "বকেয়া ব্যালেন্স",
                   value: formatBDT(student.financial.pendingFees),
                   icon: AlertCircle,
                   color: "text-rose-600 dark:text-rose-400",
-                  bg: "bg-rose-500/12",
+                  bg: "bg-rose-50 dark:bg-rose-500/10",
                 },
               ].map((item, i) => (
                 <div
                   key={i}
-                  className="bg-surface border border-border p-5 rounded-3xl shadow-xs flex items-center justify-between"
+                  className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-xs font-bold text-fg-muted mb-1">{item.label}</p>
-                    <p className="text-2xl font-black text-fg-main">{item.value}</p>
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {item.label}
+                    </p>
+                    <p className="text-xl font-extrabold text-[#123628] dark:text-white mt-0.5">
+                      {item.value}
+                    </p>
                   </div>
                   <div
-                    className={`w-12 h-12 ${item.bg} rounded-2xl flex items-center justify-center shrink-0`}
+                    className={`w-10 h-10 ${item.bg} rounded-lg flex items-center justify-center shrink-0`}
                   >
-                    <item.icon className={`w-6 h-6 ${item.color}`} />
+                    <item.icon className={`w-5 h-5 ${item.color}`} />
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Transaction Ledger Container */}
-            <div className="bg-surface border border-border rounded-3xl shadow-xs overflow-hidden">
-              <div className="p-5 sm:p-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-fg-main">
+                  <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white">
                     লেনদেনের ইতিহাস
                   </h3>
-                  <p className="text-xs font-medium text-fg-muted">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     সর্বমোট {filteredTransactions.length} টি লেনদেন
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 no-print">
-                  <div className="flex bg-background border border-border rounded-xl p-1">
+                  <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5">
                     {[
                       { id: "all", label: "সব" },
                       { id: "paid", label: "পরিশোধিত" },
@@ -1468,9 +1596,9 @@ const StudentProfile = () => {
                         key={opt.id}
                         type="button"
                         onClick={() => setTxStatusFilter(opt.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${txStatusFilter === opt.id
-                          ? "bg-[#1C7D5A] text-white"
-                          : "text-fg-muted hover:text-fg-main"
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${txStatusFilter === opt.id
+                          ? "bg-white dark:bg-slate-700 text-[#123628] dark:text-white shadow-xs"
+                          : "text-slate-500 dark:text-slate-400 hover:text-[#123628] dark:hover:text-white"
                           }`}
                       >
                         {opt.label}
@@ -1481,7 +1609,7 @@ const StudentProfile = () => {
                   <select
                     value={txRangeFilter}
                     onChange={(e) => setTxRangeFilter(e.target.value)}
-                    className="px-3 py-2 bg-background border border-border text-fg-main rounded-xl text-xs font-bold outline-none focus:border-[#1C7D5A]"
+                    className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#123628] dark:text-white rounded-lg text-xs font-semibold outline-none focus:border-[#1C7D5A]"
                   >
                     <option value="all">সকল সময়</option>
                     <option value="7">সর্বশেষ ৭ দিন</option>
@@ -1494,58 +1622,60 @@ const StudentProfile = () => {
 
               {filteredTransactions.length === 0 ? (
                 <div className="py-12 px-4 text-center space-y-3">
-                  <Receipt className="w-10 h-10 text-fg-muted/40 mx-auto" />
-                  <p className="text-sm font-bold text-fg-muted">
+                  <Receipt className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                     কোনো লেনদেনের তথ্য পাওয়া যায়নি
                   </p>
                   <button
                     type="button"
                     onClick={() => navigate("/admin/accounting/fees/collect")}
-                    className="px-4 py-2 rounded-xl bg-[#1C7D5A] text-white text-xs font-bold active:scale-95 transition-all cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold active:scale-95 transition-all cursor-pointer"
                   >
                     ফি আদায় করুন
                   </button>
                 </div>
               ) : (
                 <>
-                  {/* Mobile App Card List */}
-                  <div className="md:hidden divide-y divide-border">
+                  {/* Mobile List */}
+                  <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredTransactions.map((inv, i) => {
                       const isPaid = String(inv.status).toLowerCase() === "paid";
                       return (
-                        <div key={i} className="p-4 space-y-2.5">
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <p className="text-xs font-black text-[#1C7D5A]">{inv.id}</p>
-                              <p className="text-sm font-bold text-fg-main">{inv.type}</p>
-                              <p className="text-[11px] text-fg-muted">
-                                {formatDisplayDate(inv.date)}
-                                {inv.months ? ` • ${inv.months}` : ""}
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <p className="text-base font-black text-fg-main">
-                                {formatBDT(inv.amount)}
-                              </p>
+                        <div key={i} className="p-4 flex items-start justify-between gap-3">
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="text-xs font-bold text-[#1C7D5A] dark:text-emerald-400">
+                              {inv.id}
+                            </p>
+                            <p className="text-sm font-bold text-[#123628] dark:text-white truncate">
+                              {inv.type}
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {formatDisplayDate(inv.date)}
+                              {inv.months ? ` • ${inv.months}` : ""}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0 space-y-1.5">
+                            <p className="text-sm font-extrabold text-[#123628] dark:text-white">
+                              {formatBDT(inv.amount)}
+                            </p>
+                            <div className="flex items-center justify-end gap-1.5">
                               <span
-                                className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isPaid
-                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                                  : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${isPaid
+                                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                  : "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
                                   }`}
                               >
                                 {isPaid ? "পরিশোধিত" : inv.status}
                               </span>
+                              <button
+                                type="button"
+                                onClick={() => setPreviewReceipt(inv)}
+                                aria-label="রশিদ দেখুন"
+                                className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-[#1C7D5A] dark:text-emerald-400 active:scale-95 cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                              </button>
                             </div>
-                          </div>
-                          <div className="flex justify-end pt-1">
-                            <button
-                              type="button"
-                              onClick={() => setPreviewReceipt(inv)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-background border border-border text-xs font-bold text-[#1C7D5A] active:scale-95 cursor-pointer"
-                            >
-                              <Receipt className="w-3.5 h-3.5" />
-                              রশিদ দেখুন
-                            </button>
                           </div>
                         </div>
                       );
@@ -1556,67 +1686,67 @@ const StudentProfile = () => {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="bg-background border-b border-border">
-                          <th className="px-6 py-3.5 text-left text-[11px] font-black text-fg-muted uppercase">
+                        <tr className="bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800">
+                          <th className="px-5 py-3 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             রশিদ / ইনভয়েস
                           </th>
-                          <th className="px-6 py-3.5 text-left text-[11px] font-black text-fg-muted uppercase">
+                          <th className="px-5 py-3 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             তারিখ
                           </th>
-                          <th className="px-6 py-3.5 text-left text-[11px] font-black text-fg-muted uppercase">
+                          <th className="px-5 py-3 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             বিবরণ
                           </th>
-                          <th className="px-6 py-3.5 text-left text-[11px] font-black text-fg-muted uppercase">
+                          <th className="px-5 py-3 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             পরিমাণ
                           </th>
-                          <th className="px-6 py-3.5 text-left text-[11px] font-black text-fg-muted uppercase">
+                          <th className="px-5 py-3 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             অবস্থা
                           </th>
-                          <th className="px-6 py-3.5 text-right text-[11px] font-black text-fg-muted uppercase">
+                          <th className="px-5 py-3 text-right text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             অ্যাকশন
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border">
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                         {filteredTransactions.map((inv, i) => {
                           const isPaid = String(inv.status).toLowerCase() === "paid";
                           return (
                             <tr
                               key={i}
-                              className="hover:bg-background/60 transition-colors text-sm font-bold"
+                              className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors text-sm"
                             >
-                              <td className="px-6 py-4 text-[#1C7D5A] font-black">
+                              <td className="px-5 py-3.5 text-[#1C7D5A] dark:text-emerald-400 font-bold">
                                 {inv.id}
                               </td>
-                              <td className="px-6 py-4 text-fg-muted">
+                              <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300 font-medium">
                                 {formatDisplayDate(inv.date)}
                               </td>
-                              <td className="px-6 py-4 text-fg-main">
+                              <td className="px-5 py-3.5 text-[#123628] dark:text-white font-semibold">
                                 {inv.type}
                                 {inv.months && (
-                                  <span className="block text-[11px] text-fg-muted font-medium">
+                                  <span className="block text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                                     মাস: {inv.months}
                                   </span>
                                 )}
                               </td>
-                              <td className="px-6 py-4 text-fg-main font-black">
+                              <td className="px-5 py-3.5 text-[#123628] dark:text-white font-bold">
                                 {formatBDT(inv.amount)}
                               </td>
-                              <td className="px-6 py-4">
+                              <td className="px-5 py-3.5">
                                 <span
-                                  className={`px-3 py-1 rounded-full text-[11px] font-bold ${isPaid
-                                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPaid
+                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                    : "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
                                     }`}
                                 >
                                   {isPaid ? "পরিশোধিত" : inv.status}
                                 </span>
                               </td>
-                              <td className="px-6 py-4 text-right">
+                              <td className="px-5 py-3.5 text-right">
                                 <button
                                   type="button"
                                   onClick={() => setPreviewReceipt(inv)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-background border border-border hover:border-[#1C7D5A]/40 text-xs font-bold text-[#1C7D5A] cursor-pointer active:scale-95 transition-all"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:border-[#1C7D5A]/40 text-xs font-bold text-[#1C7D5A] dark:text-emerald-400 cursor-pointer active:scale-95 transition-all"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   রশিদ
@@ -1636,20 +1766,20 @@ const StudentProfile = () => {
 
         {/* TAB: DOCUMENTS (ডকুমেন্টস) */}
         {activeTab === "documents" && (
-          <div className="space-y-4">
+          <div>
             {student.documents.length === 0 ? (
-              <div className="bg-surface border border-border rounded-3xl p-10 text-center space-y-3">
-                <FileText className="w-10 h-10 text-fg-muted/40 mx-auto" />
-                <p className="text-sm font-bold text-fg-main">
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center space-y-3">
+                <FileText className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+                <p className="text-sm font-bold text-[#123628] dark:text-white">
                   কোনো ডকুমেন্ট বা ছবি আপলোড করা নেই
                 </p>
-                <p className="text-xs text-fg-muted">
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                   শিক্ষার্থীর ছবি বা অভিভাবকের ডকুমেন্ট যুক্ত করতে প্রোফাইল সম্পাদনা করুন।
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowEditModal(true)}
-                  className="px-4 py-2 rounded-xl bg-[#1C7D5A] text-white text-xs font-bold cursor-pointer active:scale-95"
+                  className="px-4 py-2 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold cursor-pointer active:scale-95 transition-colors"
                 >
                   ছবি / তথ্য যুক্ত করুন
                 </button>
@@ -1659,12 +1789,12 @@ const StudentProfile = () => {
                 {student.documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="bg-surface border border-border rounded-3xl p-4 shadow-xs hover:border-[#1C7D5A]/40 transition-all group flex flex-col justify-between gap-4"
+                    className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-[#1C7D5A]/40 transition-colors group flex flex-col justify-between"
                   >
-                    <div className="space-y-3">
+                    <div>
                       <div
                         onClick={() => setPreviewDoc(doc)}
-                        className="aspect-[4/3] rounded-2xl bg-background border border-border overflow-hidden flex items-center justify-center cursor-pointer relative"
+                        className="aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center cursor-pointer relative"
                       >
                         <img
                           src={doc.url}
@@ -1675,31 +1805,31 @@ const StudentProfile = () => {
                           }}
                         />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                          <span className="px-3 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-md">
+                          <span className="px-3 py-1.5 rounded-md bg-white text-[#123628] text-xs font-bold flex items-center gap-1.5 shadow-sm">
                             <Eye className="w-3.5 h-3.5" /> দেখুন
                           </span>
                         </div>
                       </div>
-                      <div>
-                        <span className="text-[10px] font-bold text-[#1C7D5A] uppercase tracking-wider">
+                      <div className="p-3.5">
+                        <span className="text-[10px] font-bold text-[#1C7D5A] dark:text-emerald-400">
                           {doc.category}
                         </span>
-                        <h4 className="text-sm font-black text-fg-main truncate">
+                        <h4 className="text-sm font-bold text-[#123628] dark:text-white truncate mt-0.5">
                           {doc.name}
                         </h4>
                         {doc.date && (
-                          <p className="text-[11px] text-fg-muted mt-0.5">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                             তারিখ: {formatDisplayDate(doc.date)}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="px-3.5 pb-3.5 flex gap-2">
                       <button
                         type="button"
                         onClick={() => setPreviewDoc(doc)}
-                        className="flex-1 py-2 bg-background border border-border text-xs font-bold text-fg-main rounded-xl hover:border-[#1C7D5A]/40 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                        className="flex-1 py-1.5 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#123628] dark:text-slate-200 rounded-md hover:border-[#1C7D5A]/40 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-colors"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         দেখুন
@@ -1707,7 +1837,7 @@ const StudentProfile = () => {
                       <button
                         type="button"
                         onClick={() => triggerDownload(doc.url, `${student.studentCode}-${doc.id}`)}
-                        className="flex-1 py-2 bg-[#1C7D5A]/10 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300 rounded-xl hover:bg-[#1C7D5A]/20 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                        className="flex-1 py-1.5 bg-[#1C7D5A]/10 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300 rounded-md hover:bg-[#1C7D5A]/20 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                         ডাউনলোড
@@ -1775,14 +1905,16 @@ const StudentProfile = () => {
 
 const InfoField = ({ label, value, sub, highlight }) => (
   <div className="space-y-0.5 min-w-0">
-    <p className="text-[11px] font-bold text-fg-muted">{label}</p>
+    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{label}</p>
     <p
-      className={`text-sm font-black truncate ${highlight ? "text-rose-600 dark:text-rose-400" : "text-fg-main"
+      className={`text-sm font-bold truncate ${highlight
+        ? "text-rose-600 dark:text-rose-400"
+        : "text-[#123628] dark:text-white"
         }`}
     >
       {value || "—"}
     </p>
-    {sub && <p className="text-[11px] font-semibold text-fg-muted">{sub}</p>}
+    {sub && <p className="text-[11px] text-slate-500 dark:text-slate-400">{sub}</p>}
   </div>
 );
 
@@ -1860,36 +1992,37 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
 
   return (
     <div
-      className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[150] flex items-end sm:items-center justify-center sm:p-4"
+      className="fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-[150] flex items-end sm:items-center justify-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-surface border border-border rounded-t-3xl sm:rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 font-bangla"
+        className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 font-bangla"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-surface border-b border-border px-5 sm:px-6 py-4 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-5 py-4 flex items-center justify-between z-10">
           <div>
-            <h2 className="text-lg sm:text-xl font-black text-fg-main">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#123628] dark:text-white">
               প্রোফাইল সম্পাদনা
             </h2>
-            <p className="text-xs font-medium text-fg-muted">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               ID: {student.studentCode}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-background text-fg-muted cursor-pointer"
+            aria-label="বন্ধ করুন"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-5 space-y-5">
           {/* Photo Picker */}
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-background border border-border">
+          <div className="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/70">
             <div className="relative shrink-0">
-              <div className="w-16 h-16 rounded-2xl overflow-hidden bg-emerald-500/10 border border-border flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full overflow-hidden bg-[#1C7D5A]/10 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
                 {formData.photo ? (
                   <img
                     src={formData.photo}
@@ -1900,8 +2033,8 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
                   <ImageIcon className="w-6 h-6 text-[#1C7D5A]" />
                 )}
               </div>
-              <label className="absolute -bottom-1.5 -right-1.5 p-1.5 rounded-lg bg-[#1C7D5A] text-white cursor-pointer shadow-md">
-                <Upload className="w-3.5 h-3.5" />
+              <label className="absolute -bottom-0.5 -right-0.5 p-1.5 rounded-full bg-[#1C7D5A] hover:bg-[#123628] text-white cursor-pointer shadow-sm transition-colors">
+                <Upload className="w-3 h-3" />
                 <input
                   type="file"
                   accept="image/*"
@@ -1911,8 +2044,8 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
               </label>
             </div>
             <div>
-              <p className="text-sm font-black text-fg-main">শিক্ষার্থীর ছবি</p>
-              <p className="text-xs text-fg-muted">
+              <p className="text-sm font-bold text-[#123628] dark:text-white">শিক্ষার্থীর ছবি</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 নতুন পাসপোর্ট সাইজ ছবি আপলোড করতে আইকনে চাপুন
               </p>
             </div>
@@ -1920,7 +2053,7 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg-muted">
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 প্রথম নাম / পূর্ণ নাম *
               </label>
               <input
@@ -1930,30 +2063,34 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, firstName: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg-muted">শেষ নাম</label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                শেষ নাম
+              </label>
               <input
                 type="text"
                 value={formData.lastName}
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, lastName: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg-muted">লিঙ্গ</label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                লিঙ্গ
+              </label>
               <select
                 value={formData.gender}
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, gender: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
               >
                 <option value="Male">ছাত্র (Male)</option>
                 <option value="Female">ছাত্রী (Female)</option>
@@ -1962,25 +2099,29 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg-muted">জন্ম তারিখ</label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                জন্ম তারিখ
+              </label>
               <input
                 type="date"
                 value={formData.dateOfBirth}
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, dateOfBirth: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg-muted">রক্তের গ্রুপ</label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                রক্তের গ্রুপ
+              </label>
               <select
                 value={formData.bloodGroup}
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, bloodGroup: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
               >
                 <option value="">নির্বাচন করুন</option>
                 {BLOOD_GROUPS.map((bg) => (
@@ -1993,7 +2134,9 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
 
             {classes.length > 0 && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-fg-muted">শ্রেণি</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  শ্রেণি
+                </label>
                 <select
                   value={formData.class_id}
                   onChange={(e) =>
@@ -2003,7 +2146,7 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
                       section_id: "",
                     }))
                   }
-                  className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
                 >
                   <option value="">নির্বাচন করুন</option>
                   {classes.map((cls) => (
@@ -2017,13 +2160,15 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
 
             {filteredSections.length > 0 && (
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-bold text-fg-muted">শাখা</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  শাখা
+                </label>
                 <select
                   value={formData.section_id}
                   onChange={(e) =>
                     setFormData((p) => ({ ...p, section_id: e.target.value }))
                   }
-                  className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
                 >
                   <option value="">নির্বাচন করুন</option>
                   {filteredSections.map((sec) => (
@@ -2036,7 +2181,7 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
             )}
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-bold text-fg-muted">
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 অভ্যন্তরীণ নোট / মন্তব্য
               </label>
               <textarea
@@ -2046,23 +2191,23 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
                   setFormData((p) => ({ ...p, note: e.target.value }))
                 }
                 placeholder="শিক্ষার্থী সম্পর্কে প্রয়োজনীয় নোট..."
-                className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-bold text-fg-main outline-none focus:border-[#1C7D5A]"
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium text-[#123628] dark:text-white outline-none focus:border-[#1C7D5A] transition-colors"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-border">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl border border-border text-xs sm:text-sm font-bold text-fg-muted hover:bg-background cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               বাতিল
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#156347] text-white text-xs sm:text-sm font-bold shadow-md disabled:opacity-60 cursor-pointer active:scale-95 transition-all"
+              className="px-5 py-2 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold disabled:opacity-60 cursor-pointer active:scale-95 transition-colors"
             >
               {saving ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}
             </button>
@@ -2075,32 +2220,35 @@ const EditProfileModal = ({ student, classes, sections, onClose, onSaved }) => {
 
 const StudentIDCardModal = ({ student, madrasa, onClose }) => (
   <div
-    className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[150] flex items-center justify-center p-4"
+    className="fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-[150] flex items-center justify-center p-4"
     onClick={onClose}
   >
     <div
-      className="bg-surface border border-border rounded-3xl w-full max-w-sm shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden font-bangla"
+      className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl w-full max-w-sm shadow-xl animate-in zoom-in-95 duration-200 overflow-hidden font-bangla"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-        <h3 className="text-base font-black text-fg-main">শিক্ষার্থী আইডি কার্ড</h3>
+      <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white">
+          শিক্ষার্থী আইডি কার্ড
+        </h3>
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-xl hover:bg-background text-fg-muted cursor-pointer"
+          aria-label="বন্ধ করুন"
+          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="p-6 flex flex-col items-center gap-5">
-        <div className="w-full rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] p-6 text-white shadow-xl relative overflow-hidden text-center">
+      <div className="p-5 flex flex-col items-center gap-4">
+        <div className="w-full rounded-2xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] p-6 text-white shadow-lg relative overflow-hidden text-center">
           <div className="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-[#EAB33C]/20 blur-xl" />
-          <p className="text-xs font-extrabold text-[#FDE68A] tracking-wide mb-4 relative z-10">
+          <p className="text-xs font-bold text-[#FDE68A] tracking-wide mb-4 relative z-10">
             {madrasa?.name || "মাদ্রাসা সেবা"}
           </p>
 
-          <div className="w-24 h-24 rounded-2xl border-2 border-[#EAB33C]/60 mx-auto overflow-hidden bg-white/10 shadow-lg mb-3 relative z-10">
+          <div className="w-22 h-22 rounded-full border-2 border-[#EAB33C]/70 mx-auto overflow-hidden bg-white/10 shadow-md mb-3 relative z-10">
             <AvatarImage
               src={student.photo}
               alt={student.fullName}
@@ -2109,8 +2257,8 @@ const StudentIDCardModal = ({ student, madrasa, onClose }) => (
             />
           </div>
 
-          <h4 className="text-lg font-black relative z-10">{student.fullName}</h4>
-          <p className="text-[11px] font-bold text-emerald-200 mb-4 relative z-10">
+          <h4 className="text-lg font-extrabold relative z-10">{student.fullName}</h4>
+          <p className="text-[11px] font-semibold text-emerald-200 mb-4 relative z-10">
             ID: {student.studentCode}
           </p>
 
@@ -2142,7 +2290,7 @@ const StudentIDCardModal = ({ student, madrasa, onClose }) => (
         <button
           type="button"
           onClick={() => window.print()}
-          className="w-full py-3 rounded-2xl bg-[#1C7D5A] hover:bg-[#156347] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-95 transition-all"
+          className="w-full py-2.5 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-colors"
         >
           <Printer className="w-4 h-4" />
           কার্ড প্রিন্ট করুন
@@ -2154,23 +2302,25 @@ const StudentIDCardModal = ({ student, madrasa, onClose }) => (
 
 const DocumentPreviewModal = ({ doc, onClose, onDownload }) => (
   <div
-    className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[160] flex items-center justify-center p-4"
+    className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-[160] flex items-center justify-center p-4"
     onClick={onClose}
   >
     <div
-      className="bg-surface border border-border rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 font-bangla"
+      className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl w-full max-w-2xl overflow-hidden shadow-xl animate-in zoom-in-95 duration-200 font-bangla"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-        <div>
-          <h3 className="text-base font-black text-fg-main">{doc.name}</h3>
-          <p className="text-xs text-fg-muted">{doc.category}</p>
+      <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white truncate">
+            {doc.name}
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{doc.category}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onDownload}
-            className="px-3 py-1.5 rounded-xl bg-[#1C7D5A] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             ডাউনলোড
@@ -2178,17 +2328,18 @@ const DocumentPreviewModal = ({ doc, onClose, onDownload }) => (
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-background text-fg-muted cursor-pointer"
+            aria-label="বন্ধ করুন"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>
-      <div className="p-4 sm:p-6 bg-background flex items-center justify-center max-h-[75vh] overflow-auto">
+      <div className="p-4 sm:p-6 bg-slate-50 dark:bg-slate-950/50 flex items-center justify-center max-h-[75vh] overflow-auto">
         <img
           src={doc.url}
           alt={doc.name}
-          className="max-w-full max-h-[65vh] rounded-2xl object-contain shadow-sm"
+          className="max-w-full max-h-[65vh] rounded-xl object-contain shadow-sm"
         />
       </div>
     </div>
@@ -2197,72 +2348,79 @@ const DocumentPreviewModal = ({ doc, onClose, onDownload }) => (
 
 const ReceiptPreviewModal = ({ receipt, student, madrasa, onClose }) => (
   <div
-    className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[160] flex items-center justify-center p-4"
+    className="fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-[160] flex items-center justify-center p-4"
     onClick={onClose}
   >
     <div
-      className="bg-surface border border-border rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 font-bangla"
+      className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-xl animate-in zoom-in-95 duration-200 font-bangla"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+      <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-[#1C7D5A]" />
-          <h3 className="text-base font-black text-fg-main">ফি রশিদ বিবরণী</h3>
+          <ShieldCheck className="w-4 h-4 text-[#1C7D5A]" />
+          <h3 className="text-sm sm:text-base font-bold text-[#123628] dark:text-white">
+            ফি রশিদ বিবরণী
+          </h3>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-xl hover:bg-background text-fg-muted cursor-pointer"
+          aria-label="বন্ধ করুন"
+          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="p-6 space-y-4">
-        <div className="text-center pb-4 border-b border-dashed border-border">
-          <p className="text-sm font-black text-[#1C7D5A]">
+      <div className="p-5 space-y-4">
+        <div className="text-center pb-4 border-b border-dashed border-slate-200 dark:border-slate-700">
+          <p className="text-sm font-extrabold text-[#1C7D5A] dark:text-emerald-400">
             {madrasa?.name || "মাদ্রাসা সেবা"}
           </p>
-          <p className="text-xs text-fg-muted mt-0.5">রশিদ নং: {receipt.id}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            রশিদ নং: {receipt.id}
+          </p>
         </div>
 
-        <div className="space-y-2 text-xs sm:text-sm">
-          <div className="flex justify-between">
-            <span className="text-fg-muted">শিক্ষার্থী</span>
-            <span className="font-bold text-fg-main">{student.fullName}</span>
+        <div className="space-y-2.5 text-xs sm:text-sm">
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500 dark:text-slate-400">শিক্ষার্থী</span>
+            <span className="font-bold text-[#123628] dark:text-white">{student.fullName}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-fg-muted">আইডি / রোল</span>
-            <span className="font-bold text-fg-main">
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500 dark:text-slate-400">আইডি / রোল</span>
+            <span className="font-bold text-[#123628] dark:text-white">
               {student.studentCode} (রোল {student.rollNo})
             </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-fg-muted">তারিখ</span>
-            <span className="font-bold text-fg-main">
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500 dark:text-slate-400">তারিখ</span>
+            <span className="font-bold text-[#123628] dark:text-white">
               {formatDisplayDate(receipt.date)}
             </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-fg-muted">বিবরণ</span>
-            <span className="font-bold text-fg-main">{receipt.type}</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500 dark:text-slate-400">বিবরণ</span>
+            <span className="font-bold text-[#123628] dark:text-white">{receipt.type}</span>
           </div>
           {receipt.months && (
-            <div className="flex justify-between">
-              <span className="text-fg-muted">মাস</span>
-              <span className="font-bold text-fg-main">{receipt.months}</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500 dark:text-slate-400">মাস</span>
+              <span className="font-bold text-[#123628] dark:text-white">{receipt.months}</span>
             </div>
           )}
-          <div className="flex justify-between pt-3 border-t border-border text-base font-black">
-            <span className="text-fg-main">মোট পরিমাণ</span>
-            <span className="text-[#1C7D5A]">{formatBDT(receipt.amount)}</span>
+          <div className="flex justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-base font-extrabold">
+            <span className="text-[#123628] dark:text-white">মোট পরিমাণ</span>
+            <span className="text-[#1C7D5A] dark:text-emerald-400">
+              {formatBDT(receipt.amount)}
+            </span>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => window.print()}
-          className="w-full py-2.5 rounded-xl bg-[#1C7D5A] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+          className="w-full py-2.5 rounded-lg bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-colors"
         >
           <Printer className="w-4 h-4" />
           রশিদ প্রিন্ট করুন

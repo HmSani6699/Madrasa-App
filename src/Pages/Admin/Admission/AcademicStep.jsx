@@ -119,14 +119,11 @@ const AcademicStep = ({
       </div>
 
       {/* Branded Live Summary Card */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#123628] via-[#154b37] to-[#1C7D5A] p-4 sm:p-5 text-white shadow-lg relative overflow-hidden">
+      <section className="rounded-[4px] bg-gradient-to-br from-[#123628] via-[#154b37] to-[#1C7D5A] p-4 sm:p-5 text-white shadow-lg relative overflow-hidden">
         <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#EAB33C]/18 blur-2xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-[#FDE68A]">
-              <Sparkles className="w-3 h-3" />
-              {isBangla ? "ভর্তি সারসংক্ষেপ" : "Admission Summary"}
-            </span>
+
             <span className="text-xs font-bold text-emerald-100 tabular-nums">
               {formData.academicYear} • {summaryStats.studentCount}{" "}
               {isBangla ? "জন" : "Student(s)"}
@@ -153,7 +150,7 @@ const AcademicStep = ({
               return (
                 <div
                   key={stu.id || stu._id || idx}
-                  className="px-3 py-2 rounded-xl bg-white/10 border border-white/10 flex items-center justify-between gap-2 text-xs"
+                  className="px-3 py-2 rounded-[4px] bg-white/10 border border-white/10 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#EAB33C] shrink-0" />
@@ -182,7 +179,7 @@ const AcademicStep = ({
 
           {/* Totals Grid */}
           <div className="grid grid-cols-3 gap-2 pt-0.5">
-            <div className="p-2.5 rounded-xl bg-white/10 border border-white/10">
+            <div className="p-2.5 rounded-[4px] bg-white/10 border border-white/10">
               <span className="text-[10px] text-emerald-100/80 block">
                 {isBangla ? "ভর্তি/অন্যান্য ফি" : "Admission Fees"}
               </span>
@@ -190,7 +187,7 @@ const AcademicStep = ({
                 ৳ {summaryStats.admissionFeesTotal.toLocaleString()}
               </span>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/10 border border-white/10">
+            <div className="p-2.5 rounded-[4px] bg-white/10 border border-white/10">
               <span className="text-[10px] text-emerald-100/80 block">
                 {isBangla ? "মাসিক সুবিধা" : "Facilities"}
               </span>
@@ -198,7 +195,7 @@ const AcademicStep = ({
                 ৳ {summaryStats.monthlyFacilitiesTotal.toLocaleString()}
               </span>
             </div>
-            <div className="p-2.5 rounded-xl bg-[#EAB33C]/20 border border-[#EAB33C]/45">
+            <div className="p-2.5 rounded-[4px] bg-[#EAB33C]/20 border border-[#EAB33C]/45">
               <span className="text-[10px] text-[#FDE68A] block font-bold">
                 {isBangla ? "মোট হিসাব" : "Grand Total"}
               </span>
