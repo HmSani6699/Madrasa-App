@@ -61,20 +61,18 @@ const SidebarItem = ({ item, level = 0, onNavigate, forceExpand = false }) => {
           type="button"
           onClick={() => setUserToggled(!expanded)}
           aria-expanded={expanded}
-          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-all duration-200 group text-[13.5px] cursor-pointer active:scale-[0.98] ${
-            activeChild
-              ? "bg-white/10 font-semibold text-white border border-white/10 shadow-sm"
-              : "text-white/80 hover:bg-white/[0.07] hover:text-white"
-          }`}
+          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-all duration-200 group text-[13.5px] cursor-pointer active:scale-[0.98] ${activeChild
+            ? "bg-white/10 font-semibold text-white border border-white/10 shadow-sm"
+            : "text-white/80 hover:bg-white/[0.07] hover:text-white"
+            }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             {item.icon ? (
               <div
-                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
-                  activeChild
-                    ? "bg-[#1C7D5A] text-[#EAB33C] shadow-sm"
-                    : "bg-white/[0.06] text-white/80 group-hover:bg-white/12 group-hover:text-white"
-                }`}
+                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${activeChild
+                  ? "bg-[#1C7D5A] text-[#EAB33C] shadow-sm"
+                  : "bg-white/[0.06] text-white/80 group-hover:bg-white/12 group-hover:text-white"
+                  }`}
               >
                 <item.icon className="w-[17px] h-[17px]" />
               </div>
@@ -84,17 +82,15 @@ const SidebarItem = ({ item, level = 0, onNavigate, forceExpand = false }) => {
             <span className="truncate font-medium">{t(getTransKey(item.name), item.name)}</span>
           </div>
           <ChevronDown
-            className={`w-4 h-4 text-white/60 group-hover:text-white shrink-0 transition-transform duration-300 ${
-              expanded ? "rotate-180 text-[#EAB33C]" : "rotate-0"
-            }`}
+            className={`w-4 h-4 text-white/60 group-hover:text-white shrink-0 transition-transform duration-300 ${expanded ? "rotate-180 text-[#EAB33C]" : "rotate-0"
+              }`}
           />
         </button>
 
         {/* Smooth CSS Grid Accordion */}
         <div
-          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-            expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-          }`}
+          className={`grid transition-[grid-template-rows] duration-300 ease-out ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+            }`}
         >
           <div className="overflow-hidden">
             <div className="mt-1 ml-6 pl-2.5 border-l border-white/15 space-y-0.5 py-0.5">
@@ -124,10 +120,9 @@ const SidebarItem = ({ item, level = 0, onNavigate, forceExpand = false }) => {
         }
       }}
       className={({ isActive }) =>
-        `relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all duration-200 group text-[13.5px] active:scale-[0.98] ${
-          isActive
-            ? "bg-gradient-to-r from-[#1C7D5A] to-[#16684A] text-white font-semibold shadow-md shadow-black/20"
-            : "text-white/80 hover:bg-white/[0.07] hover:text-white"
+        `relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all duration-200 group text-[13.5px] active:scale-[0.98] ${isActive
+          ? "bg-gradient-to-r from-[#1C7D5A] to-[#16684A] text-white font-semibold shadow-md shadow-black/20"
+          : "text-white/80 hover:bg-white/[0.07] hover:text-white"
         }`
       }
     >
@@ -138,22 +133,20 @@ const SidebarItem = ({ item, level = 0, onNavigate, forceExpand = false }) => {
           )}
           {item.icon ? (
             <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
-                isActive
-                  ? "bg-white/15 text-[#EAB33C] shadow-inner"
-                  : "bg-white/[0.06] text-white/75 group-hover:bg-white/12 group-hover:text-white"
-              }`}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${isActive
+                ? "bg-white/15 text-[#EAB33C] shadow-inner"
+                : "bg-white/[0.06] text-white/75 group-hover:bg-white/12 group-hover:text-white"
+                }`}
             >
               <item.icon className="w-[17px] h-[17px]" />
             </div>
           ) : level > 0 ? (
             <div className="w-5 h-5 flex items-center justify-center shrink-0">
               <div
-                className={`w-[6px] h-[6px] rounded-full transition-all duration-300 ${
-                  isActive
-                    ? "bg-[#EAB33C] scale-125 ring-4 ring-[#EAB33C]/20"
-                    : "bg-white/35 group-hover:bg-[#EAB33C]"
-                }`}
+                className={`w-[6px] h-[6px] rounded-full transition-all duration-300 ${isActive
+                  ? "bg-[#EAB33C] scale-125 ring-4 ring-[#EAB33C]/20"
+                  : "bg-white/35 group-hover:bg-[#EAB33C]"
+                  }`}
               />
             </div>
           ) : (
@@ -174,6 +167,7 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const touchStartRef = useRef(null);
 
   const handleCloseMobile = () => {
@@ -336,6 +330,7 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
     }
   };
 
+  const userAvatar = user?.avatar || user?.photo || user?.image;
   const userInitials = (user?.name || "U")
     .split(" ")
     .map((n) => n[0])
@@ -356,10 +351,9 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
         rounded-r-3xl md:rounded-none
         md:translate-x-0 md:visible md:shadow-2xl
         ${isDragging ? "" : isMobileOpen ? "drawer-enter" : "drawer-exit"}
-        ${
-          isMobileOpen
-            ? "translate-x-0 visible shadow-[16px_0_48px_rgba(0,0,0,0.4)]"
-            : "-translate-x-full invisible shadow-[0_0_0_rgba(0,0,0,0)]"
+        ${isMobileOpen
+          ? "translate-x-0 visible shadow-[16px_0_48px_rgba(0,0,0,0.4)]"
+          : "-translate-x-full invisible shadow-[0_0_0_rgba(0,0,0,0)]"
         }
       `}
       style={{
@@ -371,11 +365,11 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
       {/* Modern Horizontal Brand Header */}
       <div className="px-4 py-3.5 flex items-center justify-between gap-2.5 border-b border-white/10 bg-[#0a2118]/70 backdrop-blur-md rounded-tr-3xl md:rounded-none">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="w-11 h-11 rounded-2xl bg-white/10 ring-1 ring-[#EAB33C]/40 p-0.5 flex items-center justify-center shrink-0 shadow-md overflow-hidden">
+          <div className="w-11 h-11 rounded-full bg-white/10 ring-1 ring-[#EAB33C]/40 p-0.5 flex items-center justify-center shrink-0 shadow-md overflow-hidden">
             <img
               src={currentMadrasa?.logo || "/madrasa-sheba-logo.png"}
               alt={currentMadrasa?.name || "Madrasa Sheba"}
-              className="w-full h-full rounded-[14px] object-cover"
+              className="w-full h-full rounded-full object-cover"
             />
           </div>
           <div className="min-w-0 flex-1">
@@ -414,7 +408,7 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={i18n.language === "en" ? "Search menu..." : "মেনু খুঁজুন..."}
-            className="w-full pl-8 pr-7 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.1] focus:bg-white/[0.12] border border-white/10 focus:border-[#EAB33C]/50 text-xs text-white placeholder:text-white/45 outline-none transition-all"
+            className="w-full pl-8 pr-7 py-2 rounded-full bg-white/[0.07] hover:bg-white/[0.1] focus:bg-white/[0.12] border border-white/10 focus:border-[#EAB33C]/50 text-xs text-white placeholder:text-white/45 outline-none transition-all"
           />
           {searchQuery && (
             <button
@@ -447,11 +441,10 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
                     selectChild(child);
                     handleCloseMobile();
                   }}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition-all cursor-pointer active:scale-[0.98] ${
-                    isActive
-                      ? "bg-[#1C7D5A] text-white font-semibold shadow-sm"
-                      : "text-white/80 hover:bg-white/10"
-                  }`}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition-all cursor-pointer active:scale-[0.98] ${isActive
+                    ? "bg-[#1C7D5A] text-white font-semibold shadow-sm"
+                    : "text-white/80 hover:bg-white/10"
+                    }`}
                 >
                   <span className="truncate">{child.name}</span>
                   {isActive && <Check className="w-3.5 h-3.5 text-[#EAB33C] shrink-0" />}
@@ -463,27 +456,18 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
       )}
 
       {/* Navigation List */}
-      <nav className="flex-1 overflow-y-auto px-3 py-3.5 sidebar-scrollbar space-y-5">
+      <nav className="flex-1 overflow-y-auto px-3 py-3.5 sidebar-scrollbar space-y-0.5">
         {filteredSections.length > 0 ? (
           filteredSections.map((section, sIndex) => (
-            <div key={section.title || sIndex}>
-              <div className="flex items-center gap-2.5 px-2.5 mb-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#EAB33C]/80" />
-                <span className="text-[10.5px] font-bold text-[#EAB33C] uppercase tracking-wider">
-                  {t(`sidebar.${section.title.toLowerCase().replace(/ /g, "_")}`, section.title)}
-                </span>
-                <div className="h-[1px] flex-1 bg-white/10" />
-              </div>
-              <div className="space-y-0.5">
-                {section.links.map((link, index) => (
-                  <SidebarItem
-                    key={link.path || link.name || index}
-                    item={link}
-                    onNavigate={handleCloseMobile}
-                    forceExpand={Boolean(searchQuery.trim())}
-                  />
-                ))}
-              </div>
+            <div key={section.title || sIndex} className="space-y-0.5">
+              {section.links.map((link, index) => (
+                <SidebarItem
+                  key={link.path || link.name || index}
+                  item={link}
+                  onNavigate={handleCloseMobile}
+                  forceExpand={Boolean(searchQuery.trim())}
+                />
+              ))}
             </div>
           ))
         ) : (
@@ -499,8 +483,17 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
       <div className="md:hidden p-3 m-3 mt-1 rounded-2xl bg-white/[0.06] border border-white/10 backdrop-blur-md space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1C7D5A] to-[#0f5139] ring-1 ring-[#EAB33C]/40 flex items-center justify-center text-xs font-bold text-white shrink-0">
-              {userInitials}
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#1C7D5A] to-[#0f5139] ring-1 ring-[#EAB33C]/40 flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">
+              {userAvatar && failedAvatarUrl !== userAvatar ? (
+                <img
+                  src={userAvatar}
+                  alt={user?.name || "User"}
+                  className="w-full h-full object-cover rounded-full"
+                  onError={() => setFailedAvatarUrl(userAvatar)}
+                />
+              ) : (
+                userInitials
+              )}
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-white truncate">{user?.name || "User"}</p>
@@ -541,7 +534,7 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
             handleCloseMobile();
             logout();
           }}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-red-200 bg-red-500/15 hover:bg-red-500/25 active:scale-[0.98] rounded-xl transition-all border border-red-400/20 cursor-pointer font-bangla"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-red-200 bg-red-500/15 hover:bg-red-500/25 active:scale-[0.98] rounded-[4px] transition-all border border-red-400/20 cursor-pointer font-bangla"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>{t("navbar.sign_out", "লগআউট করুন")}</span>
