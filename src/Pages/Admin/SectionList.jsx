@@ -1,59 +1,60 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, forwardRef, useImperativeHandle } from "react";
 import {
   Plus,
-  Search,
-
   Trash2,
-
-  X,
-
   Shapes,
-
-  File,
   SquarePen,
-  DatabaseBackup,
+  CheckCircle2,
+  LayoutGrid,
+  AlertTriangle,
+  Loader2,
+  Check,
 } from "lucide-react";
 import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-hot-toast";
 import InputField from "../../components/InputField";
 import SelectInputField from "../../components/SelectInputField";
+import Modal from "../../components/Modal";
+import AcademicPageHeader from "./Academic/AcademicPageHeader";
+import AcademicSearchFilterBar from "./Academic/AcademicSearchFilterBar";
+import { toBanglaDigits } from "./Academic/academicConstants";
 
-const SectionList = () => {
+const SectionList = forwardRef(({ embedded = false }, ref) => {
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [sections, setSections] = useState([]);
+  const [classes, setClasses] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [classFilter, setClassFilter] = useState("all");
 
-  // Modal States
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState("add"); // "add" | "edit"
   const [selectedSection, setSelectedSection] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  const [classes, setClasses] = useState([]);
   const [formData, setFormData] = useState({
     name: "",
     class_id: "",
     status: "active",
   });
 
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-
   const fetchData = async () => {
     setLoading(true);
     try {
       const [sectionRes, classRes] = await Promise.all([
         axiosInstance.get("/v1/sections"),
-        axiosInstance.get("/v1/classes")
+        axiosInstance.get("/v1/classes"),
       ]);
       if (sectionRes.data.success) {
-        setSections(sectionRes.data.data);
+        setSections(sectionRes.data.data || []);
       }
       if (classRes?.data?.success) {
-        setClasses(classRes.data.data);
+        setClasses(classRes.data.data || []);
       }
     } catch (err) {
       console.error("Error fetching sections:", err);
-      toast.error("Failed to fetch sections");
+      toast.error("সেকশন তথ্য লোড করা যায়নি");
     } finally {
       setLoading(false);
     }
@@ -62,6 +63,11 @@ const SectionList = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const resetForm = () => {
+    setFormData({ name: "", class_id: "", status: "active" });
+    setSelectedSection(null);
+  };
 
   const openAddModal = () => {
     resetForm();
@@ -72,9 +78,9 @@ const SectionList = () => {
   const openEditModal = (sec) => {
     setSelectedSection(sec);
     setFormData({
-      name: sec.name,
-      class_id: sec.class_id || "",
-      status: sec.status,
+      name: sec.name || "",
+      class_id: sec.class_id?._id || sec.class_id || "",
+      status: sec.status || "active",
     });
     setModalType("edit");
     setIsModalOpen(true);
@@ -85,18 +91,27 @@ const SectionList = () => {
     setIsDeleteModalOpen(true);
   };
 
-  const handleAction = async () => {
+  const handleAction = async (e) => {
+    e?.preventDefault();
+    if (!formData.name?.trim()) {
+      toast.error("সেকশনের নাম লিখুন");
+      return;
+    }
+    setSaving(true);
     try {
       if (modalType === "add") {
         const response = await axiosInstance.post("/v1/sections", formData);
         if (response.data.success) {
-          toast.success("Section added successfully!");
+          toast.success("নতুন সেকশন সফলভাবে যোগ করা হয়েছে!");
           fetchData();
         }
       } else {
-        const response = await axiosInstance.put(`/v1/sections/${selectedSection._id}`, formData);
+        const response = await axiosInstance.put(
+          `/v1/sections/${selectedSection._id}`,
+          formData
+        );
         if (response.data.success) {
-          toast.success("Section updated successfully!");
+          toast.success("সেকশনের তথ্য আপডেট করা হয়েছে!");
           fetchData();
         }
       }
@@ -104,251 +119,460 @@ const SectionList = () => {
       resetForm();
     } catch (err) {
       console.error("Action error:", err);
-      toast.error("Operation failed");
+      toast.error(err.response?.data?.message || "কাজটি সম্পন্ন করা যায়নি");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async () => {
+    if (!selectedSection) return;
+    setDeleting(true);
     try {
-      const response = await axiosInstance.delete(`/v1/sections/${selectedSection._id}`);
+      const response = await axiosInstance.delete(
+        `/v1/sections/${selectedSection._id}`
+      );
       if (response.data.success) {
-        toast.success("Section deleted successfully!");
+        toast.success("সেকশন সফলভাবে মুছে ফেলা হয়েছে!");
         fetchData();
       }
       setIsDeleteModalOpen(false);
       setSelectedSection(null);
     } catch (err) {
       console.error("Delete error:", err);
-      toast.error("Failed to delete section");
+      toast.error("সেকশন মুছে ফেলা যায়নি");
+    } finally {
+      setDeleting(false);
     }
   };
 
-  const resetForm = () => {
-    setFormData({ name: "", class_id: "", status: "active" });
-    setSelectedSection(null);
+  const getClassName = (sec) => {
+    const classId = sec.class_id?._id || sec.class_id;
+    return (
+      sec.class_id?.name ||
+      classes.find((c) => c._id === classId)?.name ||
+      "—"
+    );
   };
 
-  const filteredSections = sections.filter((sec) =>
-    sec.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const stats = useMemo(() => {
+    const activeCount = sections.filter((s) => s.status === "active").length;
+    const uniqueClassIds = new Set(
+      sections.map((s) => s.class_id?._id || s.class_id).filter(Boolean)
+    );
+    return {
+      total: sections.length,
+      active: activeCount,
+      linkedClasses: uniqueClassIds.size,
+    };
+  }, [sections]);
+
+  const filteredSections = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return sections.filter((sec) => {
+      const matchesSearch = !q || sec.name?.toLowerCase().includes(q);
+      const secClassId = sec.class_id?._id || sec.class_id || "";
+      const matchesClass =
+        classFilter === "all" || secClassId === classFilter;
+      return matchesSearch && matchesClass;
+    });
+  }, [sections, searchTerm, classFilter]);
+
+  useImperativeHandle(ref, () => ({
+    openAdd: () => openAddModal(),
+  }));
 
   return (
-    <div className="animate-in fade-in duration-500 ">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5">
-        <div>
-          <h1 className="text-[20px] font-black text-slate-800 flex items-center gap-3">
-            <Shapes className="w-8 h-8 text-[#1C7D5A]" />
-            Section Management
-          </h1>
-          <p className=" text-[14px] text-slate-500 font-bold mt-1">
-            Manage sections and room allocations
-          </p>
-        </div>
+    <div
+      className={
+        embedded
+          ? "space-y-4 font-bangla animate-in fade-in duration-300"
+          : "animate-in fade-in duration-500 space-y-4 min-h-[calc(100vh-5rem)] bg-white dark:bg-slate-900 rounded-none md:rounded-3xl overflow-x-hidden px-4 sm:px-6 pb-8 font-bangla"
+      }
+    >
+      {!embedded && <AcademicPageHeader />}
 
-        <div className="flex flex-col md:flex-row items-center gap-3 w-full md:w-auto">
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="relative flex-1 md:w-[300px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search by Section Name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-[#fff] border border-slate-200 text-slate-900 rounded-[8px] outline-none focus:ring-0.5 focus:ring-blue-500 transition-all"
-              />
+      {/* Compact KPI Cards */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-1">
+        {[
+          {
+            label: "মোট সেকশন",
+            value: toBanglaDigits(stats.total),
+            icon: Shapes,
+            color: "text-[#1C7D5A] dark:text-emerald-300",
+            bg: "bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20",
+          },
+          {
+            label: "সক্রিয় সেকশন",
+            value: toBanglaDigits(stats.active),
+            icon: CheckCircle2,
+            color: "text-emerald-600 dark:text-emerald-300",
+            bg: "bg-emerald-50 dark:bg-emerald-950/40",
+          },
+          {
+            label: "সংযুক্ত ক্লাস",
+            value: toBanglaDigits(stats.linkedClasses),
+            icon: LayoutGrid,
+            color: "text-amber-600 dark:text-amber-300",
+            bg: "bg-amber-50 dark:bg-amber-950/40",
+          },
+        ].map((stat, idx) => (
+          <div
+            key={idx}
+            className="bg-surface border border-border rounded-[4px] p-3 sm:p-4 flex items-center justify-between gap-2 shadow-xs"
+          >
+            <div className="min-w-0">
+              <p className="text-lg sm:text-2xl font-black text-fg-main leading-tight">
+                {stat.value}
+              </p>
+              <p className="text-[10px] sm:text-xs font-bold text-fg-muted truncate mt-0.5">
+                {stat.label}
+              </p>
+            </div>
+            <div
+              className={`w-9 h-9 sm:w-11 sm:h-11 ${stat.bg} rounded-xl flex items-center justify-center shrink-0`}
+            >
+              <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${stat.color}`} />
             </div>
           </div>
-          <button
-            onClick={openAddModal}
-            className="px-4 py-2 bg-[#1C7D5A] text-white rounded-[8px] cursor-pointer flex items-center gap-2 whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" />
-            Add Section
-          </button>
-        </div>
+        ))}
       </div>
 
-      {/* Section List Table */}
-      <div className="bg-white rounded-[8px]  shadow-xl shadow-slate-100/50 overflow-hidden relative">
-        {loading ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-[#1C7D5A] border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-slate-500 font-bold">Loading sections...</p>
+      {/* Search & Class Filter */}
+      <AcademicSearchFilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        placeholder="সেকশনের নাম দিয়ে খুঁজুন..."
+        filterLabel={
+          classFilter === "all"
+            ? "ফিল্টার"
+            : classes.find((c) => c._id === classFilter)?.name || "ফিল্টার"
+        }
+        isFiltered={classFilter !== "all"}
+        menuTitle="ক্লাস অনুযায়ী ফিল্টার"
+        menuWidthClass="w-56"
+        onReset={() => setClassFilter("all")}
+        onAdd={openAddModal}
+        addLabel="নতুন সেকশন"
+      >
+        {({ close }) => (
+          <div className="space-y-0.5 max-h-60 overflow-y-auto pr-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setClassFilter("all");
+                close();
+              }}
+              className={`w-full px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${classFilter === "all"
+                ? "bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300"
+                : "text-fg-main hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+            >
+              <span>সকল ক্লাস</span>
+              {classFilter === "all" && <Check className="w-3.5 h-3.5 shrink-0" />}
+            </button>
+            {classes.map((c) => {
+              const isSelected = classFilter === c._id;
+              return (
+                <button
+                  key={c._id}
+                  type="button"
+                  onClick={() => {
+                    setClassFilter(c._id);
+                    close();
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${isSelected
+                    ? "bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300"
+                    : "text-fg-main hover:bg-slate-100 dark:hover:bg-slate-800"
+                    }`}
+                >
+                  <span className="truncate">{c.name}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                </button>
+              );
+            })}
           </div>
-        ) : filteredSections?.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-16 h-16 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mb-4">
-              <Search className="w-8 h-8" />
+        )}
+      </AcademicSearchFilterBar>
+
+      {/* Content */}
+      <div className="bg-surface border border-border rounded-[4px] overflow-hidden shadow-xs">
+        {loading ? (
+          <div className="p-4 sm:p-6 space-y-3">
+            {[...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="h-14 rounded-xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : filteredSections.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center mb-3">
+              <Shapes className="w-7 h-7" />
             </div>
-            <p className="text-slate-500 font-bold">No sections found</p>
+            <h3 className="text-sm sm:text-base font-bold text-fg-main">
+              কোনো সেকশন পাওয়া যায়নি
+            </h3>
+            <p className="text-xs text-fg-muted mt-1 max-w-xs">
+              নতুন সেকশন/শাখা তৈরি করতে উপরের বাটনে ক্লিক করুন।
+            </p>
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="mt-4 px-4 py-2 bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              নতুন সেকশন যোগ করুন
+            </button>
           </div>
         ) : (
-          <div className="overflow-x-auto border border-gray-200 rounded-[8px]">
-
-            <table className="w-full">
-              <thead className="bg-[#1C7D5A18]">
-                <tr>
-                  <th className="px-10 py-3 text-left text-[12px] font-black ">
-                    ID
-                  </th>
-                  <th className="px-10 py-3 text-center text-[12px] font-black ">
-                    Section Name
-                  </th>
-                  <th className="px-10 py-3 text-center text-[12px] font-black ">
-                    Status
-                  </th>
-                  <th className="px-10 py-3 text-center text-[12px] font-black ">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y-2 divide-slate-50">
-                {filteredSections.map((sec, i) => (
-                  <tr
-                    key={sec._id}
-                    className="group hover:bg-amber-50/10 transition-all duration-300"
-                  >
-                    <td className="px-10 py-3">
-                      <span className=" ">
-                        {i + 1}
-                      </span>
-                    </td>
-                    <td className="px-10 py-3 text-center">
-                      <span className="text-base font-black ">
+          <>
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-border">
+              {filteredSections.map((sec, idx) => (
+                <div
+                  key={sec._id}
+                  className="p-4 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center text-xs font-black shrink-0">
+                      {toBanglaDigits(idx + 1)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold text-fg-main truncate">
                         {sec.name}
-                      </span>
-                    </td>
-
-
-                    <td className="px-10 py-3 text-center">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${sec.status === "active"
-                          ? "bg-blue-50 text-blue-700 border-blue-100"
-                          : "bg-rose-50 text-rose-700 border-rose-100"
-                          }`}
-                      >
-                        <div
-                          className={`w-1.5 h-1.5 rounded-full ${sec.status === "active"
-                            ? "bg-blue-500"
-                            : "bg-rose-500"
+                      </p>
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span className="text-[11px] font-medium text-fg-muted truncate">
+                          ক্লাস: {getClassName(sec)}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${sec.status === "active"
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
+                            : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300"
                             }`}
-                        />
-                        {sec.status}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-3 justify-center">
-                        <button className="cursor-pointer" onClick={() => openEditModal(sec)}>
-                          <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
-                        </button>
-                        <button className="cursor-pointer" onClick={() => openDeleteModal(sec)}>
-                          <Trash2 className="w-4 w-4 text-red-500" />
-                        </button>
+                        >
+                          {sec.status === "active" ? "সক্রিয়" : "নিষ্ক্রিয়"}
+                        </span>
                       </div>
-                    </td>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(sec)}
+                      className="w-8 h-8 rounded-lg bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center cursor-pointer active:scale-95"
+                      title="সম্পাদনা"
+                    >
+                      <SquarePen className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openDeleteModal(sec)}
+                      className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer active:scale-95"
+                      title="মুছুন"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-[#1C7D5A]/[0.07] dark:bg-[#1C7D5A]/15 border-b border-border">
+                  <tr>
+                    <th className="px-6 py-3.5 text-left text-xs font-extrabold text-[#123628] dark:text-emerald-200 w-20">
+                      ক্রম
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-xs font-extrabold text-[#123628] dark:text-emerald-200">
+                      সেকশনের নাম
+                    </th>
+                    <th className="px-6 py-3.5 text-center text-xs font-extrabold text-[#123628] dark:text-emerald-200">
+                      ক্লাস
+                    </th>
+                    <th className="px-6 py-3.5 text-center text-xs font-extrabold text-[#123628] dark:text-emerald-200">
+                      অবস্থা
+                    </th>
+                    <th className="px-6 py-3.5 text-center text-xs font-extrabold text-[#123628] dark:text-emerald-200">
+                      অ্যাকশন
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredSections.map((sec, i) => (
+                    <tr
+                      key={sec._id}
+                      className="hover:bg-[#1C7D5A]/[0.03] dark:hover:bg-slate-800/50 transition-colors"
+                    >
+                      <td className="px-6 py-3.5 text-sm font-bold text-fg-muted">
+                        {toBanglaDigits(i + 1)}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center shrink-0">
+                            <Shapes className="w-4 h-4" />
+                          </div>
+                          <span className="text-sm font-extrabold text-fg-main">
+                            {sec.name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-3.5 text-center">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-fg-muted text-xs font-bold">
+                          {getClassName(sec)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3.5 text-center">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${sec.status === "active"
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60"
+                            : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60"
+                            }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${sec.status === "active"
+                              ? "bg-emerald-500"
+                              : "bg-rose-500"
+                              }`}
+                          />
+                          {sec.status === "active" ? "সক্রিয়" : "নিষ্ক্রিয়"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(sec)}
+                            className="w-8 h-8 rounded-lg bg-[#1C7D5A]/10 hover:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center transition-colors cursor-pointer"
+                            title="সম্পাদনা"
+                          >
+                            <SquarePen className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openDeleteModal(sec)}
+                            className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
+                            title="মুছুন"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
-      {/* Add Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[100] flex items-center justify-center p-6 sm:p-10">
-          <div className="bg-white rounded-[8px] w-full max-w-lg shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] animate-in fade-in zoom-in duration-300 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b-2 border-slate-100 flex items-center justify-between bg-white">
-              <h2 className="text-xl font-black text-slate-800 tracking-tight">
-                {modalType === "add" ? "Add New Section" : "Update Section"}
-              </h2>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-2 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
-              >
-                <X className="w-5 h-5 text-slate-400" />
-              </button>
-            </div>
+      {/* Add / Edit Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={
+          modalType === "add" ? "নতুন সেকশন যোগ করুন" : "সেকশনের তথ্য আপডেট করুন"
+        }
+        width="sm:max-w-lg"
+        centered
+      >
+        <form onSubmit={handleAction} className="space-y-4 font-bangla">
+          <InputField
+            title="সেকশনের নাম"
+            required
+            placeholder="যেমন: ক শাখা, খ শাখা, Section A"
+            value={formData.name}
+            setValue={(val) => setFormData({ ...formData, name: val })}
+          />
+          <SelectInputField
+            title="ক্লাস (ঐচ্ছিক)"
+            value={formData.class_id}
+            setValue={(val) => setFormData({ ...formData, class_id: val })}
+            options={classes.map((c) => ({ value: c._id, label: c.name }))}
+          />
+          <SelectInputField
+            title="অবস্থা (Status)"
+            value={formData.status}
+            setValue={(val) => setFormData({ ...formData, status: val })}
+            options={[
+              { value: "active", label: "সক্রিয় (Active)" },
+              { value: "inactive", label: "নিষ্ক্রিয় (Inactive)" },
+            ]}
+          />
 
-            <div className="p-5">
-              <div className="flex flex-col gap-4">
-                <InputField
-                  title={'Section Name'}
-                  value={formData.name}
-                  setValue={(val) => setFormData({ ...formData, name: val })}
-                  placeholder="Enter section name"
-                />
-                <SelectInputField
-                  title={'Class'}
-                  value={formData.class_id}
-                  setValue={(val) => setFormData({ ...formData, class_id: val })}
-                  options={[
-                    { value: "", label: "Select Class (Optional)" },
-                    ...classes.map(c => ({ value: c._id, label: c.name }))
-                  ]}
-                />
-                <SelectInputField
-                  title={'Status'}
-                  value={formData.status}
-                  setValue={(val) => setFormData({ ...formData, status: val })}
-                  options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]}
-                />
-              </div>
-
-              <div className="p-6 border-t-2 border-slate-100 bg-slate-50 flex justify-end gap-4 mt-2.5 -mx-5 -mb-5 rounded-b-[8px]">
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-6 py-3 font-bold text-slate-600 hover:bg-white rounded-xl transition-all border-2 border-transparent hover:border-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAction}
-                  className="px-8 py-3 bg-[#1C7D5A] hover:bg-blue-900 text-white font-bold rounded-[8px] shadow-lg transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  {modalType === "add" ? "Add Section" : "Update Section"}
-                </button>
-              </div>
-            </div>
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="px-4 py-2.5 rounded-[4px] bg-slate-100 dark:bg-slate-800 text-fg-muted hover:text-fg-main text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              বাতিল
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2.5 rounded-[4px] bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60 active:scale-95"
+            >
+              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{modalType === "add" ? "যোগ করুন" : "আপডেট করুন"}</span>
+            </button>
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
 
       {/* Delete Confirmation Modal */}
-      {isDeleteModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[100] flex items-center justify-center p-6">
-          <div className="bg-white rounded-[8px] w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-300 overflow-hidden">
-            <div className="p-8 text-center space-y-6">
-              <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
-                <Trash2 className="w-8 h-8" />
-              </div>
-              <div className="space-y-2">
-                <h2 className="text-xl font-bold text-slate-800">Confirm Deletion</h2>
-                <p className="text-slate-500">
-                  Are you sure you want to delete section <span className="font-bold text-slate-700">{selectedSection?.name}</span>?
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setIsDeleteModalOpen(false)}
-                  className="flex-1 py-2 bg-slate-100 text-slate-600 rounded-[8px] font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleDelete}
-                  className="flex-1 py-2 bg-red-500 text-white rounded-[8px] font-bold cursor-pointerssss"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        width="sm:max-w-md"
+        centered
+      >
+        <div className="text-center space-y-4 font-bangla py-2">
+          <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-7 h-7" />
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-lg font-extrabold text-fg-main">
+              মুছে ফেলার নিশ্চিতকরণ
+            </h3>
+            <p className="text-sm text-fg-muted">
+              আপনি কি নিশ্চিতভাবে{" "}
+              <span className="font-bold text-fg-main">
+                "{selectedSection?.name}"
+              </span>{" "}
+              সেকশনটি মুছে ফেলতে চান?
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsDeleteModalOpen(false)}
+              className="flex-1 py-2.5 rounded-[4px] bg-slate-100 dark:bg-slate-800 text-fg-muted font-bold text-sm cursor-pointer"
+            >
+              বাতিল
+            </button>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={handleDelete}
+              className="flex-1 py-2.5 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+            >
+              {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
+              মুছে ফেলুন
+            </button>
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
-};
+});
+
+SectionList.displayName = "SectionList";
 
 export default SectionList;

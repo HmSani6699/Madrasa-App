@@ -60,6 +60,7 @@ import AssignTeacher from "../Pages/Admin/AssignTeacher";
 import SubjectTypeList from "../Pages/Admin/SubjectTypeList";
 import ClassSubjectAssign from "../Pages/Admin/ClassSubjectAssign";
 import ClassList from "../Pages/Admin/ClassList";
+import ClassSetupPage from "../Pages/Admin/Academic/ClassSetupPage";
 import SectionList from "../Pages/Admin/SectionList";
 import ClassAssign from "../Pages/Admin/ClassAssign";
 import ClassSchedule from "../Pages/Admin/ClassSchedule";
@@ -253,6 +254,9 @@ const flattenRoutes = (navItems) => {
 
       if (item.path === "/admin/attendance/exam") {
         element = <ExamAttendance />;
+      }
+      if (item.path === "/admin/academic/class-setup") {
+        element = <ClassSetupPage />;
       }
       if (item.path === "/admin/academic/class") {
         element = <ClassList />;
@@ -741,6 +745,22 @@ const router = createBrowserRouter([
               {
                 path: "/admin/settings",
                 element: <Navigate to="/admin/settings/sms" replace />,
+              },
+              {
+                path: "/admin/academic/class",
+                element: <Navigate to="/admin/academic/class-setup?tab=class" replace />,
+              },
+              {
+                path: "/admin/academic/section",
+                element: <Navigate to="/admin/academic/class-setup?tab=section" replace />,
+              },
+              {
+                path: "/admin/academic/subject-type",
+                element: <Navigate to="/admin/academic/class-setup?tab=subject" replace />,
+              },
+              {
+                path: "/admin/academic/class-subject",
+                element: <Navigate to="/admin/academic/class-setup?tab=assigned" replace />,
               },
               {
                 path: "/admin/student/profile/:id",

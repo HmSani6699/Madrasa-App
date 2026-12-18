@@ -125,10 +125,7 @@ export const adminNavigation = [
     name: "Academic",
     icon: School,
     children: [
-      { name: "Class List", path: "/admin/academic/class", icon: LayoutGrid },
-      { name: "Section List", path: "/admin/academic/section", icon: Shapes },
-      { name: "Subject Type", path: "/admin/academic/subject-type", icon: BookOpen },
-      { name: "Class & Subject Assign", path: "/admin/academic/class-subject", icon: BookMarked },
+      { name: "Class Setup", path: "/admin/academic/class-setup", icon: LayoutGrid },
       { name: "Class Schedule", path: "/admin/academic/schedule/class", icon: Clock },
       { name: "Class Syllabus", path: "/admin/academic/syllabus", icon: ClipboardList },
       { name: "Teacher Schedule", path: "/admin/academic/schedule/teacher", icon: Clock },

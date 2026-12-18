@@ -1,40 +1,51 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Plus,
-  Search,
-  Filter,
   Trash2,
   BookOpen,
-  X,
-  File,
   SquarePen,
   ClipboardList,
   Download,
-  AlertCircle,
-  Eye
+  Eye,
+  LayoutGrid,
+  CheckCircle2,
+  AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-hot-toast";
-import InputField from "../../components/InputField";
+import { useAuth } from "../../context/AuthContext";
 import SelectInputField from "../../components/SelectInputField";
 import RichTextEditor from "../../components/RichTextEditor";
+import Modal from "../../components/Modal";
+import AcademicPageHeader from "./Academic/AcademicPageHeader";
+import AcademicSearchFilterBar from "./Academic/AcademicSearchFilterBar";
+import { toBanglaDigits } from "./Academic/academicConstants";
+
+const stripHtml = (html = "") =>
+  String(html)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const ClassSyllabus = () => {
+  const { currentMadrasa } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [classes, setClasses] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [syllabuses, setSyllabuses] = useState([]);
   const [filterClassId, setFilterClassId] = useState("");
   const [filterSubjectId, setFilterSubjectId] = useState("");
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState("add"); // "add" | "edit"
   const [selectedSyllabus, setSelectedSyllabus] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
-  // Form States
   const [formData, setFormData] = useState({
     class_id: "",
     subject_id: "",
@@ -45,25 +56,18 @@ const ClassSyllabus = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [classRes, subjectRes] = await Promise.all([
+      const [classRes, subjectRes, syllabusRes] = await Promise.all([
         axiosInstance.get("/v1/classes"),
         axiosInstance.get("/v1/subjects"),
+        axiosInstance.get("/v1/syllabuses"),
       ]);
 
-      if (classRes.data.success) {
-        setClasses(classRes.data.data);
-      }
-      if (subjectRes.data.success) {
-        setSubjects(subjectRes.data.data);
-      }
-
-      const syllabusRes = await axiosInstance.get("/v1/syllabuses");
-      if (syllabusRes.data.success) {
-        setSyllabuses(syllabusRes.data.data);
-      }
+      if (classRes.data.success) setClasses(classRes.data.data || []);
+      if (subjectRes.data.success) setSubjects(subjectRes.data.data || []);
+      if (syllabusRes.data.success) setSyllabuses(syllabusRes.data.data || []);
     } catch (err) {
       console.error("Error fetching data:", err);
-      toast.error("Failed to fetch data");
+      toast.error("সিলেবাস তথ্য লোড করা যায়নি");
     } finally {
       setLoading(false);
     }
@@ -72,6 +76,16 @@ const ClassSyllabus = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const resetForm = () => {
+    setFormData({
+      class_id: "",
+      subject_id: "",
+      description: "",
+      status: "active",
+    });
+    setSelectedSyllabus(null);
+  };
 
   const openAddModal = () => {
     resetForm();
@@ -101,31 +115,36 @@ const ClassSyllabus = () => {
     setIsViewModalOpen(true);
   };
 
-  const handleAction = async () => {
+  const handleAction = async (e) => {
+    e?.preventDefault();
     if (!formData.class_id) {
-      toast.error("Please select a class");
+      toast.error("অনুগ্রহ করে ক্লাস নির্বাচন করুন");
       return;
     }
     if (!formData.subject_id) {
-      toast.error("Please select a subject");
+      toast.error("অনুগ্রহ করে বিষয় নির্বাচন করুন");
       return;
     }
     if (!["active", "inactive"].includes(formData.status)) {
-      toast.error("Please select a valid status");
+      toast.error("সঠিক স্ট্যাটাস নির্বাচন করুন");
       return;
     }
 
+    setSaving(true);
     try {
       if (modalType === "add") {
         const res = await axiosInstance.post("/v1/syllabuses", formData);
         if (res.data.success) {
-          toast.success("Syllabus added successfully!");
+          toast.success("নতুন সিলেবাস সফলভাবে যোগ করা হয়েছে!");
           fetchData();
         }
       } else {
-        const res = await axiosInstance.put(`/v1/syllabuses/${selectedSyllabus._id}`, formData);
+        const res = await axiosInstance.put(
+          `/v1/syllabuses/${selectedSyllabus._id}`,
+          formData
+        );
         if (res.data.success) {
-          toast.success("Syllabus updated successfully!");
+          toast.success("সিলেবাস সফলভাবে আপডেট করা হয়েছে!");
           fetchData();
         }
       }
@@ -133,527 +152,561 @@ const ClassSyllabus = () => {
       resetForm();
     } catch (err) {
       console.error("Error saving syllabus:", err);
-      toast.error(err.response?.data?.message || "Failed to save syllabus");
+      toast.error(err.response?.data?.message || "সিলেবাস সংরক্ষণ করা যায়নি");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async () => {
+    if (!selectedSyllabus) return;
+    setDeleting(true);
     try {
-      const res = await axiosInstance.delete(`/v1/syllabuses/${selectedSyllabus._id}`);
+      const res = await axiosInstance.delete(
+        `/v1/syllabuses/${selectedSyllabus._id}`
+      );
       if (res.data.success) {
-        toast.success("Syllabus deleted successfully!");
+        toast.success("সিলেবাস সফলভাবে মুছে ফেলা হয়েছে!");
         fetchData();
       }
       setIsDeleteModalOpen(false);
       setSelectedSyllabus(null);
     } catch (err) {
       console.error("Error deleting syllabus:", err);
-      toast.error("Failed to delete syllabus");
+      toast.error("সিলেবাস মুছে ফেলা যায়নি");
+    } finally {
+      setDeleting(false);
     }
   };
 
+  const getClassName = (id) => classes.find((c) => c._id === id)?.name || "—";
+  const getSubjectName = (id) =>
+    subjects.find((s) => s._id === id)?.name || "—";
+
   const handleDownload = (syllabus) => {
-    // Basic download implementation: open a new window with the description (HTML) content
-    const win = window.open('', '_blank');
-    const className = classes.find(c => c._id === syllabus.class_id)?.name || "N/A";
-    const subjectName = subjects.find(s => s._id === syllabus.subject_id)?.name || "N/A";
+    const win = window.open("", "_blank");
+    if (!win) {
+      toast.error("পপ-আপ ব্লকার বন্ধ করুন");
+      return;
+    }
+    const className = getClassName(syllabus.class_id);
+    const subjectName = getSubjectName(syllabus.subject_id);
+    const madrasaName =
+      currentMadrasa?.name || "পাকুন্ডা ইসলামিয়া মাদ্রাসা ও এতিমখানা";
+    const madrasaAddress =
+      currentMadrasa?.address || "পাকুন্ডা, সোনামুড়ী, নারায়ণগঞ্জ";
+    const madrasaLogo = currentMadrasa?.logo || "/mlogo.jpg";
 
     win.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Syllabus - ${className} - ${subjectName}</title>
-          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-          <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
+          <title>সিলেবাস - ${className} - ${subjectName}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
           <style>
-            @page {
-              size: A4;
-              margin: 20mm;
-            }
-            html {
-              background-color: #f1f5f9;
-            }
-            body { 
-              font-family: 'Inter', sans-serif; 
-              line-height: 1.8; 
-              color: #334155;
+            @page { size: A4; margin: 18mm; }
+            html { background-color: #f1f5f9; }
+            body {
+              font-family: 'Baloo Da 2', sans-serif;
+              line-height: 1.75;
+              color: #0f172a;
               width: 210mm;
               min-height: 297mm;
-              margin: 30px auto;
-              padding: 10mm;
+              margin: 24px auto;
+              padding: 12mm;
               box-sizing: border-box;
-              background-color: white;
-              box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+              background: #fff;
+              box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
             }
-            .header-container {
-              border-bottom: 3px solid #164366;
-              padding-bottom: 8px;
+            .header {
+              border-bottom: 3px solid #1C7D5A;
+              padding-bottom: 14px;
               margin-bottom: 24px;
               text-align: center;
             }
-            .header-top {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 8px;
-              margin-bottom: -16px;
+            .header img {
+              width: 64px;
+              height: 64px;
+              object-fit: cover;
+              border-radius: 50%;
+              margin-bottom: 6px;
             }
-            .header-top span:first-child {
-              font-size: 25px;
-              font-weight: 700;
-              color: #164366;
-              text-transform: uppercase;
-              white-space: nowrap;
+            .header h2 {
+              font-size: 28px;
+              font-weight: 800;
+              color: #123628;
+              margin: 4px 0;
             }
-            .header-top img {
-              width: 60px;
-              height: 60px;
-              object-fit: contain;
-            }
-            .header-top span:last-child {
-              font-size: 23px;
-              font-family: 'Amiri', serif;
-              font-weight: 700;
-              color: #164366;
-              white-space: nowrap;
-              line-height: 1;
-            }
-            .header-title-bn {
-              font-size: 35px;
-              font-weight: 900;
-              color: #1e293b;
-              margin: 0;
-            }
-            .header-address, .header-estd {
-              font-size: 13px;
-              font-weight: 700;
-              color: #334155;
-              margin: 0;
-            }
-            .page-title-wrapper {
-              text-align: center;
-              margin-bottom: 32px;
-            }
-            .page-title {
+            .header p { font-size: 13px; color: #475569; margin: 0; font-weight: 600; }
+            .badge {
               display: inline-block;
-              font-size: 22px;
-              font-weight: 900;
-              color: #1e293b;
-              border-bottom: 2px solid #1e293b;
-              padding-bottom: 4px;
-              text-transform: uppercase;
-              letter-spacing: 1px;
-              margin: 0;
+              background: #1C7D5A;
+              color: #fff;
+              padding: 4px 18px;
+              border-radius: 999px;
+              font-size: 15px;
+              font-weight: 700;
+              margin: 12px 0;
             }
-            .meta { 
+            .meta {
               display: flex;
               justify-content: center;
-              gap: 30px;
-              font-size: 16px;
-              font-weight: 600; 
-              color: #64748b; 
-              margin-bottom: 20px;
-            }
-            .meta p { margin: 0; }
-            .meta span { color: #1C7D5A; }
-            .content { 
-              margin-top: 30px; 
+              gap: 28px;
               font-size: 15px;
+              font-weight: 700;
+              background: #f0fdf4;
+              border: 1px solid #bbf7d0;
+              border-radius: 10px;
+              padding: 10px 18px;
+              margin-bottom: 24px;
             }
-            .content img {
-              max-width: 100%;
-              max-height: 400px;
-              object-fit: contain;
-              height: auto;
-              border-radius: 8px;
-              margin: 20px 0;
-              page-break-inside: avoid;
-            }
-            .content ul, .content ol {
-              padding-left: 20px;
-            }
-            .content p {
-              margin-bottom: 15px;
-            }
+            .meta span { color: #1C7D5A; }
+            .content { font-size: 15px; color: #1e293b; }
+            .content img { max-width: 100%; border-radius: 8px; margin: 16px 0; }
+            .content ul, .content ol { padding-left: 20px; }
             .footer {
-              margin-top: 60px;
+              margin-top: 56px;
               text-align: center;
               font-size: 12px;
-              color: #94a3b8;
+              color: #64748b;
               border-top: 1px solid #e2e8f0;
-              padding-top: 20px;
+              padding-top: 14px;
             }
             @media print {
-              html { background-color: white; }
-              body { 
-                margin: 0; 
-                padding: 0; 
-                box-shadow: none;
-                width: auto;
-                min-height: auto;
-              }
+              html { background: #fff; }
+              body { margin: 0; padding: 0; box-shadow: none; width: auto; min-height: auto; }
             }
           </style>
         </head>
         <body>
-          <div class="header-container">
-            <div class="header-top">
-              <span>Pakunda Islamia Madrasa</span>
-              <img src="/mlogo.jpg" alt="Logo" onerror="this.style.display='none'" />
-              <span>الْمَدْرَسَةُ الْإِسْلَامِيَّةُ وَدَارُ الْأَيْتَامِ بِنَاكُونْدَا</span>
-            </div>
-            <h2 class="header-title-bn">পাকুন্ডা ইসলামিয়া মাদ্রাসা ও এতিমখানা</h2>
-            <p class="header-address">পাকুন্ডা, সোনামুড়ী, নারায়ণগঞ্জ,</p>
-            <p class="header-estd">স্থাপিত : ২০০০ খ্রি</p>
+          <div class="header">
+            <img src="${madrasaLogo}" alt="Logo" onerror="this.style.display='none'" />
+            <h2>${madrasaName}</h2>
+            <p>${madrasaAddress}</p>
+            <div class="badge">ক্লাস সিলেবাস</div>
           </div>
-          
-          <div class="page-title-wrapper">
-            <h3 class="page-title">Class Syllabus</h3>
-          </div>
-
           <div class="meta">
-            <p>Class: <span>${className}</span></p>
-            <p>Subject: <span>${subjectName}</span></p>
+            <div>ক্লাস: <span>${className}</span></div>
+            <div>বিষয়: <span>${subjectName}</span></div>
           </div>
-
-          <div class="content">
-            ${syllabus.description}
-          </div>
-          <div class="footer">
-            <p>Generated on ${new Date().toLocaleDateString()}</p>
-          </div>
-          <script>
-            window.onload = function() { 
-              setTimeout(function() { window.print(); }, 500);
-            }
-          </script>
+          <div class="content">${syllabus.description || ""}</div>
+          <div class="footer">প্রস্তুতির তারিখ: ${new Date().toLocaleDateString("bn-BD")}</div>
+          <script>window.onload = function() { setTimeout(function() { window.print(); }, 400); }</script>
         </body>
       </html>
     `);
     win.document.close();
   };
 
-  const resetForm = () => {
-    setFormData({
-      class_id: "",
-      subject_id: "",
-      description: "",
-      status: "active",
+  const stats = useMemo(() => {
+    const activeCount = syllabuses.filter((s) => s.status === "active").length;
+    const uniqueClasses = new Set(syllabuses.map((s) => s.class_id)).size;
+    return {
+      total: syllabuses.length,
+      active: activeCount,
+      classes: uniqueClasses,
+    };
+  }, [syllabuses]);
+
+  const filteredSyllabuses = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return syllabuses.filter((s) => {
+      const className = getClassName(s.class_id).toLowerCase();
+      const subjectName = getSubjectName(s.subject_id).toLowerCase();
+      const preview = stripHtml(s.description).toLowerCase();
+      const matchesSearch =
+        !q || className.includes(q) || subjectName.includes(q) || preview.includes(q);
+      const matchesClass = filterClassId ? s.class_id === filterClassId : true;
+      const matchesSubject = filterSubjectId
+        ? s.subject_id === filterSubjectId
+        : true;
+      return matchesSearch && matchesClass && matchesSubject;
     });
-    setSelectedSyllabus(null);
-  };
-
-  const filteredSyllabuses = syllabuses.filter((s) => {
-    const className = classes.find(c => c._id === s.class_id)?.name || "";
-    const subjectName = subjects.find(sub => sub._id === s.subject_id)?.name || "";
-
-    const matchesSearch = className.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      subjectName.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesClass = filterClassId ? s.class_id === filterClassId : true;
-    const matchesSubject = filterSubjectId ? s.subject_id === filterSubjectId : true;
-
-    return matchesSearch && matchesClass && matchesSubject;
-  });
+  }, [syllabuses, classes, subjects, searchTerm, filterClassId, filterSubjectId]);
 
   return (
-    <div className="animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5 w-full">
-        <div>
-          <h1 className="text-[20px] font-black text-slate-800 flex items-center gap-3">
-            <ClipboardList className="w-8 h-8 text-[#1C7D5A]" />
-            Class Syllabus
-          </h1>
-          <p className=" text-[14px] text-slate-500 font-bold mt-1">
-            Manage academic class syllabus
-          </p>
-        </div>
+    <div className="animate-in fade-in duration-500 space-y-4 min-h-[calc(100vh-5rem)] bg-white dark:bg-slate-900 rounded-none md:rounded-3xl overflow-x-hidden px-4 sm:px-6 pb-8 font-bangla">
+      <AcademicPageHeader
+        rightAction={
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="px-3.5 py-2 bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer flex items-center gap-1.5 shadow-sm shadow-[#1C7D5A]/20 active:scale-95 transition-all whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">নতুন সিলেবাস</span>
+            <span className="sm:hidden">যোগ করুন</span>
+          </button>
+        }
+      />
 
-        <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
-          <div className="relative w-full md:w-auto">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by Title..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[#fff] border border-slate-200 text-slate-900 rounded-[8px] outline-none focus:ring-0.5 focus:ring-blue-500 transition-all"
+      {/* Compact KPI Cards */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-1">
+        {[
+          {
+            label: "মোট সিলেবাস",
+            value: toBanglaDigits(stats.total),
+            icon: ClipboardList,
+            color: "text-[#1C7D5A] dark:text-emerald-300",
+            bg: "bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20",
+          },
+          {
+            label: "সক্রিয় সিলেবাস",
+            value: toBanglaDigits(stats.active),
+            icon: CheckCircle2,
+            color: "text-emerald-600 dark:text-emerald-300",
+            bg: "bg-emerald-50 dark:bg-emerald-950/40",
+          },
+          {
+            label: "ক্লাস কভার",
+            value: toBanglaDigits(stats.classes),
+            icon: LayoutGrid,
+            color: "text-amber-600 dark:text-amber-300",
+            bg: "bg-amber-50 dark:bg-amber-950/40",
+          },
+        ].map((stat, idx) => (
+          <div
+            key={idx}
+            className="bg-surface border border-border rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 shadow-xs"
+          >
+            <div className="min-w-0">
+              <p className="text-lg sm:text-2xl font-black text-fg-main leading-tight">
+                {stat.value}
+              </p>
+              <p className="text-[10px] sm:text-xs font-bold text-fg-muted truncate mt-0.5">
+                {stat.label}
+              </p>
+            </div>
+            <div
+              className={`w-9 h-9 sm:w-11 sm:h-11 ${stat.bg} rounded-xl flex items-center justify-center shrink-0`}
+            >
+              <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${stat.color}`} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Search & Filter Bar */}
+      <AcademicSearchFilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        placeholder="ক্লাস, বিষয় বা বিবরণ দিয়ে খুঁজুন..."
+        filterLabel="ফিল্টার"
+        isFiltered={Boolean(filterClassId || filterSubjectId)}
+        activeCount={
+          (filterClassId ? 1 : 0) + (filterSubjectId ? 1 : 0)
+        }
+        menuTitle="ক্লাস ও বিষয় ফিল্টার"
+        menuWidthClass="w-72"
+        onReset={() => {
+          setFilterClassId("");
+          setFilterSubjectId("");
+        }}
+      >
+        {({ close }) => (
+          <div className="p-1 space-y-3">
+            <div className="space-y-1">
+              <label className="text-[11px] font-bold text-fg-muted block">
+                ক্লাস
+              </label>
+              <select
+                value={filterClassId}
+                onChange={(e) => setFilterClassId(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-border text-fg-main rounded-xl text-xs sm:text-sm font-bold outline-none focus:border-[#1C7D5A] cursor-pointer"
+              >
+                <option value="">সকল ক্লাস</option>
+                {classes.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] font-bold text-fg-muted block">
+                বিষয়
+              </label>
+              <select
+                value={filterSubjectId}
+                onChange={(e) => setFilterSubjectId(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-border text-fg-main rounded-xl text-xs sm:text-sm font-bold outline-none focus:border-[#1C7D5A] cursor-pointer"
+              >
+                <option value="">সকল বিষয়</option>
+                {subjects.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={close}
+              className="w-full py-2 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold cursor-pointer active:scale-95 transition-all"
+            >
+              প্রয়োগ করুন
+            </button>
+          </div>
+        )}
+      </AcademicSearchFilterBar>
+
+      {/* Syllabus Card Grid */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {[...Array(6)].map((_, i) => (
+            <div
+              key={i}
+              className="h-36 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : filteredSyllabuses.length === 0 ? (
+        <div className="bg-surface border border-border rounded-2xl flex flex-col items-center justify-center py-16 px-4 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center mb-3">
+            <ClipboardList className="w-7 h-7" />
+          </div>
+          <h3 className="text-sm sm:text-base font-bold text-fg-main">
+            কোনো সিলেবাস পাওয়া যায়নি
+          </h3>
+          <p className="text-xs text-fg-muted mt-1 max-w-xs">
+            ক্লাস ও বিষয়ভিত্তিক সিলেবাস তৈরি করতে উপরের বাটনে ক্লিক করুন।
+          </p>
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="mt-4 px-4 py-2 bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            নতুন সিলেবাস যোগ করুন
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {filteredSyllabuses.map((syllabus) => {
+            const preview = stripHtml(syllabus.description);
+            return (
+              <div
+                key={syllabus._id}
+                className="bg-surface border border-border hover:border-[#1C7D5A]/35 rounded-2xl p-4 flex flex-col gap-3 shadow-xs transition-all"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#1C7D5A]/10 dark:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center shrink-0">
+                      <BookOpen className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-extrabold text-fg-main truncate">
+                        {getSubjectName(syllabus.subject_id)}
+                      </h3>
+                      <p className="text-[11px] font-bold text-[#1C7D5A] dark:text-emerald-300 truncate">
+                        {getClassName(syllabus.class_id)}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      syllabus.status === "active"
+                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
+                        : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300"
+                    }`}
+                  >
+                    {syllabus.status === "active" ? "সক্রিয়" : "নিষ্ক্রিয়"}
+                  </span>
+                </div>
+
+                <p className="text-xs text-fg-muted line-clamp-2 min-h-[2rem] leading-relaxed">
+                  {preview || "কোনো সংক্ষিপ্ত বিবরণ দেওয়া হয়নি।"}
+                </p>
+
+                <div className="flex items-center justify-between pt-2.5 border-t border-border/70 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => openViewModal(syllabus)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300 hover:underline cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>বিস্তারিত দেখুন</span>
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(syllabus)}
+                      className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#1C7D5A]/15 text-fg-muted hover:text-[#1C7D5A] flex items-center justify-center cursor-pointer transition-colors"
+                      title="প্রিন্ট / ডাউনলোড"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(syllabus)}
+                      className="w-8 h-8 rounded-lg bg-[#1C7D5A]/10 hover:bg-[#1C7D5A]/20 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center cursor-pointer transition-colors"
+                      title="সম্পাদনা"
+                    >
+                      <SquarePen className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openDeleteModal(syllabus)}
+                      className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 dark:text-rose-400 flex items-center justify-center cursor-pointer transition-colors"
+                      title="মুছুন"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add / Edit Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={
+          modalType === "add" ? "নতুন সিলেবাস যোগ করুন" : "সিলেবাস আপডেট করুন"
+        }
+        width="sm:max-w-2xl"
+        centered
+      >
+        <form onSubmit={handleAction} className="space-y-4 font-bangla">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <SelectInputField
+              title="ক্লাস"
+              required
+              options={classes.map((c) => ({ value: c._id, label: c.name }))}
+              value={formData.class_id}
+              setValue={(val) => setFormData({ ...formData, class_id: val })}
+            />
+            <SelectInputField
+              title="বিষয়"
+              required
+              options={subjects.map((s) => ({ value: s._id, label: s.name }))}
+              value={formData.subject_id}
+              setValue={(val) => setFormData({ ...formData, subject_id: val })}
             />
           </div>
 
-          <div className="relative w-full md:w-auto">
+          <RichTextEditor
+            title="সিলেবাসের বিবরণ"
+            value={formData.description}
+            setValue={(val) => setFormData({ ...formData, description: val })}
+            placeholder="সিলেবাসের বিস্তারিত লিখুন..."
+          />
+
+          <SelectInputField
+            title="অবস্থা (Status)"
+            required
+            options={[
+              { value: "active", label: "সক্রিয় (Active)" },
+              { value: "inactive", label: "নিষ্ক্রিয় (Inactive)" },
+            ]}
+            value={formData.status}
+            setValue={(val) => setFormData({ ...formData, status: val })}
+          />
+
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
             <button
-              onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className="px-4 py-2 w-full md:w-auto justify-center bg-white border border-slate-200 rounded-[8px] cursor-pointer flex items-center gap-2"
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-fg-muted hover:text-fg-main text-xs sm:text-sm font-bold cursor-pointer"
             >
-              <Filter className="h-4 w-4" /> Filter
+              বাতিল
             </button>
-            {isFilterOpen && (
-              <div className="absolute top-[50px] right-0 z-[100] w-[300px] flex flex-col gap-4 bg-white border border-gray-200 p-4 rounded-[8px] shadow-lg">
-                <SelectInputField
-                  title="Filter by Class"
-                  options={[{ value: "", label: "All Classes" }, ...classes.map(c => ({ value: c._id, label: c.name }))]}
-                  value={filterClassId}
-                  setValue={setFilterClassId}
-                />
-                <SelectInputField
-                  title="Filter by Subject"
-                  options={[{ value: "", label: "All Subjects" }, ...subjects.map(s => ({ value: s._id, label: s.name }))]}
-                  value={filterSubjectId}
-                  setValue={setFilterSubjectId}
-                />
-              </div>
-            )}
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2.5 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60 active:scale-95"
+            >
+              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{modalType === "add" ? "যোগ করুন" : "আপডেট করুন"}</span>
+            </button>
           </div>
-
-
-          <button
-            onClick={openAddModal}
-            className="w-full md:w-auto px-4 py-2 bg-[#1C7D5A] text-white rounded-[8px] cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" />
-            Add Syllabus
-          </button>
-        </div>
-      </div>
-
-      {/* Syllabus List Table */}
-      <div className="bg-white rounded-[8px] shadow-xl shadow-slate-100/50 overflow-hidden relative">
-        {loading ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-[#1C7D5A] border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-slate-500 font-bold">Loading syllabuses...</p>
-          </div>
-        ) : filteredSyllabuses.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-20">
-            <div className="w-16 h-16 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mb-4">
-              <Search className="w-8 h-8" />
-            </div>
-            <p className="text-slate-500 font-bold">No syllabus data found</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-[8px]">
-            <table className="w-full">
-              <thead className="bg-[#1C7D5A18]">
-                <tr>
-                  <th className="px-10 py-3.5 text-left text-[12px] font-black">
-                    ID
-                  </th>
-                  <th className="px-10 py-3.5 text-center text-[12px] font-black">
-                    Class
-                  </th>
-                  <th className="px-10 py-3.5 text-center text-[12px] font-black">
-                    Subject
-                  </th>
-                  <th className="px-10 py-3.5 text-center text-[12px] font-black">
-                    Status
-                  </th>
-                  <th className="px-10 py-3.5 text-center text-[12px] font-black">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y-2 divide-slate-50">
-                {filteredSyllabuses.map((syllabus, i) => (
-                  <tr
-                    key={syllabus._id}
-                    className="group hover:bg-amber-50/10 transition-all duration-300"
-                  >
-                    <td className="px-10 py-3.5 text-left">
-
-                      {i + 1}
-
-                    </td>
-                    <td className="px-10 py-3.5 text-center">
-
-                      {classes.find(c => c._id === syllabus.class_id)?.name || "N/A"}
-
-                    </td>
-                    <td className="px-10 py-3.5 text-center">
-                      <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">
-                        {subjects.find(s => s._id === syllabus.subject_id)?.name || "N/A"}
-                      </span>
-                    </td>
-                    <td className="px-10 py-3.5 text-center">
-                      <div
-                        className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg border transition-all ${syllabus.status === "active"
-                          ? "bg-blue-50 border-blue-100 text-blue-700"
-                          : "bg-slate-50 border-slate-100 text-slate-400"
-                          }`}
-                      >
-                        <span className="text-[10px] font-black uppercase tracking-widest">
-                          {syllabus.status}
-                        </span>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-2 justify-center">
-                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#1C7D5A]/5 hover:bg-[#1C7D5A]/10 transition-colors cursor-pointer" onClick={() => openViewModal(syllabus)} title="View">
-                          <Eye className="w-4 h-4 text-[#1C7D5A]" />
-                        </button>
-
-                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#1C7D5A]/5 hover:bg-[#1C7D5A]/10 transition-colors cursor-pointer" onClick={() => openEditModal(syllabus)} title="Edit">
-                          <SquarePen className="w-4 h-4 text-[#1C7D5A]" />
-                        </button>
-                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50 hover:bg-red-100 transition-colors cursor-pointer" onClick={() => openDeleteModal(syllabus)} title="Delete">
-                          <Trash2 className="w-4 h-4 text-red-500" />
-                        </button>
-                        <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#1C7D5A]/5 hover:bg-[#1C7D5A]/10 transition-colors cursor-pointer" onClick={() => handleDownload(syllabus)} title="Download">
-                          <Download className="w-4 h-4 text-[#1C7D5A]" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Add/Edit Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[100] flex items-center justify-center p-6 sm:p-10">
-          <div className="bg-white rounded-[8px] w-full max-w-lg shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] animate-in fade-in zoom-in duration-300 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-5 border-b-2 border-slate-50 flex items-center justify-between bg-gradient-to-r from-white to-slate-50/50">
-              <h2 className="text-[20px] font-black text-slate-800 tracking-tight">
-                {modalType === "add" ? "Add New Syllabus" : "Update Syllabus"}
-              </h2>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-[2px] bg-slate-100 hover:bg-red-500 text-slate-500 hover:text-white rounded-2xl transition-all active:scale-90 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-5 flex flex-col gap-4 overflow-y-auto flex-1">
-
-              <div className="flex items-center justify-between gap-4 overflow-x-auto">
-                <SelectInputField
-                  title={'Class'}
-                  required
-                  options={classes.map(c => ({ value: c._id, label: c.name }))}
-                  value={formData.class_id}
-                  setValue={(val) => setFormData({ ...formData, class_id: val })}
-                />
-                <SelectInputField
-                  title={'Subject'}
-                  required
-                  options={subjects.map(s => ({ value: s._id, label: s.name }))}
-                  value={formData.subject_id}
-                  setValue={(val) => setFormData({ ...formData, subject_id: val })}
-                />
-              </div>
-
-              <RichTextEditor
-                title="Description"
-                value={formData.description}
-                setValue={(val) => setFormData({ ...formData, description: val })}
-                placeholder="Enter syllabus description..."
-              />
-
-              <SelectInputField
-                title={'Status'}
-                required
-                options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]}
-                value={formData.status}
-                setValue={(val) => setFormData({ ...formData, status: val })}
-              />
-
-              <div className="flex items-end justify-end gap-4 mt-6">
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className=" px-4 py-2 bg-red-200 text-red-700 rounded-[8px] cursor-pointer"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  onClick={handleAction}
-                  className=" px-4 py-2 bg-[#1C7D5A] text-white rounded-[8px] cursor-pointer"
-                >
-                  {modalType === "add" ? "Add Syllabus" : "Update Syllabus"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
 
       {/* View Modal */}
-      {isViewModalOpen && selectedSyllabus && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[100] flex items-center justify-center p-6 sm:p-10">
-          <div className="bg-white rounded-[8px] w-full max-w-4xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] animate-in fade-in zoom-in duration-300 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-5 border-b-2 border-slate-50 flex items-center justify-between bg-gradient-to-r from-white to-slate-50/50">
-              <h2 className="text-[20px] font-black text-slate-800 tracking-tight">
-                View Syllabus
-              </h2>
+      <Modal
+        isOpen={isViewModalOpen && Boolean(selectedSyllabus)}
+        onClose={() => setIsViewModalOpen(false)}
+        title="সিলেবাসের বিস্তারিত"
+        width="sm:max-w-3xl"
+        centered
+      >
+        {selectedSyllabus && (
+          <div className="space-y-4 font-bangla">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#1C7D5A]/[0.07] dark:bg-[#1C7D5A]/15 border border-[#1C7D5A]/15">
+              <div>
+                <h4 className="text-sm sm:text-base font-extrabold text-[#123628] dark:text-emerald-200">
+                  {getSubjectName(selectedSyllabus.subject_id)}
+                </h4>
+                <p className="text-xs font-bold text-[#1C7D5A] dark:text-emerald-300">
+                  ক্লাস: {getClassName(selectedSyllabus.class_id)}
+                </p>
+              </div>
               <button
-                onClick={() => setIsViewModalOpen(false)}
-                className="p-[2px] bg-slate-100 hover:bg-red-500 text-slate-500 hover:text-white rounded-2xl transition-all active:scale-90 cursor-pointer"
+                type="button"
+                onClick={() => handleDownload(selectedSyllabus)}
+                className="px-3.5 py-2 rounded-xl bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <X className="w-5 h-5" />
+                <Download className="w-3.5 h-3.5" />
+                প্রিন্ট / ডাউনলোড
               </button>
             </div>
 
-            <div className="p-8 overflow-y-auto flex-1 prose max-w-none">
-              <div className="flex justify-between items-center mb-6 border-b pb-4">
-                <div>
-                  <h3 className="text-lg font-bold text-slate-800 mb-1">
-                    Class: {classes.find(c => c._id === selectedSyllabus.class_id)?.name || "N/A"}
-                  </h3>
-                  <p className="text-slate-500 font-medium">
-                    Subject: {subjects.find(s => s._id === selectedSyllabus.subject_id)?.name || "N/A"}
-                  </p>
-                </div>
-              </div>
-              <div
-                className="text-slate-700 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: selectedSyllabus.description }}
-              />
-            </div>
+            <div
+              className="prose prose-sm dark:prose-invert max-w-none text-fg-main leading-relaxed p-1"
+              dangerouslySetInnerHTML={{
+                __html: selectedSyllabus.description || "<p>কোনো বিবরণ নেই।</p>",
+              }}
+            />
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Delete Confirmation Modal */}
-      {isDeleteModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-[100] flex items-center justify-center p-6">
-          <div className="bg-white rounded-[8px] w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-300 overflow-hidden">
-            <div className="p-6 text-center space-y-8">
-              <div className="w-15 h-15 bg-rose-50 text-rose-500 rounded-[2.5rem] flex items-center justify-center mx-auto border-4 border-white shadow-2xl shadow-rose-100 relative">
-                <div className="absolute inset-0 bg-rose-500 rounded-[2.5rem] animate-ping opacity-10" />
-                <AlertCircle className="w-10 h-10 relative z-10" />
-              </div>
-              <div className="space-y-3">
-                <h2 className="text-3xl font-black text-slate-800 tracking-tight">
-                  Are you sure
-                </h2>
-                <p className="text-sm font-bold text-slate-400 px-6 leading-relaxed">
-                  আপনি কি এই সিলেবাসটি মুছে ফেলতে চান?
-                </p>
-              </div>
-
-              <div className="flex flex-col lg:flex-row gap-4 mt-4">
-                <button
-                  onClick={() => setIsDeleteModalOpen(false)}
-                  className="w-full py-5 font-black text-slate-400 border border-slate-200 cursor-pointer hover:bg-slate-50 rounded-[8px] transition-all uppercase tracking-widest text-[14px]"
-                >
-                  Cancel
-                </button>{" "}
-                <button
-                  onClick={handleDelete}
-                  className="w-full py-5 bg-rose-500 text-white font-black cursor-pointer rounded-[8px] shadow-xl shadow-rose-200 hover:bg-rose-600 active:scale-95 transition-all uppercase tracking-widest text-[14px]"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        width="sm:max-w-md"
+        centered
+      >
+        <div className="text-center space-y-4 font-bangla py-2">
+          <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-7 h-7" />
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-lg font-extrabold text-fg-main">
+              মুছে ফেলার নিশ্চিতকরণ
+            </h3>
+            <p className="text-sm text-fg-muted">
+              আপনি কি নিশ্চিতভাবে এই সিলেবাসটি মুছে ফেলতে চান?
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsDeleteModalOpen(false)}
+              className="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-fg-muted font-bold text-sm cursor-pointer"
+            >
+              বাতিল
+            </button>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={handleDelete}
+              className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+            >
+              {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
+              মুছে ফেলুন
+            </button>
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 };
