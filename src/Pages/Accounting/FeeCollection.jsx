@@ -13,6 +13,7 @@ import {
   Trash2,
   Receipt,
   RotateCcw,
+  ArrowLeft,
   ArrowRight,
   Layers,
   ShieldAlert,
@@ -22,6 +23,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   GraduationCap,
   Users,
   Phone,
@@ -129,6 +131,7 @@ const FeeCollection = () => {
   const [loadingClassStudents, setLoadingClassStudents] = useState(false);
   const [classStudentFilter, setClassStudentFilter] = useState('');
   const [classDueFilter, setClassDueFilter] = useState('all'); // 'all' | 'due' | 'clear'
+  const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
   const [showClassGrid, setShowClassGrid] = useState(false);
 
   // Selected Student & Workspace Tab
@@ -139,6 +142,25 @@ const FeeCollection = () => {
 
   const skipNextSearchRef = useRef(false);
   const paymentDeskRef = useRef(null);
+  const statusMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isStatusMenuOpen) return;
+    const handleOutsideClick = (e) => {
+      if (statusMenuRef.current && !statusMenuRef.current.contains(e.target)) {
+        setIsStatusMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsStatusMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isStatusMenuOpen]);
 
   // System Fee Types & Accounts
   const [systemFeeTypes, setSystemFeeTypes] = useState([]);
@@ -1303,14 +1325,14 @@ const FeeCollection = () => {
         key={s._id || s.student_id || s.id}
         type="button"
         onClick={() => selectStudent(s)}
-        className="w-full text-left p-3.5 rounded-2xl bg-surface border border-border shadow-xs hover:border-[#1C7D5A]/45 active:scale-[0.985] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+        className="w-full text-left p-3.5 rounded-[4px] bg-surface border border-border shadow-xs hover:border-[#1C7D5A]/45 active:scale-[0.985] transition-all cursor-pointer flex items-center justify-between gap-3 group"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           {/* Avatar / Roll Badge */}
           <div className="relative shrink-0">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1C7D5A]/15 to-emerald-500/10 border border-[#1C7D5A]/20 flex items-center justify-center text-[#1C7D5A] dark:text-emerald-300 font-extrabold text-sm overflow-hidden">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#1C7D5A]/15 to-emerald-500/10 border border-[#1C7D5A]/20 flex items-center justify-center text-[#1C7D5A] dark:text-emerald-300 font-extrabold text-sm overflow-hidden">
               {s.photo ? (
-                <img src={s.photo} alt={getStudentName(s)} className="w-full h-full object-cover" />
+                <img src={s.photo} alt={getStudentName(s)} className="w-full h-full object-cover rounded-full" />
               ) : (
                 <span>{getStudentInitials(s)}</span>
               )}
@@ -1382,66 +1404,118 @@ const FeeCollection = () => {
 
   return (
     <div
-      className={`animate-in fade-in duration-300 max-w-5xl mx-auto font-bangla ${selectedStudent && workspaceTab === 'collect' ? 'pb-28 md:pb-10' : 'pb-12'
+      className={`animate-in fade-in duration-300 max-w-5xl mx-auto bg-white dark:bg-slate-900 md:rounded-2xl md:border md:border-slate-200/80 md:dark:border-slate-800 md:shadow-xs min-h-[calc(100vh-5rem)] font-bangla ${selectedStudent && workspaceTab === 'collect' ? 'pb-28 md:pb-10' : 'pb-12'
         }`}
     >
-      {/* Native App Top Header */}
-      <header className="sticky top-0 z-20 -mx-4 mx-4 py-2.5 mb-4 bg-[#F8FAF9]/90 dark:bg-[#0f172a]/90 backdrop-blur-lg border-b border-border/60 md:static md:mx-0 md:px-0 md:py-0 md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none md:border-none">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => (selectedStudent ? handleBackToPicker() : navigate(-1))}
-            aria-label={isBangla ? 'পিছনে যান' : 'Go back'}
-            className="w-10 h-10 rounded-2xl bg-surface border border-border flex items-center justify-center text-fg-main hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+      {/* Clean White App Header with Overlapping Brand Waves */}
+      <header className="sticky top-0 z-20 mb-4 bg-white dark:bg-slate-900 md:rounded-t-2xl   overflow-hidden">
+        {/* Top Overlapping Brand Wave Design (2 translucent layers of brand primary) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 375 84"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        >
+          <path
+            d="M0,0 L375,0 L375,54 C320,30 265,30 205,58 C145,82 70,22 0,44 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/20"
+          />
+          <path
+            d="M0,0 L375,0 L375,44 C315,72 250,24 170,56 C95,84 40,28 0,58 Z"
+            className="fill-[#1C7D5A]/[0.07] dark:fill-[#1C7D5A]/15"
+          />
+        </svg>
 
-          <div className="text-center min-w-0 px-2 flex-1">
-            <h1 className="text-base sm:text-lg font-extrabold text-fg-main tracking-tight truncate">
-              {selectedStudent
-                ? getStudentName(selectedStudent)
-                : isBangla
-                  ? 'ফি কালেকশন'
-                  : 'Fee Collection'}
-            </h1>
-            <p className="text-[11px] text-fg-muted truncate">
-              {selectedStudent
-                ? `${getStudentClassName(selectedStudent)}${selectedStudent.roll_number ? ` • ${isBangla ? 'রোল' : 'Roll'} ${selectedStudent.roll_number}` : ''} • ${getStudentCode(selectedStudent)}`
-                : isBangla
-                  ? 'সার্চ বা ক্লাস অনুযায়ী শিক্ষার্থী নির্বাচন করুন'
-                  : 'Find student via Search or Class-wise browse'}
-            </p>
+        <div className="relative z-10 px-4 sm:px-6 pt-7 pb-3.5 md:py-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => (selectedStudent ? handleBackToPicker() : navigate(-1))}
+              aria-label={isBangla ? 'পিছনে যান' : 'Go back'}
+              className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#123628] dark:text-white hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+            </button>
+
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#123628] dark:text-white tracking-tight truncate leading-tight">
+                {selectedStudent
+                  ? getStudentName(selectedStudent)
+                  : isBangla
+                    ? 'ফি কালেকশন'
+                    : 'Fee Collection'}
+              </h1>
+
+            </div>
           </div>
 
-          {selectedStudent ? (
-            <button
-              type="button"
-              onClick={handleBackToPicker}
-              aria-label={isBangla ? 'শিক্ষার্থী বদলান' : 'Switch Student'}
-              title={isBangla ? 'অন্য শিক্ষার্থী' : 'Switch Student'}
-              className="h-10 px-3 rounded-2xl bg-surface border border-border flex items-center justify-center gap-1.5 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300 hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">
-                {isBangla ? 'বদলান' : 'Switch'}
-              </span>
-            </button>
-          ) : selectionMode === 'class' ? (
-            <button
-              type="button"
-              onClick={() => fetchStudentsByClass(selectedClassId, selectedSectionId)}
-              disabled={loadingClassStudents}
-              aria-label={isBangla ? 'রিফ্রেশ' : 'Refresh'}
-              className="w-10 h-10 rounded-2xl bg-surface border border-border flex items-center justify-center text-fg-muted hover:text-fg-main active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
-            >
-              <RefreshCw
-                className={`w-4 h-4 ${loadingClassStudents ? 'animate-spin text-[#1C7D5A]' : ''}`}
-              />
-            </button>
-          ) : (
-            <div className="w-10 shrink-0" />
-          )}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {selectedStudent ? (
+              <button
+                type="button"
+                onClick={handleBackToPicker}
+                aria-label={isBangla ? 'শিক্ষার্থী বদলান' : 'Switch Student'}
+                title={isBangla ? 'অন্য শিক্ষার্থী' : 'Switch Student'}
+                className="h-8 sm:h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 flex items-center justify-center gap-1.5 text-xs font-bold text-[#1C7D5A] dark:text-emerald-300 hover:border-[#1C7D5A]/40 hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer shadow-xs"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {isBangla ? 'বদলান' : 'Switch'}
+                </span>
+              </button>
+            ) : (
+              <>
+                <div
+                  role="tablist"
+                  aria-label={isBangla ? 'শিক্ষার্থী খোঁজার মাধ্যম' : 'Student selection mode'}
+                  className="inline-flex items-center p-0.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selectionMode === 'search'}
+                    onClick={() => setSelectionMode('search')}
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${selectionMode === 'search'
+                      ? 'bg-[#1C7D5A] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#123628] dark:hover:text-white'
+                      }`}
+                  >
+                    <Search className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+                    <span>{isBangla ? 'সার্চ' : 'Search'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selectionMode === 'class'}
+                    onClick={() => setSelectionMode('class')}
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${selectionMode === 'class'
+                      ? 'bg-[#1C7D5A] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#123628] dark:hover:text-white'
+                      }`}
+                  >
+                    <GraduationCap className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+                    <span>{isBangla ? 'ক্লাস ওয়াইজ' : 'Class'}</span>
+                  </button>
+                </div>
+
+                {selectionMode === 'class' && (
+                  <button
+                    type="button"
+                    onClick={() => fetchStudentsByClass(selectedClassId, selectedSectionId)}
+                    disabled={loadingClassStudents}
+                    aria-label={isBangla ? 'রিফ্রেশ' : 'Refresh'}
+                    title={isBangla ? 'রিফ্রেশ করুন' : 'Refresh'}
+                    className="hidden sm:flex w-9 h-9 rounded-full items-center justify-center text-[#123628]/80 dark:text-slate-200 hover:text-[#1C7D5A] hover:bg-[#1C7D5A]/10 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`w-4 h-4 ${loadingClassStudents ? 'animate-spin text-[#1C7D5A]' : ''}`}
+                    />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </header>
 
@@ -1449,34 +1523,7 @@ const FeeCollection = () => {
           LEVEL 1: STUDENT PICKER HUB (TWO APP MODES: SEARCH & CLASS-WISE)
          ================================================================ */}
       {!selectedStudent && (
-        <div className="space-y-4 mx-4">
-          {/* App Segmented Mode Switcher */}
-          <div className="bg-surface border border-border rounded-2xl p-1.5 shadow-xs flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectionMode('search')}
-              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${selectionMode === 'search'
-                ? 'bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20'
-                : 'text-fg-muted hover:text-fg-main hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-                }`}
-            >
-              <Search className="w-4 h-4 shrink-0" />
-              <span>{isBangla ? 'সার্চ করে খুঁজুন' : 'Search Student'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSelectionMode('class')}
-              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${selectionMode === 'class'
-                ? 'bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white shadow-md shadow-[#1C7D5A]/20'
-                : 'text-fg-muted hover:text-fg-main hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
-                }`}
-            >
-              <GraduationCap className="w-4 h-4 shrink-0" />
-              <span>{isBangla ? 'ক্লাস ওয়াইজ তালিকা' : 'Class-wise List'}</span>
-            </button>
-          </div>
-
+        <div className="space-y-4 mx-4 sm:mx-6">
           {/* --------------------------------------------------------------
               MODE 1: APP SEARCH EXPERIENCE
              -------------------------------------------------------------- */}
@@ -1485,14 +1532,14 @@ const FeeCollection = () => {
               {/* App Search Input Card */}
               <form
                 onSubmit={handleSearchSubmit}
-                className="bg-surface border border-border rounded-3xl p-3 sm:p-4 shadow-xs"
+                className=""
               >
-                <div className="flex items-center gap-2">
+                <div className="">
                   <div className="relative flex-1">
                     <Search className="w-4 h-4 text-[#1C7D5A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
-                      className="w-full h-12 pl-10 pr-9 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-transparent focus:border-[#1C7D5A] focus:bg-white dark:focus:bg-slate-900 text-sm font-semibold text-fg-main placeholder:text-fg-muted/60 outline-none transition-all"
+                      className="w-full h-12 pl-10 pr-9 rounded-full bg-slate-100/80 dark:bg-slate-800/80 border border-transparent focus:border-[#1C7D5A] focus:bg-white dark:focus:bg-slate-900 text-sm font-semibold text-fg-main placeholder:text-fg-muted/60 outline-none transition-all"
                       placeholder={
                         isBangla
                           ? 'আইডি (TS2548), নাম বা রোল লিখুন...'
@@ -1520,16 +1567,7 @@ const FeeCollection = () => {
                     )}
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={isSearching}
-                    className="h-12 px-4 sm:px-5 rounded-2xl bg-[#1C7D5A] hover:bg-[#156347] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50 shrink-0"
-                  >
-                    <Search className="w-4 h-4" />
-                    <span className="hidden sm:inline">
-                      {isBangla ? 'খুঁজুন' : 'Find'}
-                    </span>
-                  </button>
+
                 </div>
               </form>
 
@@ -1572,7 +1610,7 @@ const FeeCollection = () => {
                   ) : (
                     hasSearched && (
                       <div className="rounded-3xl bg-surface border border-border p-8 text-center space-y-3">
-                        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-fg-muted flex items-center justify-center mx-auto">
+                        <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-fg-muted flex items-center justify-center mx-auto">
                           <User className="w-6 h-6" />
                         </div>
                         <div>
@@ -1631,10 +1669,10 @@ const FeeCollection = () => {
                   )}
 
                   {/* App Search Empty Guide + Quick Jump to Class-wise */}
-                  <div className="rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] p-5 text-white shadow-lg relative overflow-hidden">
+                  <div className="rounded-[8px] bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] p-5 text-white shadow-lg relative overflow-hidden">
                     <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#EAB33C]/15 blur-2xl pointer-events-none" />
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="space-y-1">
+                      <div className="space-y-1 flex flex-col items-center justify-center">
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-[#FDE68A]">
                           <Sparkles className="w-3 h-3" />
                           {isBangla ? 'দ্রুত ফি কালেকশন' : 'Fast Collection'}
@@ -1644,7 +1682,7 @@ const FeeCollection = () => {
                             ? 'নাম না জানলে ক্লাস অনুযায়ী খুঁজুন'
                             : "Don't know the ID? Browse by Class"}
                         </h3>
-                        <p className="text-xs text-emerald-100/80">
+                        <p className="text-xs text-emerald-100/80 text-center">
                           {isBangla
                             ? 'যেকোনো ক্লাস বা শাখার সকল শিক্ষার্থী ও তাদের বকেয়ার তালিকা একসাথে দেখুন।'
                             : 'Filter all students by class, section & due status with 1 tap.'}
@@ -1672,42 +1710,8 @@ const FeeCollection = () => {
           {selectionMode === 'class' && (
             <div className="space-y-3.5 animate-in fade-in duration-200">
               {/* Class Selector Strip + Expandable Grid Toggle */}
-              <div className="bg-surface border border-border rounded-3xl p-3.5 shadow-xs space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-[#1C7D5A]/12 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center shrink-0">
-                      <GraduationCap className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="text-xs sm:text-sm font-extrabold text-fg-main truncate">
-                        {selectedClassObj
-                          ? `${selectedClassObj.name}${selectedSectionObj ? ` (${selectedSectionObj.name})` : ''}`
-                          : isBangla
-                            ? 'সকল ক্লাসের শিক্ষার্থী'
-                            : 'All Classes'}
-                      </h2>
-                      <p className="text-[10px] text-fg-muted">
-                        {isBangla
-                          ? 'ক্লাস ও শাখা নির্বাচন করে ফিল্টার করুন'
-                          : 'Tap a class pill to filter students'}
-                      </p>
-                    </div>
-                  </div>
+              <div className="space-y-3">
 
-                  {classes.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowClassGrid((prev) => !prev)}
-                      className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 ${showClassGrid
-                        ? 'bg-[#1C7D5A] text-white border-[#1C7D5A]'
-                        : 'bg-background border-border text-fg-muted hover:text-fg-main'
-                        }`}
-                    >
-                      <LayoutGrid className="w-3.5 h-3.5" />
-                      <span>{isBangla ? 'সব ক্লাস' : 'Grid'}</span>
-                    </button>
-                  )}
-                </div>
 
                 {/* Loading Classes */}
                 {loadingClasses ? (
@@ -1823,9 +1827,9 @@ const FeeCollection = () => {
                 )}
               </div>
 
-              {/* Inline Filter Bar + Due Summary Chips */}
-              <div className="bg-surface border border-border rounded-2xl p-3 shadow-xs space-y-2.5">
-                <div className="relative">
+              {/* Inline Filter Bar + Status Dropdown */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 min-w-0">
                   <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
@@ -1836,7 +1840,7 @@ const FeeCollection = () => {
                         ? 'এই ক্লাসে নাম, রোল, আইডি বা ফোন দিয়ে খুঁজুন...'
                         : 'Filter in list by name, roll, ID or phone...'
                     }
-                    className="w-full h-10 pl-9 pr-8 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-xs font-semibold text-fg-main placeholder:text-fg-muted/60 outline-none focus:ring-2 focus:ring-[#1C7D5A]/25"
+                    className="w-full h-10 pl-9 pr-8 rounded-full bg-slate-100/80 dark:bg-slate-800/80 text-xs font-semibold text-fg-main placeholder:text-fg-muted/60 outline-none focus:ring-2 focus:ring-[#1C7D5A]/25"
                   />
                   {classStudentFilter && (
                     <button
@@ -1849,48 +1853,103 @@ const FeeCollection = () => {
                   )}
                 </div>
 
-                {/* Status Filter Chips + Total Due Summary */}
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    <button
-                      type="button"
-                      onClick={() => setClassDueFilter('all')}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${classDueFilter === 'all'
-                        ? 'bg-[#1C7D5A]/15 text-[#1C7D5A] dark:text-emerald-300 border border-[#1C7D5A]/30'
-                        : 'bg-slate-100/70 dark:bg-slate-800 text-fg-muted border border-transparent'
-                        }`}
-                    >
-                      {isBangla ? `সকল (${classDueStats.total})` : `All (${classDueStats.total})`}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setClassDueFilter('due')}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${classDueFilter === 'due'
-                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
-                        : 'bg-slate-100/70 dark:bg-slate-800 text-fg-muted border border-transparent'
-                        }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                      {isBangla
-                        ? `বকেয়া (${classDueStats.dueCount})`
-                        : `Has Due (${classDueStats.dueCount})`}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setClassDueFilter('clear')}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${classDueFilter === 'clear'
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                        : 'bg-slate-100/70 dark:bg-slate-800 text-fg-muted border border-transparent'
-                        }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      {isBangla
-                        ? `ক্লিয়ার (${classDueStats.clearCount})`
-                        : `Clear (${classDueStats.clearCount})`}
-                    </button>
-                  </div>
+                {/* Status Filter Dropdown */}
+                <div ref={statusMenuRef} className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsStatusMenuOpen((prev) => !prev)}
+                    aria-haspopup="listbox"
+                    aria-expanded={isStatusMenuOpen}
+                    className={`h-10 px-3 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${classDueFilter === 'due'
+                      ? 'bg-amber-500/12 border-amber-500/35 text-amber-700 dark:text-amber-300'
+                      : classDueFilter === 'clear'
+                        ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-surface border-border text-fg-main hover:border-[#1C7D5A]/40'
+                      }`}
+                  >
+                    {classDueFilter === 'due' ? (
+                      <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                    ) : classDueFilter === 'clear' ? (
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    ) : (
+                      <ListFilter className="w-3.5 h-3.5 text-[#1C7D5A] shrink-0" />
+                    )}
+                    <span>
+                      {classDueFilter === 'due'
+                        ? isBangla
+                          ? `বকেয়া (${classDueStats.dueCount})`
+                          : `Due (${classDueStats.dueCount})`
+                        : classDueFilter === 'clear'
+                          ? isBangla
+                            ? `ক্লিয়ার (${classDueStats.clearCount})`
+                            : `Clear (${classDueStats.clearCount})`
+                          : isBangla
+                            ? 'স্টেটাস'
+                            : 'Status'}
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 opacity-70 transition-transform ${isStatusMenuOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
 
-
+                  {isStatusMenuOpen && (
+                    <div
+                      role="listbox"
+                      aria-label={isBangla ? 'স্টেটাস ফিল্টার' : 'Status Filter'}
+                      className="absolute right-0 top-[calc(100%+6px)] z-30 w-48 bg-surface border border-border rounded-2xl shadow-xl p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 duration-150"
+                    >
+                      {[
+                        {
+                          value: 'all',
+                          label: isBangla ? 'সকল' : 'All',
+                          count: classDueStats.total,
+                          dotCls: 'bg-[#1C7D5A]',
+                          activeCls: 'bg-[#1C7D5A]/12 text-[#1C7D5A] dark:text-emerald-300',
+                        },
+                        {
+                          value: 'due',
+                          label: isBangla ? 'বকেয়া' : 'Has Due',
+                          count: classDueStats.dueCount,
+                          dotCls: 'bg-amber-500',
+                          activeCls: 'bg-amber-500/12 text-amber-700 dark:text-amber-300',
+                        },
+                        {
+                          value: 'clear',
+                          label: isBangla ? 'ক্লিয়ার' : 'Clear',
+                          count: classDueStats.clearCount,
+                          dotCls: 'bg-emerald-500',
+                          activeCls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+                        },
+                      ].map((opt) => {
+                        const isActive = classDueFilter === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            onClick={() => {
+                              setClassDueFilter(opt.value);
+                              setIsStatusMenuOpen(false);
+                            }}
+                            className={`w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${isActive
+                              ? opt.activeCls
+                              : 'text-fg-main hover:bg-slate-100/80 dark:hover:bg-slate-800/80'
+                              }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <span className={`w-2 h-2 rounded-full ${opt.dotCls} shrink-0`} />
+                              <span>{opt.label}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5 tabular-nums opacity-85">
+                              <span>{opt.count}</span>
+                              {isActive && <Check className="w-3.5 h-3.5" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1959,52 +2018,14 @@ const FeeCollection = () => {
           LEVEL 2: SELECTED STUDENT APP WORKSPACE
          ================================================================ */}
       {selectedStudent && (
-        <div className="space-y-4 animate-in fade-in duration-200">
-          {/* Class-wise Quick Prev/Next Queue Bar (when browsing a class) */}
-          {selectionMode === 'class' && sortedClassStudents.length > 1 && selectedClassStudentIdx >= 0 && (
-            <div className="bg-surface border border-border rounded-2xl px-3 py-2 shadow-xs flex items-center justify-between gap-2">
-              <button
-                type="button"
-                disabled={!prevClassStudent}
-                onClick={() => prevClassStudent && selectStudent(prevClassStudent)}
-                className="px-2.5 py-1.5 rounded-xl bg-background border border-border text-fg-main disabled:opacity-35 text-xs font-bold flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed active:scale-95 transition-all"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                <span>{isBangla ? 'পূর্ববর্তী' : 'Prev'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleBackToPicker}
-                className="px-3 py-1 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>
-                  {selectedClassObj?.name || (isBangla ? 'সকল' : 'All')}
-                  {selectedSectionObj ? ` (${selectedSectionObj.name})` : ''} •{' '}
-                  {selectedClassStudentIdx + 1}/{sortedClassStudents.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={!nextClassStudent}
-                onClick={() => nextClassStudent && selectStudent(nextClassStudent)}
-                className="px-2.5 py-1.5 rounded-xl bg-background border border-border text-fg-main disabled:opacity-35 text-xs font-bold flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed active:scale-95 transition-all"
-              >
-                <span>{isBangla ? 'পরবর্তী' : 'Next'}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
+        <div className="space-y-4 mx-4 sm:mx-6 animate-in fade-in duration-200">
           {/* Emerald Student Wallet Hero Card */}
-          <section className="relative rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] p-4 sm:p-5 text-white shadow-xl shadow-emerald-950/15 overflow-hidden">
+          <section className="relative rounded-[8px] bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] p-4 sm:p-5 text-white shadow-xl shadow-emerald-950/15 overflow-hidden">
             <div className="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#EAB33C]/15 blur-2xl pointer-events-none" />
             <div className="absolute -left-10 -bottom-12 w-32 h-32 rounded-full bg-white/8 blur-2xl pointer-events-none" />
 
             <div className="relative z-10 flex items-start gap-3.5">
-              <div className="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center shadow-md">
+              <div className="w-14 h-14 rounded-full bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center shadow-md">
                 {selectedStudent.photo ? (
                   <img
                     src={selectedStudent.photo}
@@ -2088,11 +2109,11 @@ const FeeCollection = () => {
           </section>
 
           {/* App Workspace Segmented Tabs: Collect vs Payment History */}
-          <div className="bg-surface border border-border rounded-2xl p-1 shadow-xs flex items-center gap-1">
+          <div className="bg-surface border border-border rounded-full p-1 shadow-xs flex items-center gap-1">
             <button
               type="button"
               onClick={() => setWorkspaceTab('collect')}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${workspaceTab === 'collect'
+              className={`flex-1 py-2.5 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${workspaceTab === 'collect'
                 ? 'bg-[#1C7D5A] text-white shadow-sm'
                 : 'text-fg-muted hover:text-fg-main'
                 }`}
@@ -2104,7 +2125,7 @@ const FeeCollection = () => {
             <button
               type="button"
               onClick={() => setWorkspaceTab('history')}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${workspaceTab === 'history'
+              className={`flex-1 py-2.5 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${workspaceTab === 'history'
                 ? 'bg-[#1C7D5A] text-white shadow-sm'
                 : 'text-fg-muted hover:text-fg-main'
                 }`}
@@ -2130,66 +2151,25 @@ const FeeCollection = () => {
               {/* Left 2 Columns: Month Chips & Fee Items */}
               <div className="lg:col-span-2 space-y-4">
                 {/* Month Selection App Card */}
-                <div className="bg-surface rounded-3xl border border-border shadow-xs p-4 sm:p-5 space-y-3.5">
+                <div className="bg-surface rounded-[8px] border border-border shadow-xs p-4 sm:p-5 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 flex items-center justify-center">
-                        <Calendar className="w-4 h-4" />
-                      </div>
+                      <Calendar className="w-4 h-4 text-[#1C7D5A]" />
                       <div>
                         <h3 className="text-sm font-extrabold text-fg-main">
                           {isBangla ? 'মাস নির্বাচন' : 'Select Months'} ({selectedYear})
                         </h3>
-                        <p className="text-[10px] text-fg-muted">
-                          {selectedMonths.length > 0
-                            ? `${selectedMonths.length} ${isBangla ? 'টি মাস নির্বাচিত' : 'selected'}`
-                            : isBangla
-                              ? 'অগ্রিম বা বকেয়া মাস ট্যাপ করুন'
-                              : 'Tap months to bill'}
-                        </p>
+
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={handleSelectAllUnpaidMonths}
-                      className="text-[11px] font-bold text-[#1C7D5A] dark:text-emerald-300 bg-[#1C7D5A]/10 hover:bg-[#1C7D5A]/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
+                      className="text-[11px] font-bold text-[#1C7D5A] dark:text-emerald-300 bg-[#1C7D5A]/10 hover:bg-[#1C7D5A]/15 px-3 py-1.5 rounded-[4px] transition-colors cursor-pointer"
                     >
                       {isBangla ? 'সব বকেয়া নিন' : 'All Unpaid'}
                     </button>
-                  </div>
-
-                  {/* Quick Advance Preset Chips */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                    <button
-                      type="button"
-                      onClick={() => handleQuickAdvancePreset(0)}
-                      className={`text-[11px] font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer shrink-0 ${selectedMonths.length <= 1
-                        ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100'
-                        : 'bg-background text-fg-muted border-border'
-                        }`}
-                    >
-                      {isBangla ? '১ মাস' : '1 Month'}
-                    </button>
-                    {[1, 2, 3].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => handleQuickAdvancePreset(num)}
-                        className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-background text-fg-muted border border-border hover:border-[#1C7D5A]/40 hover:text-[#1C7D5A] transition-all cursor-pointer shrink-0"
-                      >
-                        +{num} {isBangla ? 'মাস' : 'M'}
-                      </button>
-                    ))}
-                    {selectedMonths.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={handleClearSelectedMonths}
-                        className="text-[11px] font-bold text-rose-600 bg-rose-500/10 hover:bg-rose-500/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer shrink-0 ml-auto"
-                      >
-                        {isBangla ? 'মুছুন' : 'Clear'}
-                      </button>
-                    )}
                   </div>
 
                   {/* 12 Months Tactile Grid */}
@@ -2221,7 +2201,7 @@ const FeeCollection = () => {
                           key={m.name}
                           type="button"
                           onClick={() => handleMonthToggle(m.name)}
-                          className={`px-2 py-2.5 rounded-2xl text-xs transition-all cursor-pointer active:scale-95 flex flex-col items-center justify-center border text-center select-none ${chipClasses}`}
+                          className={`px-2 py-2.5 rounded-[4px] text-xs transition-all cursor-pointer active:scale-95 flex flex-col items-center justify-center border text-center select-none ${chipClasses}`}
                         >
                           <span className="font-bold flex items-center gap-1">
                             {isSelected && <CheckCircle className="w-3 h-3 shrink-0" />}
@@ -2326,8 +2306,8 @@ const FeeCollection = () => {
                 </div>
 
                 {/* Fee Breakdown App Card */}
-                <div className="bg-surface rounded-3xl border border-border shadow-xs overflow-hidden">
-                  <div className="px-4 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-2.5">
+                <div className=" overflow-hidden">
+                  <div className=" py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-2.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -2355,14 +2335,14 @@ const FeeCollection = () => {
                             <Check className="w-3.5 h-3.5" />
                           )}
                       </span>
-                      <Layers className="w-4 h-4 text-[#1C7D5A]" />
+
                       <span className="font-extrabold text-fg-main text-sm">
                         {isBangla ? 'ফি বিবরণী' : 'Fee Breakdown'}
                       </span>
                     </button>
 
                     <select
-                      className="px-3 py-1.5 bg-background border border-border rounded-xl text-xs font-bold text-fg-main outline-none focus:border-[#1C7D5A] cursor-pointer"
+                      className="px-3 py-1.5 bg-background border border-border rounded-[4px] text-xs font-bold text-fg-main outline-none focus:border-[#1C7D5A] cursor-pointer"
                       onChange={(e) => {
                         handleAddExtraFee(e.target.value);
                         e.target.value = '';
@@ -2379,11 +2359,11 @@ const FeeCollection = () => {
                     </select>
                   </div>
 
-                  <div className="p-3 sm:p-4 space-y-2.5">
+                  <div className="py-3  space-y-2.5">
                     {/* Previous Due Card */}
                     {previousDue > 0 && (
                       <div
-                        className={`rounded-2xl border p-3 transition-all flex items-center justify-between gap-3 ${includePreviousDue
+                        className={`rounded-[4px] border p-3 transition-all flex items-center justify-between gap-3 ${includePreviousDue
                           ? 'bg-amber-500/10 border-amber-500/30'
                           : 'bg-background border-border opacity-55'
                           }`}
@@ -2451,7 +2431,7 @@ const FeeCollection = () => {
                     {feeItems.map((fee) => (
                       <div
                         key={fee.id}
-                        className={`rounded-2xl border p-3 transition-all flex items-center justify-between gap-3 ${fee.isPaid
+                        className={`rounded-[4px] border p-3 transition-all flex items-center justify-between gap-3 ${fee.isPaid
                           ? 'bg-emerald-500/8 border-emerald-500/25'
                           : fee.isSelected
                             ? 'bg-background border-border'
@@ -2517,7 +2497,7 @@ const FeeCollection = () => {
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <div
-                            className={`inline-flex items-center gap-1 bg-surface border rounded-xl px-2.5 py-1.5 focus-within:border-[#1C7D5A] ${fee.isPaid ? 'border-emerald-500/35' : 'border-border'
+                            className={`inline-flex items-center gap-1 bg-surface border rounded-[4px] px-2.5 py-1.5 focus-within:border-[#1C7D5A] ${fee.isPaid ? 'border-emerald-500/35' : 'border-border'
                               }`}
                           >
                             <span className="text-fg-muted text-xs font-bold">৳</span>
@@ -2550,56 +2530,62 @@ const FeeCollection = () => {
                 </div>
               </div>
 
-              {/* Right Column: App Payment Desk */}
+              {/* Right Column: Clean Payment Summary Card */}
               <div ref={paymentDeskRef}>
-                <div className="bg-surface rounded-3xl border border-border shadow-xs p-4 sm:p-5 lg:sticky lg:top-4 space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-border">
-                    <h3 className="font-extrabold text-fg-main text-sm flex items-center gap-2">
-                      <Calculator className="w-4 h-4 text-[#1C7D5A]" />
+                <div className="bg-white dark:bg-slate-900 rounded-[8px] border border-slate-200/90 dark:border-slate-800 lg:sticky lg:top-20 overflow-hidden">
+                  {/* Card Header */}
+                  <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                    <Calculator className="w-4 h-4 text-[#1C7D5A] shrink-0" />
+                    <h3 className="font-bold text-slate-900 dark:text-white text-sm tracking-tight">
                       {isBangla ? 'পেমেন্ট সারসংক্ষেপ' : 'Payment Summary'}
                     </h3>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300">
-                      Cashier
-                    </span>
                   </div>
 
-                  <div className="space-y-3 text-xs">
-                    <div className="flex justify-between items-center text-fg-muted">
-                      <span>{isBangla ? 'ফি সাবটোটাল' : 'Fee Subtotal'}</span>
-                      <span className="font-extrabold text-sm text-fg-main tabular-nums">
-                        ৳ {subTotal.toLocaleString()}
-                      </span>
-                    </div>
-
-                    {previousDue > 0 && (
-                      <div className="flex justify-between items-center text-fg-muted">
-                        <span className="text-amber-600 dark:text-amber-400 font-semibold">
-                          {isBangla ? 'পূর্বের বকেয়া' : 'Previous Due'}
+                  {/* Calculation Ledger */}
+                  <div className="px-4 sm:px-5 py-4 space-y-3 text-xs">
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-slate-500 dark:text-slate-400 font-medium">
+                          {isBangla ? 'ফি সাবটোটাল' : 'Fee Subtotal'}
                         </span>
-                        <span
-                          className={`font-extrabold text-sm tabular-nums ${includePreviousDue
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-fg-muted/50 line-through'
-                            }`}
-                        >
-                          ৳ {effectivePreviousDue.toLocaleString()}
+                        <span className="font-bold text-sm text-slate-900 dark:text-slate-100 tabular-nums">
+                          ৳{subTotal.toLocaleString()}
                         </span>
                       </div>
-                    )}
+
+                      {previousDue > 0 && (
+                        <div className="flex justify-between items-center">
+                          <span className="text-amber-600 dark:text-amber-400 font-medium">
+                            {isBangla ? 'পূর্বের বকেয়া' : 'Previous Due'}
+                          </span>
+                          <span
+                            className={`font-bold text-sm tabular-nums ${includePreviousDue
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-slate-400 line-through'
+                              }`}
+                          >
+                            ৳{effectivePreviousDue.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                    </div>
 
                     {/* Discount / Waiver */}
-                    <div className="pt-1">
-                      <div className="flex justify-between items-center mb-1.5">
-                        <label className="font-bold text-fg-muted">
-                          {isBangla ? 'মওকুফ / ডিসকাউন্ট (৳)' : 'Discount (৳)'}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="font-medium text-slate-500 dark:text-slate-400">
+                          {isBangla ? 'মওকুফ / ডিসকাউন্ট' : 'Discount'}
                         </label>
-                        <div className="flex gap-1">
+                        <div className="flex items-center gap-1">
                           {['100', '200', '500'].map((amt) => (
                             <button
                               key={amt}
                               type="button"
                               onClick={() => setDiscount(amt)}
-                              className="text-[10px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2 py-0.5 rounded-lg font-bold text-fg-main cursor-pointer transition-colors"
+                              className={`text-[10px] px-2 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer tabular-nums ${String(discount) === amt
+                                ? 'bg-[#1C7D5A]/10 text-[#1C7D5A] dark:text-emerald-300 border-[#1C7D5A]/30'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 hover:border-slate-300'
+                                }`}
                             >
                               {amt}
                             </button>
@@ -2607,13 +2593,13 @@ const FeeCollection = () => {
                         </div>
                       </div>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-fg-muted">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
                           ৳
                         </span>
                         <input
                           type="number"
                           min="0"
-                          className="w-full h-10 pl-7 pr-3 bg-background border border-border rounded-xl font-extrabold text-fg-main tabular-nums focus:outline-none focus:border-[#1C7D5A]"
+                          className="w-full h-9 pl-7 pr-3 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-900 dark:text-white text-sm tabular-nums focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-[#1C7D5A] transition-colors"
                           placeholder="0"
                           value={discount}
                           onChange={(e) => setDiscount(e.target.value)}
@@ -2621,71 +2607,85 @@ const FeeCollection = () => {
                       </div>
                     </div>
 
-                    {/* Net Payable Highlight */}
-                    <div className="p-3.5 rounded-2xl bg-[#1C7D5A]/10 border border-[#1C7D5A]/20">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-fg-muted">
+                    {/* Dashed Divider + Net Payable */}
+                    <div className="pt-3 border-t border-dashed border-slate-200 dark:border-slate-700/80">
+                      <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#1C7D5A]/[0.06] dark:bg-[#1C7D5A]/15">
+                        <span className="text-xs font-bold text-[#123628] dark:text-emerald-200">
                           {isBangla ? 'সর্বমোট নিট প্রদেয়' : 'Net Payable'}
                         </span>
-                        <button
-                          type="button"
-                          onClick={handleFullPay}
-                          className="text-[11px] font-extrabold text-[#1C7D5A] dark:text-emerald-300 hover:underline cursor-pointer"
-                        >
-                          {isBangla ? 'পুরোটা দিন' : 'Full Pay'}
-                        </button>
-                      </div>
-                      <div className="text-2xl font-extrabold text-[#1C7D5A] dark:text-emerald-300 tabular-nums mt-0.5">
-                        ৳ {grandTotal.toLocaleString()}
+                        <span className="text-xl font-extrabold text-[#1C7D5A] dark:text-emerald-300 tabular-nums tracking-tight">
+                          ৳{grandTotal.toLocaleString()}
+                        </span>
                       </div>
                     </div>
 
                     {/* Paid Amount Input */}
-                    <div>
-                      <label className="font-bold text-fg-main block mb-1.5">
-                        {isBangla ? 'জমার পরিমাণ (৳) *' : 'Amount Received (৳) *'}
-                      </label>
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between">
+                        <label className="font-semibold text-slate-700 dark:text-slate-200">
+                          {isBangla ? 'জমার পরিমাণ (৳)' : 'Amount Received (৳)'}{' '}
+                          <span className="text-rose-500">*</span>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleFullPay}
+                          className="text-[11px] font-bold text-[#1C7D5A] dark:text-emerald-300 hover:underline cursor-pointer"
+                        >
+                          {isBangla ? 'পুরোটা দিন' : 'Full Pay'}
+                        </button>
+                      </div>
                       <div className="relative">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-extrabold text-fg-muted text-sm">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-sm">
                           ৳
                         </span>
                         <input
                           type="number"
                           min="0"
-                          className={`w-full h-12 pl-8 pr-3 bg-background border rounded-2xl font-extrabold text-lg tabular-nums focus:outline-none transition-colors ${paidVal < grandTotal && paidVal > 0
+                          className={`w-full h-11 pl-7 pr-3 bg-white dark:bg-slate-900 border rounded-lg font-extrabold text-lg tabular-nums focus:outline-none transition-colors ${paidVal < grandTotal && paidVal > 0
                             ? 'border-amber-400 text-amber-700 dark:text-amber-300 focus:border-amber-500'
-                            : 'border-border text-fg-main focus:border-[#1C7D5A]'
+                            : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:border-[#1C7D5A]'
                             }`}
                           value={paidAmount}
                           onChange={(e) => setPaidAmount(e.target.value)}
                         />
                       </div>
+
                       {grandTotal > 0 && (
                         <div
-                          className={`mt-2 px-3 py-2 rounded-xl text-[11px] font-bold flex items-center justify-between ${dueVal > 0
-                            ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
-                            : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                          className={`flex items-center justify-between px-2.5 py-1.5 rounded-md text-[11px] font-semibold ${dueVal > 0
+                            ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                             }`}
                         >
-                          <span>
-                            {dueVal > 0
-                              ? isBangla
-                                ? 'অবশিষ্ট বকেয়া থাকবে'
-                                : 'Remaining Due'
-                              : isBangla
-                                ? 'সম্পূর্ণ পরিশোধিত'
-                                : 'Fully Paid'}
+                          <span className="flex items-center gap-1.5">
+                            {dueVal > 0 ? (
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            ) : (
+                              <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                            )}
+                            <span>
+                              {dueVal > 0
+                                ? isBangla
+                                  ? 'অবশিষ্ট বকেয়া থাকবে'
+                                  : 'Remaining Due'
+                                : isBangla
+                                  ? 'সম্পূর্ণ পরিশোধিত'
+                                  : 'Fully Paid'}
+                            </span>
                           </span>
-                          <span className="font-extrabold tabular-nums">
-                            ৳ {dueVal.toLocaleString()}
+                          <span className="font-bold tabular-nums">
+                            ৳{dueVal.toLocaleString()}
                           </span>
                         </div>
                       )}
                     </div>
+                  </div>
 
-                    {/* Visual Payment Method App Chips */}
-                    <div className="pt-2 border-t border-border">
-                      <label className="font-bold text-fg-muted block mb-1.5">
+                  {/* Payment Details */}
+                  <div className="px-4 sm:px-5 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/25 space-y-3.5 text-xs">
+                    {/* Payment Method */}
+                    <div className="space-y-1.5">
+                      <label className="font-semibold text-slate-600 dark:text-slate-300 block">
                         {isBangla ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}
                       </label>
                       <div className="grid grid-cols-3 gap-1.5">
@@ -2697,12 +2697,12 @@ const FeeCollection = () => {
                               key={pm.value}
                               type="button"
                               onClick={() => setPaymentMethod(pm.value)}
-                              className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${active
-                                ? 'bg-[#1C7D5A] text-white border-[#1C7D5A] shadow-xs'
-                                : 'bg-background text-fg-muted border-border hover:text-fg-main'
+                              className={`h-9 px-2 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98] ${active
+                                ? 'bg-[#1C7D5A] text-white border-[#1C7D5A]'
+                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 hover:text-slate-900 dark:hover:text-white'
                                 }`}
                             >
-                              <Icon className="w-3 h-3 shrink-0" />
+                              <Icon className="w-3.5 h-3.5 shrink-0" />
                               <span className="truncate">
                                 {isBangla ? pm.labelBn : pm.labelEn}
                               </span>
@@ -2713,12 +2713,12 @@ const FeeCollection = () => {
                     </div>
 
                     {/* Deposit Account */}
-                    <div>
-                      <label className="font-bold text-fg-muted block mb-1">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-slate-600 dark:text-slate-300 block">
                         {isBangla ? 'জমা একাউন্ট' : 'Deposit Account'}
                       </label>
                       <select
-                        className="w-full h-10 px-3 bg-background border border-border rounded-xl font-bold text-fg-main outline-none focus:border-[#1C7D5A] cursor-pointer"
+                        className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-slate-900 dark:text-white outline-none focus:border-[#1C7D5A] cursor-pointer transition-colors"
                         value={selectedAccount}
                         onChange={(e) => setSelectedAccount(e.target.value)}
                       >
@@ -2735,33 +2735,33 @@ const FeeCollection = () => {
                     </div>
 
                     {/* Date & Remarks */}
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="font-bold text-fg-muted block mb-1">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <label className="font-semibold text-slate-600 dark:text-slate-300 block">
                           {isBangla ? 'তারিখ' : 'Date'}
                         </label>
                         <input
                           type="date"
-                          className="w-full h-9 px-2.5 bg-background border border-border rounded-xl font-semibold text-fg-main text-xs outline-none focus:border-[#1C7D5A]"
+                          className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-medium text-slate-900 dark:text-white text-xs outline-none focus:border-[#1C7D5A] transition-colors"
                           value={paymentDate}
                           onChange={(e) => setPaymentDate(e.target.value)}
                         />
                       </div>
-                      <div>
-                        <label className="font-bold text-fg-muted block mb-1">
+                      <div className="space-y-1">
+                        <label className="font-semibold text-slate-600 dark:text-slate-300 block">
                           {isBangla ? 'মন্তব্য' : 'Remarks'}
                         </label>
                         <input
                           type="text"
                           placeholder={isBangla ? 'ঐচ্ছিক...' : 'Optional...'}
-                          className="w-full h-9 px-2.5 bg-background border border-border rounded-xl font-medium text-fg-main text-xs outline-none focus:border-[#1C7D5A]"
+                          className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-medium text-slate-900 dark:text-white text-xs placeholder:text-slate-400 outline-none focus:border-[#1C7D5A] transition-colors"
                           value={paymentRemarks}
                           onChange={(e) => setPaymentRemarks(e.target.value)}
                         />
                       </div>
                     </div>
 
-                    {/* Desktop / Inline Checkout Button */}
+                    {/* Confirm Checkout Button */}
                     <button
                       type="button"
                       onClick={handleCollectPayment}
@@ -2770,7 +2770,7 @@ const FeeCollection = () => {
                         !selectedStudent ||
                         (selectedFees.length === 0 && effectivePreviousDue <= 0)
                       }
-                      className="w-full mt-2 py-3.5 bg-gradient-to-r from-[#123628] to-[#1C7D5A] hover:opacity-95 active:scale-[0.99] text-white font-extrabold rounded-2xl shadow-lg shadow-[#1C7D5A]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                      className="w-full h-11 mt-1 bg-[#1C7D5A] hover:bg-[#123628] active:scale-[0.99] text-white font-bold rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     >
                       {isSubmitting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -2966,7 +2966,7 @@ const FeeCollection = () => {
               !selectedStudent ||
               (selectedFees.length === 0 && effectivePreviousDue <= 0)
             }
-            className="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#123628] to-[#1C7D5A] text-white text-xs font-extrabold shadow-lg shadow-[#1C7D5A]/25 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+            className="px-4 py-3 rounded-[4px] bg-[#1C7D5A] hover:bg-[#123628] text-white text-xs font-extrabold  active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
