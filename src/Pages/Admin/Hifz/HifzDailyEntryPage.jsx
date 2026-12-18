@@ -219,7 +219,7 @@ const HifzDailyEntryPage = ({ basePath = "/admin/hifz" }) => {
   }, [rows, drafts]);
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-500">
+    <div className="space-y-5 animate-in fade-in duration-500 mx-4">
       <HifzPageHeader basePath={basePath} />
 
       {/* Filter Bar */}
@@ -434,10 +434,10 @@ const HifzDailyEntryPage = ({ basePath = "/admin/hifz" }) => {
                             updateDraftField(row.student_id, null, "attendance", e.target.value)
                           }
                           className={`w-full px-1.5 py-1.5 rounded-lg border text-xs font-semibold outline-none cursor-pointer ${d.attendance === "অনুপস্থিত"
-                              ? "border-rose-300 bg-rose-50 text-rose-700"
-                              : d.attendance === "ছুটি"
-                                ? "border-amber-300 bg-amber-50 text-amber-700"
-                                : "border-border bg-background text-fg-main"
+                            ? "border-rose-300 bg-rose-50 text-rose-700"
+                            : d.attendance === "ছুটি"
+                              ? "border-amber-300 bg-amber-50 text-amber-700"
+                              : "border-border bg-background text-fg-main"
                             }`}
                         >
                           {ATTENDANCE_OPTIONS.map((opt) => (

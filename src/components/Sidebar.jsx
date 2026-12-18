@@ -354,10 +354,13 @@ const Sidebar = ({ isMobileOpen, closeMobile }) => {
         bg-gradient-to-b from-[#0e2d21] via-[#123628] to-[#0b2319]
         text-white border-r border-white/10 flex flex-col
         rounded-r-3xl md:rounded-none
-        shadow-[16px_0_48px_rgba(0,0,0,0.4)] md:shadow-2xl
-        md:translate-x-0
+        md:translate-x-0 md:visible md:shadow-2xl
         ${isDragging ? "" : isMobileOpen ? "drawer-enter" : "drawer-exit"}
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
+        ${
+          isMobileOpen
+            ? "translate-x-0 visible shadow-[16px_0_48px_rgba(0,0,0,0.4)]"
+            : "-translate-x-full invisible shadow-[0_0_0_rgba(0,0,0,0)]"
+        }
       `}
       style={{
         paddingTop: "env(safe-area-inset-top)",

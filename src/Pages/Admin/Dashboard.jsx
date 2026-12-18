@@ -240,24 +240,29 @@ const AdminDashboard = () => {
   return (
     <div className="space-y-5 animate-in fade-in duration-500">
       {/* 1. Native App-Style Emerald Hero & Wallet Card */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] text-white p-5 sm:p-6 shadow-xl shadow-emerald-950/15 overflow-hidden">
+      <section className="relative rounded-b-3xl bg-gradient-to-br from-[#022c22] via-[#0f3d2e] to-[#1C7D5A] text-white p-5 sm:p-6 shadow-xl shadow-emerald-950/15 overflow-hidden">
         {/* Soft decorative glow */}
         <div className="absolute -top-16 -right-12 w-48 h-48 rounded-full bg-[#EAB33C]/15 blur-2xl pointer-events-none" />
         <div className="absolute -bottom-16 -left-12 w-44 h-44 rounded-full bg-emerald-300/10 blur-2xl pointer-events-none" />
+        <div className="absolute -right-12 -top-14 w-52 h-52 rounded-full bg-white/10 pointer-events-none" />
+        <div className="absolute right-24 -bottom-20 w-40 h-40 rounded-full bg-[#EAB33C]/15 pointer-events-none" />
+        <div className="absolute -left-10 -bottom-14 w-32 h-32 rounded-full bg-white/5 pointer-events-none" />
+
 
         {/* Top User & Madrasa Identity Bar */}
         <div className="relative z-10 flex items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+            <div className="w-11 h-11 rounded-full bg-white/15 border border-white/20 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
               <img
                 src={currentMadrasa?.logo || "/applogo.png"}
                 alt={currentMadrasa?.name || "Madrasa Sheba"}
-                className="w-full h-full object-cover rounded-xl"
+                className="w-full h-full object-cover rounded-full"
               />
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-medium text-emerald-100/80 font-bangla truncate">
-                {getGreeting()}, {user?.name || "মুহতামিম"} • {todayFormatted}
+                {/* {getGreeting()}, */}
+                {user?.name || "মুহতামিম"} • {todayFormatted}
               </p>
               <h1 className="text-base sm:text-lg font-bold tracking-tight truncate font-bangla">
                 {currentMadrasa?.name || "মাদ্রাসা সেবা প্যানেল"}
@@ -265,7 +270,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          {/* <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => fetchDashboardData(true)}
@@ -283,7 +288,7 @@ const AdminDashboard = () => {
               <Bell className="w-4 h-4 text-white" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EAB33C] ring-2 ring-[#0f3d2e]" />
             </Link>
-          </div>
+          </div> */}
         </div>
 
         {/* Wallet / Financial Command Card inside Hero */}
@@ -369,7 +374,7 @@ const AdminDashboard = () => {
       )}
 
       {/* 2. App-Style Quick Actions Grid */}
-      <section className="bg-surface rounded-3xl border border-border p-4 sm:p-5 shadow-xs">
+      <section className="bg-surface rounded-3xl mx-4 border border-border p-4 sm:p-5 shadow-xs">
         <div className="flex items-center justify-between mb-3.5 px-1">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#1C7D5A]" />
@@ -404,7 +409,7 @@ const AdminDashboard = () => {
       </section>
 
       {/* 3. Key Academic & Campus Stats (Compact 3-col on mobile for Campus, full 3-col on desktop) */}
-      <section className="grid grid-cols-3 md:grid-cols-3 gap-2.5 sm:gap-4">
+      <section className="grid grid-cols-3 md:grid-cols-3 gap-2.5 sm:gap-4 mx-4">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
@@ -459,7 +464,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Right Column (Notices & Upcoming Event) */}
-        <div className="space-y-4">
+        <div className="space-y-4 mx-4">
           {/* Notice Board */}
           <div className="bg-surface rounded-3xl border border-border shadow-xs p-5">
             <div className="flex items-center justify-between mb-4">

@@ -141,13 +141,13 @@ const DueFeesReport = () => {
     const q = searchTerm.trim().toLowerCase();
     const searched = q
       ? rows.filter(
-          (r) =>
-            (r.name || "").toLowerCase().includes(q) ||
-            (r.student_code || "").toLowerCase().includes(q) ||
-            (r.roll_number || "").toLowerCase().includes(q) ||
-            (r.guardian_name || "").toLowerCase().includes(q) ||
-            (r.guardian_phone || "").toLowerCase().includes(q)
-        )
+        (r) =>
+          (r.name || "").toLowerCase().includes(q) ||
+          (r.student_code || "").toLowerCase().includes(q) ||
+          (r.roll_number || "").toLowerCase().includes(q) ||
+          (r.guardian_name || "").toLowerCase().includes(q) ||
+          (r.guardian_phone || "").toLowerCase().includes(q)
+      )
       : rows;
 
     if (sortBy === "highest") {
@@ -344,7 +344,7 @@ const DueFeesReport = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-20 animate-in fade-in duration-300 font-bangla">
+    <div className="max-w-4xl  space-y-4 sm:space-y-5 pb-20 animate-in fade-in duration-300 font-bangla mx-4">
       {/* 1. Top App Bar */}
       <header className="flex items-center justify-between gap-2 pt-1">
         <button
@@ -530,11 +530,10 @@ const DueFeesReport = () => {
             type="button"
             onClick={() => setShowFilters((v) => !v)}
             aria-label="ফিল্টার"
-            className={`relative w-10 h-10 sm:w-auto sm:px-3.5 rounded-2xl border flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0 ${
-              showFilters || drawerFilterCount > 0
-                ? "bg-[#1C7D5A] text-white border-[#1C7D5A]"
-                : "bg-surface text-fg-main border-border hover:border-[#1C7D5A]"
-            }`}
+            className={`relative w-10 h-10 sm:w-auto sm:px-3.5 rounded-2xl border flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0 ${showFilters || drawerFilterCount > 0
+              ? "bg-[#1C7D5A] text-white border-[#1C7D5A]"
+              : "bg-surface text-fg-main border-border hover:border-[#1C7D5A]"
+              }`}
           >
             <SlidersHorizontal className="w-4 h-4" />
             <span className="hidden sm:inline">ফিল্টার</span>
@@ -800,11 +799,10 @@ const DueFeesReport = () => {
                         <button
                           type="button"
                           onClick={() => setCurrentPage(num)}
-                          className={`min-w-8 h-8 px-2 rounded-xl text-xs font-bold tabular-nums transition-colors cursor-pointer border ${
-                            currentPage === num
-                              ? "bg-[#1C7D5A] text-white border-[#1C7D5A]"
-                              : "bg-surface text-fg-main border-border hover:border-[#1C7D5A]"
-                          }`}
+                          className={`min-w-8 h-8 px-2 rounded-xl text-xs font-bold tabular-nums transition-colors cursor-pointer border ${currentPage === num
+                            ? "bg-[#1C7D5A] text-white border-[#1C7D5A]"
+                            : "bg-surface text-fg-main border-border hover:border-[#1C7D5A]"
+                            }`}
                         >
                           {num}
                         </button>

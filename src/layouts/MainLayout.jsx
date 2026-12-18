@@ -73,7 +73,7 @@ const MainLayout = () => {
     const reason = currentMadrasa?.statusMessage || defaultReason;
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 flex items-center justify-center p-4 md:p-8 relative overflow-hidden font-sans">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 flex items-center justify-center md:p-8 relative overflow-hidden font-sans">
         {/* Animated background glows */}
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl animate-pulse delay-700" />
@@ -162,11 +162,10 @@ const MainLayout = () => {
       <div
         aria-hidden="true"
         onClick={() => setIsMobileSidebarOpen(false)}
-        className={`fixed inset-0 bg-slate-950/60 backdrop-blur-[3px] z-40 md:hidden ${
-          isMobileSidebarOpen
-            ? "opacity-100 visible pointer-events-auto scrim-enter"
-            : "opacity-0 invisible pointer-events-none scrim-exit"
-        }`}
+        className={`fixed inset-0 bg-slate-950/60 backdrop-blur-[3px] z-40 md:hidden ${isMobileSidebarOpen
+          ? "opacity-100 visible pointer-events-auto scrim-enter"
+          : "opacity-0 invisible pointer-events-none scrim-exit"
+          }`}
       />
 
       {/* Sidebar - Passed mobile state */}
@@ -180,7 +179,7 @@ const MainLayout = () => {
         <Navbar onMenuClick={() => setIsMobileSidebarOpen(true)} />
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 md:p-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 bg-[#F8FAF9] dark:bg-[#0f172a] transition-colors duration-300">
+        <main className="flex-1  md:p-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 bg-[#F8FAF9] dark:bg-[#0f172a] transition-colors duration-300">
           <div className="max-w-7xl mx-auto">
             <Outlet />
           </div>

@@ -29,6 +29,7 @@ import {
   Upload,
   Home,
   Calculator,
+  MoveLeft,
 } from "lucide-react";
 import SelectInputField from "../../components/SelectInputField";
 import axiosInstance from "../../api/axiosInstance";
@@ -190,15 +191,15 @@ const StudentList = () => {
   }, [searchTerm, classFilter, sectionFilter]);
 
   return (
-    <div className="animate-in fade-in duration-500 space-y-4">
+    <div className="animate-in fade-in duration-500 space-y-4 m-4">
       {/* Mobile-First Header */}
       <div className="flex flex-col gap-3 w-full">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-lg sm:text-xl font-black text-fg-main flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#1C7D5A]/10 text-[#1C7D5A] flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5" />
+              <MoveLeft className="w-5 h-5" />
             </div>
-            <span className="truncate font-bangla">Student Management</span>
+            <span className="truncate font-bangla">ছাত্র / ছাত্রী</span>
           </h1>
 
           <Link to="/admin/admission/create" className="shrink-0">
@@ -375,8 +376,8 @@ const StudentList = () => {
 
                     <span
                       className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${student.status === "active"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-rose-50 text-rose-700"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-rose-50 text-rose-700"
                         }`}
                     >
                       {student.status}

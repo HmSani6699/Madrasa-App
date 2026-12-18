@@ -144,7 +144,7 @@ const RecentAdmissions = () => {
   const stateContent = renderStateContent();
 
   return (
-    <div className="bg-surface rounded-3xl border border-border shadow-xs overflow-hidden">
+    <div className="bg-surface rounded-3xl border border-border shadow-xs overflow-hidden mx-4">
       <div className="p-4 sm:p-6 border-b border-border/70 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-bold text-fg-main text-base truncate font-bangla">
